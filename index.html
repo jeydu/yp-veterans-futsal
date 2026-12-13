@@ -1947,6 +1947,17 @@
     .tl-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tl-min { justify-self: center; min-width: 34px; padding: 1px 6px; border-radius: 6px; background: var(--ink); color: #fff; font: 800 .72rem/1.5 "Plus Jakarta Sans", sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
     .mc-live .tl-min { background: var(--red); }
+
+    /* ---------- Cards and suspensions ---------- */
+    .cd { display: inline-block; width: 10px; height: 14px; border-radius: 2px; vertical-align: -2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); }
+    .cd.y { background: #facc15; } .cd.r { background: #dc2626; }
+    .dc-list .sc-rank .cd { width: 14px; height: 19px; }
+    .dc-miss { display: grid; justify-items: end; text-align: end; min-width: 0; }
+    .dc-miss small { color: var(--muted); font-size: .72rem; }
+    .dc-miss b { font: 700 .88rem "Plus Jakarta Sans", sans-serif; white-space: nowrap; }
+    .tm-ban { margin-inline-start: 6px; padding: 1px 7px; border-radius: 99px; background: #dc2626; color: #fff; font-style: normal; font-size: .68rem; font-weight: 700; }
+    .tm-yc { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 6px; color: var(--muted); font-style: normal; font-size: .76rem; }
+    #discipline { padding-top: 0; }
 </style>
 </head>
 <body>
@@ -2095,6 +2106,16 @@
       <div class="sc-card" id="sc-body"></div>
     </div>
   </section>
+
+  <!-- SUSPENSIONS: players who miss their team's next match (red card, two yellows in a match, or the season's yellow limit) -->
+  <section id="discipline" hidden>
+    <div class="wrap">
+      <span class="eyebrow"><i class="cd r" aria-hidden="true"></i><span id="dc-season"></span></span>
+      <h2 data-i18n="dcTitle">Suspended for the next match</h2>
+      <div class="sc-card" id="dc-body"></div>
+    </div>
+  </section>
+
 
   <!-- PAST WINNERS and MATCH RESULTS side by side: each is a small card that opens a popup -->
   <section class="duo" style="padding-top:0">
@@ -2917,6 +2938,13 @@
       shSave: "ފޮޓޯ ސޭވް ކުރައްވާ",
       shWa: "ވަޓްސްއެޕް އިން ފޮނުއްވާ",
       koTbd: "އަދި ނޭނގެ",
+      dcTitle: "ދެން އޮތް މެޗު ކުޅެން ނުލިބޭ ކުޅުންތެރިން",
+      dcRed: "ރަތް ކާޑު",
+      dcTwo: "އެއް މެޗުގައި 2 ރީނދޫ ކާޑު",
+      dcYellows: n => n + " ރީނދޫ ކާޑު",
+      dcMisses: "ނުކުޅެވޭނެ މެޗު",
+      dcNext: "ޓީމުގެ ދެން އޮތް މެޗު",
+      tmSusp: "ސަސްޕެންޑް",
       navMore: "އިތުރު",
       mcTitle: "މެޗު ސެންޓަރ",
       mcAll: "ހުރިހާ މެޗެއް",
@@ -3020,6 +3048,13 @@
       shSave: "Save image",
       shWa: "Send on WhatsApp",
       koTbd: "To be decided",
+      dcTitle: "Suspended for the next match",
+      dcRed: "Red card",
+      dcTwo: "Two yellow cards in one match",
+      dcYellows: n => n + " yellow cards",
+      dcMisses: "Misses",
+      dcNext: "the team's next match",
+      tmSusp: "Suspended",
       mcFt: "Full time",
       mc1h: "1st half",
       mc2h: "2nd half",
@@ -3924,14 +3959,16 @@
     const shareBtn = (m, year) => { const k = mkey(m, year); shareMap.set(k, { m, year }); return `<button type="button" class="sh-btn" data-share="${escH(k)}" aria-label="${t("shShare")}" title="${t("shShare")}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>`; };
     // Timeline of a match's goals when their minutes are known; otherwise "" (the plain scorer line is used)
     function timelineHtml(m) {
-      const list = (m.scorers || []).filter(x => x && (x.side === "h" || x.side === "a"));
-      if (!list.some(x => x.min)) return "";
+      const list = [...(m.scorers || []).map(x => ({ ...x, kind: "goal" })), ...(m.cards || []).map(x => ({ ...x, kind: x.card === "r" ? "r" : "y" }))]
+        .filter(x => x && (x.side === "h" || x.side === "a"));
+      if (!list.some(x => x.min) && !(m.cards || []).length) return "";
       const half = x => x.half === "2h" ? 2 : 1;
       const sorted = list.map((x, i) => ({ x, i })).sort((a, b) => half(a.x) - half(b.x) || (a.x.min || 999) - (b.x.min || 999) || a.i - b.i).map(o => o.x);
       let cur = 0;
       const rows = sorted.map(x => {
         const who = x.og ? t("scOg") : (x.name || "").trim();
-        const ball = `<span class="tl-who">${x.side === "a" ? "" : "⚽ "}${escH(who)}${x.side === "a" ? " ⚽" : ""}</span>`;
+        const mark = x.kind === "goal" ? "⚽" : `<i class="cd ${x.kind}" aria-hidden="true"></i>`;
+        const ball = `<span class="tl-who">${x.side === "a" ? "" : mark + " "}${escH(who)}${x.side === "a" ? " " + mark : ""}</span>`;
         const head = half(x) !== cur ? (cur = half(x), `<div class="tl-half"><span>${t(cur === 2 ? "mc2h" : "mc1h")}</span></div>`) : "";
         return head + `<div class="tl-row">${x.side === "h" ? ball : "<span></span>"}<b class="tl-min">${x.min ? x.min + "′" : "–"}</b>${x.side === "a" ? ball : "<span></span>"}</div>`;
       }).join("");
@@ -4007,6 +4044,7 @@
       renderTable();
       renderKnockout();
       renderScorers();
+      renderDiscipline();
       renderBar();
       renderStats();
     }
@@ -4227,7 +4265,14 @@
         <div class="tm-body">
           ${comingUp}
           ${squad.length ? `<div class="tm-sec"><h3>${t("wzPlayers")}</h3>
-            <div class="tm-squad">${(() => { const gl = playerGoals(name); return squad.map(p => `<span class="tm-pl"><b>${p.no ?? ""}</b>${escH(p.name)}${gl.get(p.name.trim()) ? `<em class="tm-gl" title="${escH(t("scGoals", gl.get(p.name.trim())))}">⚽ ${gl.get(p.name.trim())}</em>` : ""}</span>`).join(""); })()}</div>
+            <div class="tm-squad">${(() => {
+              const gl = playerGoals(name);
+              const season = currentSeason() || RESULTS[0], d = season ? disciplineOf(season) : { current: [], yellows: [] };
+              const low = v => String(v).trim().toLowerCase();
+              const banned = new Set(d.current.filter(b => b.team === name).map(b => low(b.name)));
+              const ys = new Map(d.yellows.filter(y => y.team === name).map(y => [low(y.name), y.yellows]));
+              return squad.map(p => `<span class="tm-pl"><b>${p.no ?? ""}</b>${escH(p.name)}${banned.has(low(p.name)) ? `<em class="tm-ban">${t("tmSusp")}</em>` : ""}${ys.get(low(p.name)) ? `<em class="tm-yc"><i class="cd y" aria-hidden="true"></i>${ys.get(low(p.name))}</em>` : ""}${gl.get(p.name.trim()) ? `<em class="tm-gl" title="${escH(t("scGoals", gl.get(p.name.trim())))}">⚽ ${gl.get(p.name.trim())}</em>` : ""}</span>`).join("");
+            })()}</div>
           </div>` : ""}
           <div class="tm-years">
             ${d.years.filter(y => y.ms.some(m => m.score || m.won)).map(y => `<div class="tm-sec">
@@ -4504,6 +4549,25 @@
           </li>`; }).join("")}</ol>`;
       document.querySelectorAll("[data-scy]").forEach(b => b.onclick = () => { scYear = +b.dataset.scy; renderScorers(); });
     }
+    // ---------- Suspensions ----------
+    const disciplineOf = r => window.YP_DISCIPLINE.compute(r.matches.map(m => ({ ...m, played: !!(m.score || m.won || m.liveScore || isLive(m)) })), r.banYellows ?? 3);
+    function renderDiscipline() {
+      const sec = document.getElementById("discipline");
+      const season = currentSeason() || RESULTS[0];
+      const d = season ? disciplineOf(season) : null;
+      sec.hidden = !d || !d.current.length;
+      if (sec.hidden) return;
+      document.getElementById("dc-season").textContent = t("fxSeason", season.year);
+      const reason = b => b.reason === "red" ? t("dcRed") : b.reason === "two" ? t("dcTwo") : t("dcYellows", d.banYellows);
+      document.getElementById("dc-body").innerHTML = `<ol class="sc-list dc-list">${d.current.map(b => {
+        const opp = b.misses ? (b.misses.home === b.team ? b.misses.away : b.misses.home) : "";
+        return `<li class="${followed(b.team) ? "mine" : ""}">
+          <span class="sc-rank"><i class="cd ${b.reason === "yellows" ? "y" : "r"}" aria-hidden="true"></i></span>
+          <span class="sc-who"><b>${escH(b.name)}${b.no != null && b.no !== "" ? ` <small dir="ltr">#${escH(b.no)}</small>` : ""}</b>
+            <button type="button" class="sc-team tl" data-team="${escH(b.team)}">${teamLogo(b.team)}<span>${escH(b.team)} · ${escH(reason(b))}</span></button></span>
+          <span class="dc-miss"><small>${t("dcMisses")}</small><b>${opp ? "v " + escH(opp) : escH(t("dcNext"))}</b>${b.misses && b.misses.kickoff ? `<small>${escH(kickoffText(b.misses.kickoff))}</small>` : ""}</span>
+        </li>`; }).join("")}</ol>`;
+    }
     // Goals per player on a team page (every season)
     const playerGoals = team => {
       const map = new Map();
@@ -4766,6 +4830,7 @@
           year: se.year,
           partial: se.partial,
           league: se.league || {},
+          banYellows: se.ban_yellows ?? 3,
           champion: { en: se.champion || "", dv: se.champion_dv || "" },
           matches: matches.filter(m => m.year === se.year).map(m => ({
             day: m.day, no: m.no, home: m.home, away: m.away, kickoff: m.kickoff,
@@ -4775,7 +4840,8 @@
             live: m.live || null,
             pens: m.live || m.pen_home === null || m.pen_away === null ? null : [m.pen_home, m.pen_away],
             stage: m.stage || undefined, video: m.video || undefined, goals: m.goals || [],
-            scorers: Array.isArray(m.scorers) ? m.scorers : []
+            scorers: Array.isArray(m.scorers) ? m.scorers : [],
+            cards: Array.isArray(m.cards) ? m.cards : []
           }))
         })).filter(se => se.matches.length || (se.league.add || []).length);
         if (!years.length) return;
@@ -4970,7 +5036,7 @@
     const setTab = k => tabs.forEach(a => { a.classList.toggle("on", a.dataset.sec === k); a.toggleAttribute("aria-current", a.dataset.sec === k && a.tagName === "A"); });
     if ("IntersectionObserver" in window) {
       const seen = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting && !moreSheet.open) setTab(e.target.dataset.tab); }), { rootMargin: "-45% 0px -50% 0px" });
-      [["top", "#top"], ["top", "#matches"], ["matches", "#fixtures"], ["table", "#table"], ["table", "#knockout"], ["table", "#scorers"], ["matches", ".duo"], ["teams", "#teams"],
+      [["top", "#top"], ["top", "#matches"], ["matches", "#fixtures"], ["table", "#table"], ["table", "#knockout"], ["table", "#scorers"], ["table", "#discipline"], ["matches", ".duo"], ["teams", "#teams"],
        ["more", "#sp-strip"], ["more", "#champions"], ["more", "#about"], ["more", "#news"], ["more", "#gallery"], ["more", "#register"], ["more", "#sponsors"], ["more", "#contact"], ["more", "footer.site-foot"]].forEach(([k, sel]) => {
         const el = document.querySelector(sel);
         if (el) { el.dataset.tab = k; seen.observe(el); }

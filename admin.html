@@ -1243,6 +1243,34 @@
     @media (max-width: 560px) {
       .sc-row { grid-template-columns: minmax(0, 1fr) auto 40px; grid-template-areas: "side og x" "name name name" "when when when"; }
     }
+
+    /* ---------- Cards and suspensions ---------- */
+    .cd { display: inline-block; width: 11px; height: 15px; border-radius: 2px; vertical-align: -2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); }
+    .cd.y { background: #facc15; } .cd.r { background: #dc2626; }
+    .lv-cardbtns { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .lv-card { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--text); cursor: pointer; font: 600 .8rem "Inter", sans-serif; }
+    .lv-card:active { transform: scale(.96); }
+    .lv-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 6px; }
+    .lv-cchip { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; font: 500 .74rem "Inter", sans-serif; text-align: start; padding-block: 4px; }
+    .lv-cchip span { color: var(--muted); margin-inline-start: 2px; }
+    .lv-ban { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fff6f7; border: 1px solid rgba(200, 16, 46, .3); color: var(--text); }
+    .lv-ban[hidden] { display: none; }
+    .lv-ban > .ic { flex: none; color: var(--brand-text); font-size: 1.2rem; }
+    .lv-ban b { display: block; } .lv-ban span { font-size: .85rem; color: var(--muted); }
+    .cd-row { grid-template-areas: "side name type x" "when when . ."; }
+    .cd-row .cd-type { grid-area: type; }
+    .fx-ban { display: flex !important; flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 8px !important; font-weight: 600; color: var(--text) !important; }
+    .fx-ban input { width: 72px !important; text-align: center; }
+    .fx-ban small { flex-basis: 100%; color: var(--muted); font-weight: 400; }
+    .dc-card { padding: 18px 20px; margin-bottom: 16px; }
+    .dc-list { display: grid; gap: 8px; margin-top: 12px; }
+    .dc-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
+    .dc-row b { display: block; } .dc-row small { display: block; color: var(--muted); font-size: .8rem; }
+    .dc-ys { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dc-y { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; background: var(--tint); font-size: .8rem; }
+    @media (max-width: 560px) {
+      .cd-row { grid-template-columns: minmax(0, 1fr) auto 40px; grid-template-areas: "side type x" "name name name" "when when when"; }
+    }
 </style>
 </head>
 <body>
@@ -2406,9 +2434,11 @@
             <label><span class="lbl">${icon("trophy")} Champion</span><input name="champion" maxlength="100" value="${esc(season.champion || "")}" placeholder="Leave empty until the final"></label>
             <label>In Dhivehi <input name="champion_dv" maxlength="100" dir="rtl" value="${esc(season.champion_dv || "")}" placeholder="Optional"></label>
             <label class="fx-check" title="Hides the match and goal totals on the website"><input type="checkbox" name="partial" ${season.partial ? "checked" : ""}> Some results of this year are missing</label>
+            <label class="fx-ban">Yellow cards before a ban <input name="ban_yellows" type="number" min="0" max="10" inputmode="numeric" value="${season.ban_yellows ?? 3}"><small>0: yellow cards never ban. A red card always does.</small></label>
             <button class="btn" type="submit">${icon("check")} Save season</button>
           </form>
         </div>
+        ${disciplineCard(season, all)}
         ${leagueCard(season, all)}` : `
         <div class="card fx-empty big">${icon("calendar")}<b>No seasons yet</b><span>Start with “New season”, then add its matches.</span></div>`}`;
 
@@ -2425,6 +2455,19 @@
       const champ = document.getElementById("fx-champ");
       if (champ) champ.onsubmit = e => { e.preventDefault(); saveSeason(season, champ); };
       if (season) wireLeague(season, all);
+    }
+
+    // Suspensions: who misses which match, and who is close to the yellow-card limit
+    function disciplineCard(season, all) {
+      const d = disciplineOf(all, season.ban_yellows ?? 3);
+      if (!d.bans.length && !d.yellows.length) return "";
+      const missText = b => b.misses ? `misses ${esc(b.misses.home === b.team ? b.misses.away : b.misses.home)}${b.misses.kickoff ? " · " + fmtKick(b.misses.kickoff) : b.misses.no ? " · Match " + b.misses.no : ""}` : "misses the team's next match";
+      return `<div class="card dc-card">
+        <div class="d-h"><div><h2>Suspensions</h2><span>${d.banYellows ? `${d.banYellows} yellow cards or a red card` : "A red card"} means missing the team's next match</span></div></div>
+        ${d.current.length ? `<div class="dc-list">${d.current.map(b => `<div class="dc-row">${teamLogo(b.team)}<div><b>${esc(b.name)}</b><small>${esc(b.team)} · ${reasonText(b)} · ${missText(b)}</small></div><span class="pill rejected">Suspended</span></div>`).join("")}</div>`
+          : `<p class="d-none">No one is suspended for the next matches.</p>`}
+        ${d.yellows.length ? `<h4 class="sub-h">Yellow cards this season</h4><div class="dc-ys">${d.yellows.map(y => `<span class="dc-y">${cardIcon("y")}<b>${esc(y.name)}</b> ${esc(y.team)} · ${y.yellows}${d.banYellows ? "/" + d.banYellows : ""}</span>`).join("")}</div>` : ""}
+      </div>`;
     }
 
     function fixtureRow(m) {
@@ -2465,6 +2508,7 @@
 
     async function saveSeason(season, form) {
       const row = { champion: form.champion.value.trim() || null, champion_dv: form.champion_dv.value.trim() || null, partial: form.partial.checked };
+      if (form.ban_yellows) row.ban_yellows = Math.max(0, Math.min(10, Math.round(Number(form.ban_yellows.value)) || 0));
       const { error } = await db.from("seasons").update(row).eq("year", season.year);
       if (error) return alert("Couldn't save: " + error.message);
       Object.assign(season, row);
@@ -2839,6 +2883,11 @@
               <datalist id="sc-names"></datalist>
             </fieldset>
             <fieldset class="fs">
+              <legend>Cards <small>a red card, two yellows in a match, or the season's yellow limit means missing the team's next match</small></legend>
+              <div class="sc-ed" id="cd-rows"></div>
+              <button type="button" class="btn" id="cd-add">${icon("plus")} Add card</button>
+            </fieldset>
+            <fieldset class="fs">
               <legend>Video &amp; highlights</legend>
               <label>YouTube link of the match<input name="video" placeholder="https://youtube.com/watch?v=…" value="${m.video ? "https://youtu.be/" + esc(m.video) : ""}" autocomplete="off"></label>
               <small class="hint" id="vid-state"></small>
@@ -2897,9 +2946,28 @@
         document.getElementById("sc-names").innerHTML = [...new Set([...squadOf(f.home.value.trim()), ...squadOf(f.away.value.trim())].map(p => p.name))]
           .map(n => `<option value="${esc(n)}">`).join("");
         const [h, a] = sides();
-        scRows.querySelectorAll(".sc-side").forEach(sel => { sel.options[0].textContent = h; sel.options[1].textContent = a; });
+        document.querySelectorAll("#sc-rows .sc-side, #cd-rows .sc-side").forEach(sel => { sel.options[0].textContent = h; sel.options[1].textContent = a; });
       };
       (Array.isArray(m.scorers) ? m.scorers : []).forEach(scRow);
+      // Cards: side, player, yellow or red, half and minute
+      const cdRows = document.getElementById("cd-rows");
+      const cdRow = x => {
+        const [h, a] = sides();
+        const el = document.createElement("div");
+        el.className = "sc-row cd-row";
+        el.innerHTML = `<select class="sc-side" aria-label="Team"><option value="h">${esc(h)}</option><option value="a">${esc(a)}</option></select>
+          <input class="sc-name" list="sc-names" maxlength="60" placeholder="Player" aria-label="Player" value="${esc(x.name || "")}">
+          <select class="cd-type" aria-label="Card"><option value="y">Yellow</option><option value="r">Red</option></select>
+          <button type="button" class="icon-btn" aria-label="Remove card">${icon("x")}</button>
+          <span class="sc-when"><select class="sc-half" aria-label="Half"><option value="1h">1st half</option><option value="2h">2nd half</option></select><input class="sc-min" type="number" min="1" max="60" inputmode="numeric" placeholder="Min" aria-label="Minute" value="${x.min || ""}"></span>`;
+        el.querySelector(".sc-side").value = x.side === "a" ? "a" : "h";
+        el.querySelector(".cd-type").value = x.card === "r" ? "r" : "y";
+        el.querySelector(".sc-half").value = x.half === "2h" ? "2h" : "1h";
+        el.querySelector(".icon-btn").onclick = () => el.remove();
+        cdRows.appendChild(el);
+      };
+      (Array.isArray(m.cards) ? m.cards : []).forEach(cdRow);
+      document.getElementById("cd-add").onclick = () => { cdRow({ side: "h", name: "", card: "y" }); cdRows.lastElementChild.querySelector(".sc-name").focus(); };
       fillScNames();
       f.home.addEventListener("input", fillScNames);
       f.away.addEventListener("input", fillScNames);
@@ -2994,12 +3062,22 @@
           const when = min && min > 0 && min <= 60 ? { half: el.querySelector(".sc-half").value, min } : {};
           return og ? { side, og: true, name: "", ...when } : { side, name: p ? p.name : name, no: p ? p.no ?? null : null, ...when };
         });
+        const cardsOut = [...cdRows.querySelectorAll(".cd-row")].map(el => {
+          const side = el.querySelector(".sc-side").value, name = el.querySelector(".sc-name").value.trim();
+          const p = squadOf(side === "h" ? home : away).find(x => x.name.toLowerCase() === name.toLowerCase());
+          const min = Math.round(Number(el.querySelector(".sc-min").value)) || null;
+          return { side, name: p ? p.name : name, no: p ? p.no ?? null : null, card: el.querySelector(".cd-type").value,
+            ...(min && min > 0 && min <= 60 ? { half: el.querySelector(".sc-half").value, min } : {}) };
+        });
+        const noName = cardsOut.some(c => !c.name);
         const tooMany = [["h", home, row.home_score], ["a", away, row.away_score]].find(([k, , g]) => g !== null && scorersOut.filter(x => x.side === k).length > g);
         const msg = problem || (badTime ? "Write each goal's time like 34:05." : "")
-          || (tooMany ? `${tooMany[1]} has more scorers than goals (${tooMany[2]}). Remove one or correct the score.` : "");
+          || (tooMany ? `${tooMany[1]} has more scorers than goals (${tooMany[2]}). Remove one or correct the score.` : "")
+          || (noName ? "Each card needs the player's name, so suspensions can be worked out." : "");
         if (msg) { err.textContent = msg; return; }
         row.goals = goalsOut;
         row.scorers = scorersOut;
+        row.cards = cardsOut;
         // A score saved before Full time is ticked stays live; the clock counts from kick-off when it has started
         if ("live" in m) {
           const over = f.ft.checked || row.home_score === null;
@@ -3290,6 +3368,10 @@
       const started = ms.filter(m => !m.live && m.home_score === null && m.kickoff && Date.parse(m.kickoff) <= Date.now()).sort((a, b) => Date.parse(b.kickoff) - Date.parse(a.kickoff));
       const coming = ms.filter(m => m.home_score === null && m.kickoff && Date.parse(m.kickoff) > Date.now()).sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff)).slice(0, 2);
       dashMatches = ms;
+      // Suspended players in the newest season (its yellow-card limit asked separately; 3 when unknown)
+      const yr = ms.length ? Math.max(...ms.map(m => m.year)) : null;
+      const banYellows = yr ? ((await db.from("seasons").select("ban_yellows").eq("year", yr).maybeSingle()).data || {}).ban_yellows ?? 3 : 3;
+      const suspended = yr ? disciplineOf(ms.filter(m => m.year === yr), banYellows).current : [];
       const matchLine = m => `<span class="dm"><span>${teamLogo(m.home)}${esc(m.home)}</span><b>${m.home_score !== null ? m.home_score + " – " + m.away_score : "v"}</b><span>${esc(m.away)}${teamLogo(m.away)}</span></span>`;
 
       app.innerHTML = pageHead(`Welcome back${me.name ? ", " + esc(me.name.split(" ")[0]) : ""}`, "Signed in as " + esc(me.role),
@@ -3307,6 +3389,7 @@
             ${!started.length && !coming.length ? `<p class="d-none">No match waiting for a score.</p>` : ""}
           </div>
         </div>` : ""}
+        ${suspended.length ? `<a class="card d-alert" href="#fixtures">${icon("alert")}<span><b>${suspended.length} ${suspended.length === 1 ? "player is" : "players are"} suspended</b><small>${suspended.map(b => `${esc(b.name)} (${esc(b.team)})`).join(", ")}</small></span>${icon("chev")}</a>` : ""}
         ${needs ? `<button type="button" class="card d-alert" id="d-needs">${icon("alert")}<span><b>${needs} ${needs === 1 ? "team needs" : "teams need"} attention</b><small>Missing players, officials, photos, ages or jersey numbers</small></span>${icon("chev")}</button>` : ""}
         ${quickActions(teamsList.filter(t => t.status === "pending").length, needs)}
         <div class="dash">
@@ -3968,6 +4051,13 @@
     const minLabel = x => x && x.min ? `${x.min}′${x.half === "2h" ? " (2nd half)" : ""}` : "";
     const scorerLabel = x => (x.og ? "Own goal" : x.name ? x.name : "Not sure") + (x.min ? " " + minLabel(x) : "");
     const scorersOf = (m, side) => (Array.isArray(m.scorers) ? m.scorers : []).filter(x => x && x.side === side);
+    // Cards: matches.cards, one per card { side, name, no, card: "y" | "r", half, min }
+    const cardIcon = c => `<i class="cd ${c === "r" ? "r" : "y"}" aria-hidden="true"></i>`;
+    const cardWord = c => c === "r" ? "Red card" : "Yellow card";
+    const reasonText = b => b.reason === "red" ? "red card" : b.reason === "two" ? "two yellow cards in one match" : "yellow cards";
+    // A season's suspensions, from the shared rules in league.js
+    const disciplineOf = (matches, banYellows) => window.YP_DISCIPLINE.compute(matches.map(x => ({ ...x,
+      played: x.home_score !== null || !!x.live, cards: Array.isArray(x.cards) ? x.cards : [] })), banYellows ?? 3);
 
     function liveBoard(m) {
       fxDlg.dataset.sheet = "live";
@@ -4005,7 +4095,8 @@
         if (saving && !force) return;
         const { data } = await db.from("matches").select("*").eq("id", m.id).single();
         if (!data || fxDlg.dataset.sheet !== "live") return;
-        const changed = ["home_score", "away_score", "live", "live_since"].some(k => data[k] !== m[k]) || JSON.stringify(data.scorers || []) !== JSON.stringify(m.scorers || []);
+        const changed = ["home_score", "away_score", "live", "live_since"].some(k => data[k] !== m[k]) || JSON.stringify(data.scorers || []) !== JSON.stringify(m.scorers || [])
+          || JSON.stringify(data.cards || []) !== JSON.stringify(m.cards || []);
         if (pending.length && !force) return;
         m = data;
         if (!Array.isArray(m.scorers)) m.scorers = [];
@@ -4028,8 +4119,11 @@
                     <button type="button" class="lv-goal" data-k="${k}">+ Goal</button>
                     <button type="button" class="lv-undo" data-k="${k}" ${m[col] ? "" : "disabled"} aria-label="Take a goal off ${esc(name)}">−1</button>
                     <span class="lv-sc" id="lv-sc-${k}"></span>
+                    <span class="lv-cardbtns"><button type="button" class="lv-card y" data-k="${k}" data-c="y" aria-label="Yellow card for ${esc(name)}">${cardIcon("y")} Yellow</button><button type="button" class="lv-card r" data-k="${k}" data-c="r" aria-label="Red card for ${esc(name)}">${cardIcon("r")} Red</button></span>
+                    <span class="lv-cards" id="lv-cards-${k}"></span>
                   </div>`).join("")}
               </div>
+              <div class="lv-ban" id="lv-ban" hidden></div>
               <div class="lv-pick" id="lv-pick" hidden></div>
               <p class="lv-note">Each tap saves straight away. The website shows the score within 15 seconds.</p>
               <p class="form-error" id="lv-err" role="alert"></p>
@@ -4055,11 +4149,11 @@
           const side = b.dataset.k;
           if (b.classList.contains("lv-goal")) {
             save({ [col]: n });
-            pending.push({ side, ...goalTime() });
+            pending.push({ kind: "goal", side, ...goalTime() });
             askScorer();
           } else {
             // A goal taken off also takes off that side's last scorer (or its unanswered question)
-            const q = pending.map(x => x.side).lastIndexOf(side);
+            const q = pending.map(x => x.kind === "goal" ? x.side : "").lastIndexOf(side);
             if (q >= 0) { pending.splice(q, 1); if (q === 0) askScorer(); }
             const sc = [...m.scorers];
             if (sc.filter(x => x.side === side).length > n) sc.splice(sc.map(x => x.side).lastIndexOf(side), 1);
@@ -4070,6 +4164,13 @@
         });
         drawScorers();
         if (pending.length) askScorer();
+        // A card: the same question, then it's listed under the score
+        fxDlg.querySelectorAll(".lv-card").forEach(b => b.onclick = () => {
+          if (navigator.vibrate) navigator.vibrate(30);
+          pending.push({ kind: b.dataset.c, side: b.dataset.k, ...goalTime() });
+          askScorer();
+        });
+        drawBans();
         const half = document.getElementById("lv-half");
         if (half) half.onclick = () => {
           m.live = m.live === "1h" ? "ht" : "2h";
@@ -4084,12 +4185,39 @@
           save({ live: null, live_since: null }, () => { toast(`✓ ${m.home} ${m.home_score} – ${m.away_score} ${m.away} saved`); refresh(); quickScore(); });
         };
       };
-      // Who scored, under each team's score
+      // Who scored, and the cards (tap one to take it off), under each team's score
       function drawScorers() {
+        if (!Array.isArray(m.cards)) m.cards = [];
         ["h", "a"].forEach(k => {
           const el = document.getElementById("lv-sc-" + k);
           if (el) el.textContent = scorersOf(m, k).map(scorerLabel).join(", ");
+          const cl = document.getElementById("lv-cards-" + k);
+          if (cl) cl.innerHTML = m.cards.map((c, i) => c.side !== k ? "" : `<button type="button" class="lv-cchip" data-ci="${i}" aria-label="Take off ${esc(cardWord(c.card))} for ${esc(c.name || "unknown player")}">${cardIcon(c.card)}${esc(c.name || "Not sure")}${c.min ? " " + minLabel(c) : ""}<span aria-hidden="true">×</span></button>`).join("");
         });
+        fxDlg.querySelectorAll(".lv-cchip").forEach(b => b.onclick = () => {
+          const c = m.cards[+b.dataset.ci];
+          if (!c || !confirm(`Take off the ${cardWord(c.card).toLowerCase()} for ${c.name || "this player"}?`)) return;
+          m.cards = m.cards.filter((_, i) => i !== +b.dataset.ci);
+          save({ cards: m.cards });
+          drawScorers(); drawBans();
+        });
+      }
+      // Players suspended for this match (a red card or too many yellows earlier in the season)
+      let seasonRows = null;
+      async function drawBans() {
+        const box = document.getElementById("lv-ban");
+        if (!box) return;
+        if (!seasonRows) {
+          const [ms, se] = await Promise.all([
+            db.from("matches").select("id, home, away, day, no, kickoff, home_score, live, cards").eq("year", m.year),
+            db.from("seasons").select("ban_yellows").eq("year", m.year).maybeSingle()
+          ]);
+          seasonRows = { matches: ms.data || [], ban: se.data ? se.data.ban_yellows : 3 };
+        }
+        const list = seasonRows.matches.map(x => x.id === m.id ? { ...x, cards: m.cards } : x);
+        const here = disciplineOf(list, seasonRows.ban).bans.filter(b => b.misses && b.misses.id === m.id);
+        box.hidden = !here.length;
+        box.innerHTML = here.length ? `${icon("alert")}<div><b>Suspended for this match</b><span>${here.map(b => `${esc(b.name)} (${esc(b.team)}): ${reasonText(b)}`).join(" · ")}</span></div>` : "";
       }
       // The question after a goal: the team's squad, Own goal, Not sure
       async function askScorer() {
@@ -4097,25 +4225,33 @@
         if (!box) return;
         if (!pending.length) { box.hidden = true; box.innerHTML = ""; return; }
         if (!clubs.length) await loadClubs();
-        const { side, half, min } = pending[0], team = side === "h" ? m.home : m.away, squad = squadOf(team);
+        const { kind, side, half, min } = pending[0], team = side === "h" ? m.home : m.away, squad = squadOf(team);
         const when = min ? { half, min } : {};
+        const isCard = kind === "y" || kind === "r";
         box.hidden = false;
         box.innerHTML = `
-          <div class="lv-pick-h"><b>Who scored for ${esc(team)}?${min ? ` <span class="lv-min">${minLabel({ half, min })}</span>` : ""}</b><small>${pending.length > 1 ? pending.length + " goals to name · " : ""}Not sure? Fix it later in Edit match.</small></div>
+          <div class="lv-pick-h"><b>${isCard ? `${cardIcon(kind)} ${cardWord(kind)} for ${esc(team)}` : `Who scored for ${esc(team)}?`}${min ? ` <span class="lv-min">${minLabel({ half, min })}</span>` : ""}</b><small>${pending.length > 1 ? pending.length + " goals to name · " : ""}Not sure? Fix it later in Edit match.</small></div>
           <div class="lv-pick-grid">
             ${squad.map((p, i) => `<button type="button" class="lv-p" data-i="${i}">${p.no != null && p.no !== "" ? `<em>${esc(p.no)}</em>` : ""}<span>${esc(p.name)}</span></button>`).join("")}
-            <button type="button" class="lv-p alt" data-og="1"><span>Own goal</span></button>
+            ${isCard ? "" : `<button type="button" class="lv-p alt" data-og="1"><span>Own goal</span></button>`}
             <button type="button" class="lv-p alt" data-skip="1"><span>Not sure</span></button>
           </div>
           ${squad.length ? "" : `<p class="hint">No squad for ${esc(team)} yet. Add its players in Teams &amp; Players.</p>`}`;
         box.scrollIntoView({ block: "nearest", behavior: "smooth" });
         box.querySelectorAll(".lv-p").forEach(b => b.onclick = () => {
           const p = squad[+b.dataset.i];
-          const entry = { ...(b.dataset.og ? { side, og: true, name: "" } : p ? { side, name: p.name, no: p.no ?? null } : { side, name: "" }), ...when };
           pending.shift();
-          m.scorers = [...m.scorers, entry];
-          save({ scorers: m.scorers });
-          drawScorers();
+          if (isCard) {
+            if (!Array.isArray(m.cards)) m.cards = [];
+            m.cards = [...m.cards, { side, name: p ? p.name : "", no: p ? p.no ?? null : null, card: kind, ...when }];
+            save({ cards: m.cards });
+            drawScorers(); drawBans();
+          } else {
+            const entry = { ...(b.dataset.og ? { side, og: true, name: "" } : p ? { side, name: p.name, no: p.no ?? null } : { side, name: "" }), ...when };
+            m.scorers = [...m.scorers, entry];
+            save({ scorers: m.scorers });
+            drawScorers();
+          }
           askScorer();
         });
       }
