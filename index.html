@@ -4000,6 +4000,8 @@
     const liveTag = m => `<span class="live-tag"><i></i>${t(m && m.live === "ht" ? "fxHt" : "fxLive")}</span>`;
     // The current season is the newest one with a match still to play or a kick-off date (older years only have results)
     let newestYear = 0; // the newest season in the database, even one with no matches yet
+    // Once a new season is added, the home page is about that season only
+    const focusYear = () => newestYear || Math.max(0, ...RESULTS.map(r => r.year));
     const currentSeason = () => fromDatabase ? RESULTS.find(r => r.matches.some(m => (!m.score && !m.won) || m.kickoff)) : null;
     // Fixtures: every match of the current season, grouped by day. Played ones show their score and stay listed.
     function renderFixtures() {
@@ -4431,7 +4433,7 @@
       // A fixture with no kick-off time yet still counts as the next match, shown as "time to be confirmed"
       const next = cur.filter(isNext).sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff))[0]
         || cur.filter(m => !m.score && !m.won && !isLive(m) && !m.kickoff).sort((a, b) => a.day - b.day || (a.no || 0) - (b.no || 0))[0];
-      const all = RESULTS.flatMap(r => r.matches.map(m => ({ ...m, year: r.year })));
+      const all = RESULTS.filter(r => r.year === focusYear()).flatMap(r => r.matches.map(m => ({ ...m, year: r.year })));
       const latest = all.filter(m => m.score).sort(newestFirst)[0];
       // A followed team: its live match, else its next one, else its latest result
       const mine = follows.map(team => {
@@ -4478,7 +4480,7 @@
       if (!live.length && !next && RESULTS.length) cards.push(`
         <article class="mc-card mc-soon">
           <span class="mc-ic"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>
-          <span><b>${escH(t("mcSoon", season ? season.year : Math.max(...RESULTS.map(r => r.year)) + 1))}</b><small>${t("mcSoonSub")}</small></span>
+          <span><b>${escH(t("mcSoon", season ? season.year : Math.max(newestYear, ...RESULTS.map(r => r.year + 1))))}</b><small>${t("mcSoonSub")}</small></span>
         </article>`);
       if (!document.documentElement.classList.contains("reg-off") && regSettings) cards.push(`
         <a class="mc-card mc-reg" href="#register">
@@ -4540,10 +4542,10 @@
         return [...map.values()].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name));
       };
       const years = RESULTS.filter(r => tally(r).length);
-      sec.hidden = !years.length;
-      if (!years.length) return;
-      const cur = currentSeason();
-      const season = years.find(r => r.year === scYear) || years.find(r => cur && r.year === cur.year) || years[0];
+      // Hidden until the newest season has a goal; older seasons stay a tap away once it does
+      sec.hidden = !years.length || years[0].year !== focusYear();
+      if (sec.hidden) return;
+      const season = years.find(r => r.year === scYear) || years[0];
       const list = tally(season).slice(0, 10);
       document.getElementById("sc-season").textContent = t("fxSeason", season.year);
       let rank = 0, prev = null;
