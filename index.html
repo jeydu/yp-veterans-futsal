@@ -3995,6 +3995,7 @@
     const isLive = m => !!m.liveScore || (!m.score && !m.won && m.kickoff && Date.now() >= Date.parse(m.kickoff) && Date.now() < Date.parse(m.kickoff) + LIVE_FOR);
     const liveTag = m => `<span class="live-tag"><i></i>${t(m && m.live === "ht" ? "fxHt" : "fxLive")}</span>`;
     // The current season is the newest one with a match still to play or a kick-off date (older years only have results)
+    let newestYear = 0; // the newest season in the database, even one with no matches yet
     const currentSeason = () => fromDatabase ? RESULTS.find(r => r.matches.some(m => (!m.score && !m.won) || m.kickoff)) : null;
     // Fixtures: every match of the current season, grouped by day. Played ones show their score and stay listed.
     function renderFixtures() {
@@ -4490,7 +4491,8 @@
     // ---------- Knockout rounds: semi-finals, playoff and final as a bracket ----------
     function renderKnockout() {
       const sec = document.getElementById("knockout");
-      const season = [currentSeason(), ...RESULTS].find(r => r && r.matches.some(m => m.stage));
+      // Only the newest season (e.g. 2027), even before its matches exist: past seasons' knockouts stay in their results.
+      const season = currentSeason() || (newestYear && (RESULTS.find(r => r.year === newestYear) || { year: newestYear, matches: [] })) || RESULTS[0];
       sec.hidden = !season;
       if (!season) return;
       document.getElementById("ko-season").textContent = t("fxSeason", season.year);
@@ -4505,10 +4507,11 @@
           : m.kickoff ? `<span>${escH(kickoffText(m.kickoff))}</span>` : `<span>${m.no ? t("resMatch", m.no) : ""}</span>`;
         return `<div class="ko-m${m.stage === "final" ? " ko-final" : ""}"><div class="ko-meta">${meta}${m.score || m.liveScore ? shareBtn(m, season.year) : ""}</div><div dir="ltr">${row(m.home, 0)}${row(m.away, 1)}</div></div>`;
       };
-      const tbd = `<div class="ko-m ko-final ko-tbd"><div class="ko-meta"><span>${t("koTbd")}</span></div><div><span class="ko-t">?</span><span class="ko-t">?</span></div></div>`;
+      const tbdBox = cls => `<div class="ko-m${cls} ko-tbd"><div class="ko-meta"><span>${t("koTbd")}</span></div><div><span class="ko-t">?</span><span class="ko-t">?</span></div></div>`;
+      const tbd = tbdBox(" ko-final");
       const champ = final[0] && final[0].score ? (() => { const m = final[0], [a, b] = m.score[0] === m.score[1] && m.pens ? m.pens : m.score; return a > b ? m.home : b > a ? m.away : ""; })() : "";
       document.getElementById("ko-body").innerHTML = `
-        ${semis.length ? `<div class="ko-col"><h3>${t("stageSemis")}</h3>${semis.map(box).join("")}</div>` : ""}
+        <div class="ko-col"><h3>${t("stageSemis")}</h3>${semis.length ? semis.map(box).join("") : tbdBox("") + tbdBox("")}</div>
         <div class="ko-col ko-end">
           <h3>${t("stageFinal")}</h3>${final.length ? final.map(box).join("") : tbd}
           ${champ ? `<button type="button" class="ko-champ tl" data-team="${escH(champ)}"><svg class="ic" aria-hidden="true"><use href="#i-crown"/></svg><span>${t("resChampion")}</span><b>${escH(champ)}</b></button>` : ""}
@@ -4844,6 +4847,7 @@
             cards: Array.isArray(m.cards) ? m.cards : []
           }))
         })).filter(se => se.matches.length || (se.league.add || []).length);
+        newestYear = Math.max(0, ...seasons.map(se => se.year));
         if (!years.length) return;
         RESULTS = years;
         fromDatabase = true;
