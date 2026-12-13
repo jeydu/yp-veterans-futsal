@@ -1223,14 +1223,25 @@
     .lv-p span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lv-p.alt { color: var(--muted); border-style: dashed; justify-content: center; }
     .sc-ed { display: grid; gap: 8px; }
+    .lv-min { margin-inline-start: 6px; padding: 2px 8px; border-radius: 99px; background: var(--brand); color: #fff; font: 700 .78rem "Inter", sans-serif; vertical-align: 2px; }
+    .sc-when { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px; }
     .sc-ed:empty { display: none; }
     .sc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto 40px; gap: 8px; align-items: center; }
+    .sc-row .sc-when { grid-column: 1 / -1; }
     .sc-og { flex-direction: row !important; align-items: center; gap: 6px !important; white-space: nowrap; color: var(--text) !important; font-weight: 500 !important; }
     #sc-add { justify-self: start; }
     @media (max-width: 560px) {
       .sc-row { grid-template-columns: minmax(0, 1fr) auto 40px; }
       .sc-row .sc-name { grid-column: 1 / -1; grid-row: 2; }
       .lv-pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Each scorer in its own box: team, own goal, remove; then the player; then half and minute */
+    .sc-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto 40px; grid-template-areas: "side name og x" "when when . ."; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+    .sc-row .sc-side { grid-area: side; } .sc-row .sc-name { grid-area: name; } .sc-row .sc-og { grid-area: og; }
+    .sc-row > .icon-btn { grid-area: x; } .sc-row .sc-when { grid-area: when; }
+    @media (max-width: 560px) {
+      .sc-row { grid-template-columns: minmax(0, 1fr) auto 40px; grid-template-areas: "side og x" "name name name" "when when when"; }
     }
 </style>
 </head>
@@ -2873,9 +2884,11 @@
         el.className = "sc-row";
         el.innerHTML = `<select class="sc-side" aria-label="Team"><option value="h">${esc(h)}</option><option value="a">${esc(a)}</option></select>
           <input class="sc-name" list="sc-names" maxlength="60" placeholder="Player (empty if not known)" aria-label="Player" value="${esc(x.og ? "" : x.name || "")}" ${x.og ? "disabled" : ""}>
+          <span class="sc-when"><select class="sc-half" aria-label="Half"><option value="1h">1st half</option><option value="2h">2nd half</option></select><input class="sc-min" type="number" min="1" max="60" inputmode="numeric" placeholder="Min" aria-label="Minute" value="${x.min || ""}"></span>
           <label class="sc-og"><input type="checkbox" ${x.og ? "checked" : ""}> Own goal</label>
           <button type="button" class="icon-btn" aria-label="Remove scorer">${icon("x")}</button>`;
         el.querySelector(".sc-side").value = x.side === "a" ? "a" : "h";
+        el.querySelector(".sc-half").value = x.half === "2h" ? "2h" : "1h";
         el.querySelector(".sc-og input").onchange = e => { const n = el.querySelector(".sc-name"); n.disabled = e.target.checked; if (e.target.checked) n.value = ""; };
         el.querySelector(".icon-btn").onclick = () => el.remove();
         scRows.appendChild(el);
@@ -2977,7 +2990,9 @@
           const side = el.querySelector(".sc-side").value, og = el.querySelector(".sc-og input").checked;
           const name = og ? "" : el.querySelector(".sc-name").value.trim();
           const p = squadOf(side === "h" ? home : away).find(x => x.name.toLowerCase() === name.toLowerCase());
-          return og ? { side, og: true, name: "" } : { side, name: p ? p.name : name, no: p ? p.no ?? null : null };
+          const min = Math.round(Number(el.querySelector(".sc-min").value)) || null;
+          const when = min && min > 0 && min <= 60 ? { half: el.querySelector(".sc-half").value, min } : {};
+          return og ? { side, og: true, name: "", ...when } : { side, name: p ? p.name : name, no: p ? p.no ?? null : null, ...when };
         });
         const tooMany = [["h", home, row.home_score], ["a", away, row.away_score]].find(([k, , g]) => g !== null && scorersOut.filter(x => x.side === k).length > g);
         const msg = problem || (badTime ? "Write each goal's time like 34:05." : "")
@@ -3950,15 +3965,21 @@
     // or { side, og: true } for an own goal credited to that side. The website builds Top scorers from it.
     const squadOf = team => ((clubs.find(c => c.name === team) || {}).players || []).filter(p => p && p.name)
       .sort((a, b) => (a.no ?? 999) - (b.no ?? 999) || a.name.localeCompare(b.name));
-    const scorerLabel = x => x.og ? "Own goal" : x.name ? x.name : "Not sure";
+    const minLabel = x => x && x.min ? `${x.min}′${x.half === "2h" ? " (2nd half)" : ""}` : "";
+    const scorerLabel = x => (x.og ? "Own goal" : x.name ? x.name : "Not sure") + (x.min ? " " + minLabel(x) : "");
     const scorersOf = (m, side) => (Array.isArray(m.scorers) ? m.scorers : []).filter(x => x && x.side === side);
 
     function liveBoard(m) {
       fxDlg.dataset.sheet = "live";
       if (!fxDlg.open) fxDlg.showModal();
       let saving = 0, chain = Promise.resolve();
-      // Goals still waiting for "who scored" (fast taps queue up, one question each)
+      // Goals still waiting for "who scored" (fast taps queue up, one question each), each with its half and minute
       const pending = [];
+      // The minute within the half, from the live clock (1 in the first minute); none at half time
+      const goalTime = () => {
+        if (!m.live || m.live === "ht" || !m.live_since) return {};
+        return { half: m.live, min: Math.max(1, Math.floor((Date.now() - Date.parse(m.live_since)) / 60000) + 1) };
+      };
       if (!Array.isArray(m.scorers)) m.scorers = [];
       const clock = () => {
         if (!m.live_since) return "–";
@@ -4034,11 +4055,11 @@
           const side = b.dataset.k;
           if (b.classList.contains("lv-goal")) {
             save({ [col]: n });
-            pending.push(side);
+            pending.push({ side, ...goalTime() });
             askScorer();
           } else {
             // A goal taken off also takes off that side's last scorer (or its unanswered question)
-            const q = pending.lastIndexOf(side);
+            const q = pending.map(x => x.side).lastIndexOf(side);
             if (q >= 0) { pending.splice(q, 1); if (q === 0) askScorer(); }
             const sc = [...m.scorers];
             if (sc.filter(x => x.side === side).length > n) sc.splice(sc.map(x => x.side).lastIndexOf(side), 1);
@@ -4076,10 +4097,11 @@
         if (!box) return;
         if (!pending.length) { box.hidden = true; box.innerHTML = ""; return; }
         if (!clubs.length) await loadClubs();
-        const side = pending[0], team = side === "h" ? m.home : m.away, squad = squadOf(team);
+        const { side, half, min } = pending[0], team = side === "h" ? m.home : m.away, squad = squadOf(team);
+        const when = min ? { half, min } : {};
         box.hidden = false;
         box.innerHTML = `
-          <div class="lv-pick-h"><b>Who scored for ${esc(team)}?</b><small>${pending.length > 1 ? pending.length + " goals to name · " : ""}Not sure? Fix it later in Edit match.</small></div>
+          <div class="lv-pick-h"><b>Who scored for ${esc(team)}?${min ? ` <span class="lv-min">${minLabel({ half, min })}</span>` : ""}</b><small>${pending.length > 1 ? pending.length + " goals to name · " : ""}Not sure? Fix it later in Edit match.</small></div>
           <div class="lv-pick-grid">
             ${squad.map((p, i) => `<button type="button" class="lv-p" data-i="${i}">${p.no != null && p.no !== "" ? `<em>${esc(p.no)}</em>` : ""}<span>${esc(p.name)}</span></button>`).join("")}
             <button type="button" class="lv-p alt" data-og="1"><span>Own goal</span></button>
@@ -4089,7 +4111,7 @@
         box.scrollIntoView({ block: "nearest", behavior: "smooth" });
         box.querySelectorAll(".lv-p").forEach(b => b.onclick = () => {
           const p = squad[+b.dataset.i];
-          const entry = b.dataset.og ? { side, og: true, name: "" } : p ? { side, name: p.name, no: p.no ?? null } : { side, name: "" };
+          const entry = { ...(b.dataset.og ? { side, og: true, name: "" } : p ? { side, name: p.name, no: p.no ?? null } : { side, name: "" }), ...when };
           pending.shift();
           m.scorers = [...m.scorers, entry];
           save({ scorers: m.scorers });

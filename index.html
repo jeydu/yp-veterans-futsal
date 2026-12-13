@@ -1935,6 +1935,18 @@
       .tm-follow { min-height: 36px; padding: 0 12px; }
       .share-acts { grid-template-columns: 1fr; }
     }
+
+    /* ---------- Goal timeline: home goals left, away right, the minute in the middle ---------- */
+    .mc-tl { display: grid; gap: 2px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font: 500 .8rem/1.35 "Inter", sans-serif; color: var(--ink); }
+    .mc-live .mc-tl { border-top-color: rgba(255, 255, 255, .14); color: #fff; }
+    .tl-half { display: flex; justify-content: center; margin: 4px 0 2px; }
+    .tl-half span { padding: 2px 10px; border-radius: 99px; background: var(--soft); color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .04em; }
+    .mc-live .tl-half span { background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .7); }
+    .tl-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: center; gap: 6px; min-height: 24px; }
+    .tl-row > span:first-child { text-align: end; }
+    .tl-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tl-min { justify-self: center; min-width: 34px; padding: 1px 6px; border-radius: 6px; background: var(--ink); color: #fff; font: 800 .72rem/1.5 "Plus Jakarta Sans", sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
+    .mc-live .tl-min { background: var(--red); }
 </style>
 </head>
 <body>
@@ -3910,6 +3922,21 @@
     const mkey = (m, year) => [year, m.day, m.no || 0, m.home, m.away].join("|");
     const shareMap = new Map();
     const shareBtn = (m, year) => { const k = mkey(m, year); shareMap.set(k, { m, year }); return `<button type="button" class="sh-btn" data-share="${escH(k)}" aria-label="${t("shShare")}" title="${t("shShare")}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>`; };
+    // Timeline of a match's goals when their minutes are known; otherwise "" (the plain scorer line is used)
+    function timelineHtml(m) {
+      const list = (m.scorers || []).filter(x => x && (x.side === "h" || x.side === "a"));
+      if (!list.some(x => x.min)) return "";
+      const half = x => x.half === "2h" ? 2 : 1;
+      const sorted = list.map((x, i) => ({ x, i })).sort((a, b) => half(a.x) - half(b.x) || (a.x.min || 999) - (b.x.min || 999) || a.i - b.i).map(o => o.x);
+      let cur = 0;
+      const rows = sorted.map(x => {
+        const who = x.og ? t("scOg") : (x.name || "").trim();
+        const ball = `<span class="tl-who">${x.side === "a" ? "" : "⚽ "}${escH(who)}${x.side === "a" ? " ⚽" : ""}</span>`;
+        const head = half(x) !== cur ? (cur = half(x), `<div class="tl-half"><span>${t(cur === 2 ? "mc2h" : "mc1h")}</span></div>`) : "";
+        return head + `<div class="tl-row">${x.side === "h" ? ball : "<span></span>"}<b class="tl-min">${x.min ? x.min + "′" : "–"}</b>${x.side === "a" ? ball : "<span></span>"}</div>`;
+      }).join("");
+      return `<div class="mc-tl" dir="ltr">${rows}</div>`;
+    }
     // Who scored for one side, e.g. "Ahmed ×2, Hassan"
     function scorerText(m, side) {
       const list = (m.scorers || []).filter(x => x && x.side === side);
@@ -4362,7 +4389,7 @@
         return m ? { team, m } : null;
       }).filter(Boolean).slice(0, 2);
       const seen = new Set();
-      const scorersRow = m => { const h = scorerText(m, "h"), a = scorerText(m, "a"); return h || a ? `<div class="mc-scorers" dir="ltr"><span>${escH(h)}</span><span>${escH(a)}</span></div>` : ""; };
+      const scorersRow = m => { const tl = timelineHtml(m); if (tl) return tl; const h = scorerText(m, "h"), a = scorerText(m, "a"); return h || a ? `<div class="mc-scorers" dir="ltr"><span>${escH(h)}</span><span>${escH(a)}</span></div>` : ""; };
       const liveCard = (m, label) => `
         <article class="mc-card mc-live">
           <div class="mc-top">${label || ""}<span class="live-tag"><i></i>${t("fxLive")}</span>${m.live ? `<span class="mc-state">${t(m.live === "ht" ? "fxHt" : m.live === "1h" ? "mc1h" : "mc2h")}</span>` : ""}<span class="mc-meta">${escH(mcMeta(m))}</span>${m.liveScore ? shareBtn(m, m.year) : ""}</div>
@@ -4549,9 +4576,14 @@
       if (m.pens) { g.fillStyle = "#e4e4e7"; g.font = "700 32px Inter, 'Faruma', sans-serif"; g.fillText(t("resPens", m.pens[0] + "–" + m.pens[1]), 540, 740); }
       // Scorers under each team
       g.font = "600 32px Inter, 'Faruma', sans-serif"; g.fillStyle = "#d4d4d8";
+      const timed = (m.scorers || []).some(x => x && x.min);
       [["h", 215, hn], ["a", 865, an]].forEach(([side, x, n]) => {
-        const txt = scorerText(m, side); if (!txt) return;
-        txt.split(", ").slice(0, 6).forEach((p, i) => g.fillText("⚽ " + p, x, 820 + n * 54 + 34 + i * 46));
+        const lines2 = timed
+          ? (m.scorers || []).filter(e => e && e.side === side)
+              .sort((a, b) => (a.half === "2h") - (b.half === "2h") || (a.min || 999) - (b.min || 999))
+              .map(e => `${e.og ? t("scOg") : (e.name || "").trim() || "?"}${e.min ? `  ${e.min}′${e.half === "2h" ? " 2H" : ""}` : ""}`)
+          : (scorerText(m, side) ? scorerText(m, side).split(", ") : []);
+        lines2.slice(0, 6).forEach((p, i) => g.fillText("⚽ " + p, x, 820 + n * 54 + 34 + i * 46));
       });
       // Footer
       g.fillStyle = "#c8102e"; g.fillRect(0, H - 120, W, 120);
