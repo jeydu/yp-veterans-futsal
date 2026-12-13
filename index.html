@@ -2956,6 +2956,8 @@
       mcTomorrow: "މާދަމާ",
       mcSoon: y => y + " ގެ ފިކްސްޗަރސް ވަރަށް އަވަހަށް",
       mcSoonSub: "ތާވަލު ތައްޔާރުވުމާއެކު މިތަނުގައި ފެންނާނެ.",
+      mcTbc: "ވަގުތު ނޭނގެ",
+      mcTbcLong: "ވަގުތު ދެން ކަނޑައަޅާނެ",
       mcRegOpen: "ރަޖިސްޓްރީ ހުޅުވިފައި",
       mcRegSub: d => d ? d + " ގައި ބަންދުވާނެ" : "ޓީމު ރަޖިސްޓްރީ ކުރައްވާ",
       msLang: "ބަސް",
@@ -3062,6 +3064,8 @@
       mcTomorrow: "Tomorrow",
       mcSoon: y => y + " fixtures coming soon",
       mcSoonSub: "The schedule appears here as soon as it is ready.",
+      mcTbc: "Time TBC",
+      mcTbcLong: "Time to be confirmed",
       mcRegOpen: "Registration is open",
       mcRegSub: d => d ? "Closes " + d : "Enter your team for the next edition",
       statEditions: "Editions",
@@ -4424,7 +4428,9 @@
       const newestFirst = (a, b) => b.year - a.year || kick(b) - kick(a) || b.day - a.day || (b.no || 0) - (a.no || 0);
       const isNext = m => !m.score && !m.won && !isLive(m) && m.kickoff && Date.parse(m.kickoff) > Date.now();
       const live = cur.filter(isLive);
-      const next = cur.filter(isNext).sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff))[0];
+      // A fixture with no kick-off time yet still counts as the next match, shown as "time to be confirmed"
+      const next = cur.filter(isNext).sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff))[0]
+        || cur.filter(m => !m.score && !m.won && !isLive(m) && !m.kickoff).sort((a, b) => a.day - b.day || (a.no || 0) - (b.no || 0))[0];
       const all = RESULTS.flatMap(r => r.matches.map(m => ({ ...m, year: r.year })));
       const latest = all.filter(m => m.score).sort(newestFirst)[0];
       // A followed team: its live match, else its next one, else its latest result
@@ -4446,8 +4452,8 @@
       const nextCard = (m, label) => `
         <article class="mc-card mc-next">
           <div class="mc-top">${label || `<span class="mc-label">${t("barNext")}</span>`}<span class="mc-meta">${escH(mcMeta(m))}</span></div>
-          <div class="mc-row" dir="ltr">${mcTeam(m.home)}<span class="mc-ko"><b>${mcFmt(m.kickoff, { hour: "2-digit", minute: "2-digit", hour12: false })}</b><small>${escH(dayWord(m.kickoff))}</small></span>${mcTeam(m.away)}</div>
-          <div class="mc-foot"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>${escH(mcFmt(m.kickoff, { weekday: "long", day: "numeric", month: "long" }))}</span><b dir="ltr">${escH(t("barIn", timeLeft(m.kickoff)))}</b></div>
+          <div class="mc-row" dir="ltr">${mcTeam(m.home)}${m.kickoff ? `<span class="mc-ko"><b>${mcFmt(m.kickoff, { hour: "2-digit", minute: "2-digit", hour12: false })}</b><small>${escH(dayWord(m.kickoff))}</small></span>` : `<span class="mc-ko"><b>VS</b><small>${t("mcTbc")}</small></span>`}${mcTeam(m.away)}</div>
+          <div class="mc-foot"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>${m.kickoff ? `<span>${escH(mcFmt(m.kickoff, { weekday: "long", day: "numeric", month: "long" }))}</span><b dir="ltr">${escH(t("barIn", timeLeft(m.kickoff)))}</b>` : `<span>${escH(t("resDay", m.day))}</span><b>${t("mcTbcLong")}</b>`}</div>
         </article>`;
       const ftCard = (m, label) => {
         const [a, b] = m.score[0] === m.score[1] && m.pens ? m.pens : m.score;
