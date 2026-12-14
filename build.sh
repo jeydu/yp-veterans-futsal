@@ -5,6 +5,6 @@
 set -e
 rm -rf dist
 mkdir dist
-cp index.html admin.html privacy.html config.js teams.js league.js admin-sw.js admin.webmanifest favicon.ico dist/
-cp -R images fonts vendor dist/
+cp index.html 404.html admin.html privacy.html delete-account.html favicon.ico CNAME dist/
+cp -R veterans dist/
 echo "Built dist/ with $(find dist -type f | wc -l | tr -d ' ') files"
