@@ -4000,6 +4000,7 @@
     const liveTag = m => `<span class="live-tag"><i></i>${t(m && m.live === "ht" ? "fxHt" : "fxLive")}</span>`;
     // The current season is the newest one with a match still to play or a kick-off date (older years only have results)
     let newestYear = 0; // the newest season in the database, even one with no matches yet
+    let newestLeague = {}; // its table settings (shown or switched off in the portal)
     // Once a new season is added, the home page is about that season only
     const focusYear = () => newestYear || Math.max(0, ...RESULTS.map(r => r.year));
     // The season whose fixtures are "coming soon": the newest one until it has a champion, then the year after
@@ -4505,9 +4506,10 @@
     function renderKnockout() {
       const sec = document.getElementById("knockout");
       // Only the newest season (e.g. 2027), even before its matches exist: past seasons' knockouts stay in their results.
-      const season = currentSeason() || (newestYear && (RESULTS.find(r => r.year === newestYear) || { year: newestYear, matches: [] })) || RESULTS[0];
-      sec.hidden = !season;
-      if (!season) return;
+      const season = currentSeason() || (newestYear && (RESULTS.find(r => r.year === newestYear) || { year: newestYear, matches: [], league: newestLeague })) || RESULTS[0];
+      // Follows the season's table switch in the portal: table off, knockouts off too
+      sec.hidden = !season || tableOff(season);
+      if (sec.hidden) return;
       document.getElementById("ko-season").textContent = t("fxSeason", season.year);
       const of = st => season.matches.filter(m => m.stage === st).sort((a, b) => (a.no || 0) - (b.no || 0));
       const semis = of("semi"), final = of("final"), playoff = of("playoff");
@@ -4861,6 +4863,8 @@
           }))
         })).filter(se => se.matches.length || (se.league.add || []).length);
         newestYear = Math.max(0, ...seasons.map(se => se.year));
+        const newest = seasons.find(se => se.year === newestYear);
+        newestLeague = (newest && newest.league) || {};
         if (!years.length) return;
         RESULTS = years;
         fromDatabase = true;

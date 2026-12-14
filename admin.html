@@ -2541,7 +2541,7 @@
           </div>
           <div class="lg-yrs">
             <b>Each season on the website</b>
-            <small class="lg-yh">Off: that season's league table disappears from the website.</small>
+            <small class="lg-yh">Off: that season's league table and knockout rounds disappear from the website.</small>
             ${fx.seasons.map(se => { const has = fx.matches.some(m => m.year === se.year && !m.stage) || ((se.league || {}).add || []).length; return `
               <label class="switch-wrap lg-yr"><span>${se.year}${has ? "" : " <small>(no table yet)</small>"}</span>
                 <button type="button" class="switch" data-yr="${se.year}" role="switch" aria-checked="${!(se.league || {}).hidden}" aria-label="Show the ${se.year} table on the website"></button></label>`; }).join("")}
