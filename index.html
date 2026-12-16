@@ -20,7 +20,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Thaana:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="veterans/config.js"></script>
   <script>
     // Old tournament links (ypveterans.com/#register, /#team=RK%20SC, /#fixtures ...) open the tournament site
@@ -30,6 +30,10 @@
   </script>
   <style>
     @font-face { font-family: "Faruma"; src: local("Faruma"), url("veterans/fonts/Faruma.ttf") format("truetype"); font-display: swap; }
+    /* The fonts Maldivian news sites use: MV Waheed for headlines, MV Faseyha for reading. Thaana letters only;
+       English words and numbers inside fall through to the next font in the list */
+    @font-face { font-family: "MV Waheed"; src: local("MV Waheed"), url("veterans/fonts/MVWaheed.otf") format("opentype"); font-display: swap; unicode-range: U+0780-07BF, U+060C, U+061B, U+061F, U+FDF2; }
+    @font-face { font-family: "MV Faseyha"; src: local("MV Faseyha"), url("veterans/fonts/MVFaseyha.otf") format("opentype"); font-display: swap; unicode-range: U+0780-07BF, U+060C, U+061B, U+061F, U+FDF2; }
     /* Colour tokens: node scripts/palette.mjs --brand "#c8102e" --mode light --ground grey (Oxfords) */
     :root {
       --page: #F5F5F5; --surface: #FFFFFF; --surface-2: #EDEDED; --selected: #E4E4E4;
@@ -105,18 +109,21 @@
     :root[lang="dv"] .champ b { letter-spacing: 0; line-height: 1.5; }
 
     /* News, laid out like Maldivian news sites: stories stacked, each with a wide photo, a large heavy headline,
-       a short summary and a byline row. Thaana headlines in heavy Noto Sans Thaana, Thaana reading text in Faruma */
+       a short summary and a byline row. Thaana headlines in MV Waheed, Thaana reading text in MV Faseyha */
     .nw-feed { margin: 0; padding: 0; list-style: none; }
     .nw-feed > li + li { border-top: 1px solid var(--line); }
     .nw-item { display: block; padding: 20px 0; color: var(--text); text-decoration: none; }
     .nw-feed > li:first-child .nw-item { padding-top: 0; }
     .nw-item .ph { display: block; aspect-ratio: 16 / 9; margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
     .nw-item .ph img { width: 100%; height: 100%; object-fit: cover; }
-    .nw-item h3 { margin: 0; font: 800 1.375rem/1.25 "Plus Jakarta Sans", "Noto Sans Thaana", sans-serif; letter-spacing: -.015em; text-wrap: balance; }
+    .nw-item h3 { margin: 0; font: 800 1.375rem/1.25 "Plus Jakarta Sans", "MV Waheed", sans-serif; letter-spacing: -.015em; text-wrap: balance; }
     .nw-feed > li:first-child h3 { font-size: 1.75rem; }
     .nw-item p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 8px 0 0; color: var(--text-2); font-size: 1rem; line-height: 1.55; }
-    .nw-item h3:dir(rtl) { font-family: "Noto Sans Thaana", "Faruma", sans-serif; font-weight: 800; letter-spacing: 0; line-height: 1.7; }
-    .nw-item p:dir(rtl) { font-family: "Faruma", sans-serif; font-size: 1.0625rem; line-height: 1.9; }
+    /* MV Waheed is drawn heavy: no fake bold on it (numbers beside it stay bold Plus Jakarta Sans) */
+    .nw-item h3:dir(rtl) { font-family: "MV Waheed", "Plus Jakarta Sans", "Faruma", sans-serif; font-weight: 700; font-synthesis: none; letter-spacing: 0; font-size: 1.625rem; line-height: 1.6; }
+    .nw-feed > li:first-child h3:dir(rtl) { font-size: 2rem; }
+    .nw-item p:dir(rtl) { font-family: "MV Faseyha", "Inter", "Faruma", sans-serif; font-size: 1.1875rem; line-height: 1.85; }
+    :root[lang="dv"] #news > h2, :root[lang="dv"] .ar-more h3.ar-more-h { font-family: "MV Waheed", "Plus Jakarta Sans", "Faruma", sans-serif; font-weight: 700; font-synthesis: none; }
     .by { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--text-3); font: 500 .8125rem/1.4 "Inter", "Faruma", sans-serif; }
     .by img { width: 24px; height: 24px; border-radius: 50%; flex: none; }
     .by b { color: var(--text); font-weight: 600; }
@@ -139,6 +146,7 @@
       .nw-feed > li:first-child p { grid-row: 3; }
       .nw-feed > li:first-child .by { grid-row: 4; }
       .nw-feed > li:first-child h3 { font-size: 2.125rem; }
+      .nw-feed > li:first-child h3:dir(rtl) { font-size: 2.625rem; }
       .nw-feed > li:not(:first-child) .nw-item { padding: 16px 0; }
       .nw-more { width: auto; padding: 0 28px; margin-inline: auto; }
     }
@@ -160,10 +168,10 @@
     :root[dir="rtl"] .ar-back .ic { transform: scaleX(-1); }
     .ar-col { width: min(100% - 40px, 720px); margin-inline: auto; }
     .ar-head { padding: 28px 0 22px; }
-    #article .ar-head h2, #article .ar-gone h2 { margin: 0; font: 800 clamp(1.75rem, 7.4vw, 2.625rem)/1.18 "Plus Jakarta Sans", "Noto Sans Thaana", sans-serif; letter-spacing: -.025em; text-wrap: balance; }
-    #article .ar-head h2:dir(rtl), #article .ar-gone h2:dir(rtl) { font-family: "Noto Sans Thaana", "Faruma", sans-serif; letter-spacing: 0; line-height: 1.65; }
+    #article .ar-head h2, #article .ar-gone h2 { margin: 0; font: 800 clamp(1.75rem, 7.4vw, 2.625rem)/1.18 "Plus Jakarta Sans", "MV Waheed", sans-serif; letter-spacing: -.025em; text-wrap: balance; }
+    #article .ar-head h2:dir(rtl), #article .ar-gone h2:dir(rtl) { font-family: "MV Waheed", "Plus Jakarta Sans", "Faruma", sans-serif; font-weight: 700; font-synthesis: none; letter-spacing: 0; font-size: clamp(2rem, 8.6vw, 3rem); line-height: 1.6; }
     .ar-head p { margin: 14px 0 0; color: var(--text-2); font-size: 1.125rem; line-height: 1.55; }
-    .ar-head p:dir(rtl) { font-family: "Faruma", sans-serif; font-size: 1.1875rem; line-height: 1.9; }
+    .ar-head p:dir(rtl) { font-family: "MV Faseyha", "Inter", "Faruma", sans-serif; font-size: 1.1875rem; line-height: 1.9; }
     .ar-fig { margin: 0 auto; width: min(100%, 960px); }
     .ar-fig img { width: 100%; max-height: 72vh; object-fit: cover; background: var(--surface-2); }
     @media (min-width: 760px) { .ar-fig img { border-radius: 12px; } }
@@ -182,13 +190,14 @@
     .ar-copied { min-height: 20px; margin: 4px 0 0; color: var(--text-2); font: 500 .8125rem "Inter", "Faruma", sans-serif; text-align: center; }
     .ar-text { --ar-scale: 1; padding: 18px 0 8px; font-size: calc(1.0625rem * var(--ar-scale)); line-height: 1.75; }
     .ar-text p { margin: 0 0 1.1em; }
-    .ar-text p:dir(rtl) { font-family: "Faruma", "Inter", sans-serif; font-size: 1.12em; line-height: 2; }
+    .ar-text p:dir(rtl) { font-family: "MV Faseyha", "Inter", "Faruma", sans-serif; font-size: 1.2em; line-height: 1.9; }
     .ar-gone { padding: 48px 0; }
     #article .ar-gone h2 { font-size: 1.375rem; color: var(--text-2); }
     .ar-more { margin-top: 24px; padding: 28px 0 calc(48px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
-    .ar-more h3.ar-more-h { margin: 0 0 16px; font: 800 1.375rem/1.3 "Plus Jakarta Sans", "Noto Sans Thaana", sans-serif; }
+    .ar-more h3.ar-more-h { margin: 0 0 16px; font: 800 1.375rem/1.3 "Plus Jakarta Sans", "MV Waheed", sans-serif; }
     .ar-more .nw-item h3 { font-size: 1.1875rem; }
     .ar-more .nw-feed > li:first-child h3 { font-size: 1.1875rem; }
+    .ar-more .nw-item h3:dir(rtl), .ar-more .nw-feed > li:first-child h3:dir(rtl) { font-size: 1.375rem; }
     @media (min-width: 760px) { .ar-more .nw-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ar-more .nw-feed > li:first-child { grid-column: auto; border-bottom: 0; } .ar-more .nw-feed > li:first-child .nw-item { display: block; } .ar-more .nw-feed > li:first-child .ph { margin-bottom: 14px; } }
     @media (prefers-reduced-motion: reduce) { .article[open] { animation: none; } .ar-tools .tip { transition: none; } }
 
