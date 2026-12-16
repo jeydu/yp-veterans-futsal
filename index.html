@@ -30,8 +30,19 @@
   </script>
   <style>
     @font-face { font-family: "Faruma"; src: local("Faruma"), url("veterans/fonts/Faruma.ttf") format("truetype"); font-display: swap; }
-    :root { --ink: #18181b; --muted: #6b6b73; --red: #c8102e; --line: #e7e7ea; --soft: #f4f4f5; --page: #f6f6f7;
-      --r: 20px; --shadow: 0 1px 2px rgba(16, 16, 20, .04), 0 8px 24px rgba(16, 16, 20, .06); }
+    /* Colour tokens: node scripts/palette.mjs --brand "#c8102e" --mode light --ground grey (Oxfords) */
+    :root {
+      --page: #F5F5F5; --surface: #FFFFFF; --surface-2: #EDEDED; --selected: #E4E4E4;
+      --line: #DEDEDE; --line-strong: #8D8D8D; --focus: #C8102E; --overlay: #00000066;
+      --text: #161616; --text-2: #484848; --text-3: #656565;
+      --shadow-1: 0 1px 2px #0000001A, 0 4px 12px #0000000D;
+      --shadow-2: 0 2px 4px #0000001A, 0 12px 32px #0000001F;
+      --control: #EDEDED; --control-hover: #E2E2E2; --control-pressed: #D6D6D6;
+      --lead: #C8102E; --lead-hover: #DA2C3D; --lead-pressed: #A70022; --on-lead: #FFFFFF; --lead-ink: #C8102E;
+      /* the names the rest of this page already uses */
+      --ink: var(--text); --muted: var(--text-3); --red: var(--lead); --soft: var(--surface-2);
+      --r: 20px; --shadow: var(--shadow-1);
+    }
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; background: var(--page); color: var(--ink); font: 400 1rem/1.55 "Inter", system-ui, sans-serif; }
@@ -61,7 +72,6 @@
     .hero-in { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 340px; padding: 28px 22px; }
     .eyebrow { align-self: flex-start; padding: 6px 12px; border-radius: 99px; background: rgba(255, 255, 255, .16); backdrop-filter: blur(6px); font: 600 .8rem "Inter", sans-serif; }
     h1 { margin: 0; font: 800 clamp(2rem, 8vw, 3.4rem)/1.05 "Plus Jakarta Sans", sans-serif; letter-spacing: -.03em; text-wrap: balance; }
-    .hero p { margin: 0; max-width: 34rem; color: rgba(255, 255, 255, .86); font-size: 1.02rem; }
     :root[lang="dv"] h1 { font-family: "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: 0; line-height: 1.5; font-size: clamp(1.7rem, 7vw, 2.8rem); }
     :root[lang="dv"] .eyebrow { font-family: "Inter", "Faruma", sans-serif; }
 
@@ -94,30 +104,69 @@
     .champ b { display: block; margin-top: 8px; font: 800 clamp(1.35rem, 5.5vw, 1.9rem)/1.15 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: -.02em; }
     :root[lang="dv"] .champ b { letter-spacing: 0; line-height: 1.5; }
 
-    /* News */
-    .news { display: grid; gap: 12px; }
-    .nw { display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-    .nw:active { transform: scale(.99); }
-    .nw-img { width: 104px; aspect-ratio: 4 / 3; border-radius: 12px; background: var(--soft); overflow: hidden; }
-    .nw-img img { width: 100%; height: 100%; object-fit: cover; }
-    .nw small { display: block; color: var(--muted); font-size: .8rem; }
-    .nw b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font: 700 1rem/1.35 "Plus Jakarta Sans", "Faruma", sans-serif; }
-    :root[lang="dv"] .nw b { line-height: 1.6; }
-    @media (min-width: 760px) { .news { grid-template-columns: 1fr 1fr; } }
+    /* News: a lead story, then a plain list (an editorial feed, no boxes) */
+    .nw-grid { display: grid; gap: 8px; }
+    .nw-lead { display: block; color: var(--text); text-decoration: none; border-radius: 14px; }
+    .nw-lead .ph { display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--surface-2); }
+    .nw-lead .ph img { width: 100%; height: 100%; object-fit: cover; }
+    .nw-lead time, .nw-row time { display: block; color: var(--text-3); font: 500 .8125rem/1.4 "Inter", "Faruma", sans-serif; }
+    .nw-lead time { margin-top: 14px; }
+    .nw-lead h3 { margin: 4px 0 0; font: 800 1.5rem/1.2 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+    .nw-lead p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 8px 0 0; color: var(--text-2); font-size: 1rem; line-height: 1.5; }
+    .nw-rows { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .nw-rows li { border-bottom: 1px solid var(--line); }
+    .nw-row { display: flex; align-items: flex-start; gap: 16px; padding: 16px 0; color: var(--text); text-decoration: none; }
+    .nw-row > span:first-child { flex: 1; min-width: 0; }
+    .nw-row h3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 6px; font: 700 1.0625rem/1.35 "Plus Jakarta Sans", "Faruma", sans-serif; }
+    .nw-row .ph { flex: none; display: block; width: 112px; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+    .nw-row .ph img { width: 100%; height: 100%; object-fit: cover; }
+    .nw-lead h3:dir(rtl), .nw-row h3:dir(rtl), .nw-lead p:dir(rtl) { letter-spacing: 0; line-height: 1.6; }
+    .nw-lead:hover h3, .nw-row:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .nw-lead:active, .nw-row:active { opacity: .7; }
+    .nw-lead:focus-visible, .nw-row:focus-visible, .nw-more:focus-visible, .ar-bar button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .nw-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--control); color: var(--text); font: 600 .9375rem "Inter", "Faruma", sans-serif; cursor: pointer; }
+    .nw-more:hover { background: var(--control-hover); }
+    .nw-more:active { background: var(--control-pressed); }
+    @media (min-width: 760px) {
+      .nw-grid { grid-template-columns: 7fr 5fr; gap: 32px; align-items: start; }
+      .nw-grid .nw-rows { margin-top: 0; border-top: 0; }
+      .nw-grid .nw-rows li:first-child .nw-row { padding-top: 0; }
+      .nw-lead h3 { font-size: 1.875rem; }
+    }
 
-    /* A story, opened from News */
-    .story { width: min(100% - 24px, 640px); max-height: min(90dvh, 900px); padding: 0; border: 0; border-radius: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, .3); }
-    .story::backdrop { background: rgba(12, 12, 14, .55); }
-    .st-in { position: relative; max-height: inherit; overflow-y: auto; overscroll-behavior: contain; }
-    .st-bar { position: sticky; top: 0; z-index: 2; height: 0; }
-    .st-close { position: absolute; top: 10px; inset-inline-end: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); cursor: pointer; }
-    .st-img { display: block; width: 100%; max-height: 60vh; object-fit: cover; }
-    .st-txt { padding: 18px 22px 26px; }
-    .st-body:not(:has(.st-img)) .st-txt { padding-top: 64px; }
-    .st-txt small { color: var(--muted); }
-    .st-txt h3 { margin: 4px 0 10px; font: 800 1.35rem/1.3 "Plus Jakarta Sans", "Faruma", sans-serif; }
-    :root[lang="dv"] .st-txt h3 { line-height: 1.6; }
-    .st-txt p { margin: 0 0 12px; }
+    /* Article: a full page over the homepage, with its own link (#news=<id>) */
+    .article { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--surface); color: var(--text); }
+    .article::backdrop { background: var(--overlay); }
+    .article[open] { animation: ar-in .2s ease-out; }
+    @keyframes ar-in { from { opacity: 0; transform: translateY(12px); } }
+    html:has(.article[open]) { overflow: hidden; }
+    .ar-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+    .ar-scroll:focus { outline: none; }
+    .ar-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .ar-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--control); color: var(--text); font: 600 .9375rem "Inter", "Faruma", sans-serif; cursor: pointer; }
+    .ar-bar button:hover { background: var(--control-hover); }
+    .ar-bar button:active { background: var(--control-pressed); }
+    .ar-bar button[hidden] { display: none; }
+    :root[dir="rtl"] .ar-back .ic { transform: scaleX(-1); }
+    .ar-col { width: min(100% - 40px, 680px); margin-inline: auto; }
+    .ar-head { padding: 28px 0 20px; }
+    .ar-meta { margin: 0 0 10px; color: var(--text-3); font: 500 .875rem/1.4 "Inter", "Faruma", sans-serif; }
+    .ar-meta b { color: var(--text); font-weight: 600; }
+    .ar-head h2, .ar-gone h2 { margin: 0; font: 800 clamp(1.75rem, 7vw, 2.5rem)/1.15 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: -.025em; text-wrap: balance; }
+    .ar-head h2:dir(rtl), .ar-gone h2:dir(rtl) { letter-spacing: 0; line-height: 1.55; }
+    .ar-fig { margin: 0 auto; width: min(100%, 960px); }
+    .ar-fig img { width: 100%; max-height: 72vh; object-fit: cover; background: var(--surface-2); }
+    @media (min-width: 760px) { .ar-fig img { border-radius: 14px; } }
+    .ar-text { padding: 24px 0 8px; font-size: 1.0625rem; line-height: 1.7; }
+    .ar-text p { margin: 0 0 1.1em; max-width: 65ch; }
+    .ar-text p:first-child { font-size: 1.1875rem; line-height: 1.6; font-weight: 500; }
+    .ar-text p:dir(rtl) { font-family: "Faruma", "Inter", sans-serif; line-height: 1.9; }
+    .ar-gone { padding: 48px 0; }
+    .ar-gone h2 { font-size: 1.375rem; color: var(--text-2); }
+    .ar-more { margin-top: 24px; padding: 28px 0 calc(48px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+    .ar-more h3 { margin: 0 0 4px; font: 800 1.25rem/1.3 "Plus Jakarta Sans", "Faruma", sans-serif; }
+    .ar-more .nw-rows { border-top: 0; }
+    @media (prefers-reduced-motion: reduce) { .article[open] { animation: none; } }
 
     .contact { display: grid; gap: 12px; }
     .contact a { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 16px; border-radius: 16px; background: #fff; border: 1px solid var(--line); text-decoration: none; font-weight: 600; }
@@ -189,7 +238,8 @@
     <!-- News: the latest published stories from the portal; tap one to read it -->
     <section id="news" aria-labelledby="nw-h" hidden>
       <h2 id="nw-h" data-t="newsTitle">News</h2>
-      <div class="news" id="news-list"></div>
+      <div id="news-list"></div>
+      <button type="button" class="nw-more" id="news-more" data-t="moreNews" hidden>More news</button>
     </section>
 
     <section aria-labelledby="ct-h">
@@ -207,10 +257,13 @@
     </section>
   </main>
 
-  <dialog id="story" class="story" aria-labelledby="st-title">
-    <div class="st-in">
-      <div class="st-bar"><button type="button" class="st-close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <div id="st-body" class="st-body"></div>
+  <dialog id="article" class="article" aria-labelledby="ar-title">
+    <div class="ar-scroll" tabindex="-1" autofocus>
+      <div class="ar-bar">
+        <button type="button" class="ar-back"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-t="back">Back</span></button>
+        <button type="button" class="ar-share"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-t="share">Share</span></button>
+      </div>
+      <div id="ar-body"></div>
     </div>
   </dialog>
 
@@ -237,7 +290,13 @@
         privacy: "ޕްރައިވެސީ ޕޮލިސީ",
         organisers: "އޮރގަނައިޒަރުން",
         champTitle: "އެންމެ ފަހުގެ ޗެމްޕިއަން",
-        newsTitle: "ޚަބަރު"
+        newsTitle: "ޚަބަރު",
+        moreNews: "އިތުރު ޚަބަރު",
+        back: "ފަހަތަށް",
+        share: "ޝެއާ ކުރައްވާ",
+        copied: "ލިންކް ކޮޕީ ކުރެވިއްޖެ",
+        gone: "މި ޚަބަރު މިހާރު ނުފެނޭ.",
+        moreArt: "އިތުރު ޚަބަރު"
       }
     };
     const EN = {};
@@ -291,32 +350,101 @@
       }
       const ns = document.getElementById("news");
       ns.hidden = !posts.length;
-      document.getElementById("news-list").innerHTML = posts.map(p => `
-        <button type="button" class="nw" data-post="${esc(p.id)}">
-          <span class="nw-img">${p.cover ? `<img loading="lazy" decoding="async" src="${esc(p.cover)}" alt="">` : ""}</span>
-          <span><small>${esc(fmtDay(p.posted_on))}</small><b>${esc(p.title)}</b></span>
-        </button>`).join("");
-      document.querySelectorAll("#news-list [data-post]").forEach(b => b.onclick = () => openStory(posts.find(p => p.id === b.dataset.post)));
+      if (!posts.length) return;
+      const shown = newsAll ? posts : posts.slice(0, 5);
+      const [lead, ...rest] = shown;
+      document.getElementById("news-list").innerHTML = `<div class="nw-grid">
+        <a class="nw-lead" href="#news=${esc(lead.id)}" data-post="${esc(lead.id)}">
+          ${lead.cover ? `<span class="ph"><img src="${esc(lead.cover)}" alt=""></span>` : ""}
+          <time datetime="${esc(lead.posted_on)}"><bdi>${esc(fmtDay(lead.posted_on))}</bdi></time>
+          <h3 dir="auto">${esc(lead.title)}</h3>
+          ${dek(lead) ? `<p dir="auto">${esc(dek(lead))}</p>` : ""}
+        </a>
+        ${rest.length ? `<ul class="nw-rows">${rest.map(rowHtml).join("")}</ul>` : ""}
+      </div>`;
+      document.getElementById("news-more").hidden = newsAll || posts.length <= 5;
+      ns.querySelectorAll(".ph img").forEach(img => img.onerror = () => img.closest(".ph").remove());
     }
-    const story = document.getElementById("story");
-    function openStory(p) {
-      if (!p) return;
-      document.getElementById("st-body").innerHTML = `${p.cover ? `<img class="st-img" src="${esc(p.cover)}" alt="">` : ""}
-        <div class="st-txt"><small>${esc(fmtDay(p.posted_on))}</small><h3 id="st-title">${esc(p.title)}</h3>
-          ${(p.body || "").split(/\n{2,}/).map(par => `<p>${esc(par).replace(/\n/g, "<br>")}</p>`).join("")}</div>`;
-      story.querySelector(".st-close").setAttribute("aria-label", isDv() ? "ބަންދުކުރޭ" : "Close");
-      story.showModal();
-      story.querySelector(".st-in").scrollTop = 0;
+    // One story in a list: headline and date, a small photo on the side
+    const rowHtml = p => `<li><a class="nw-row" href="#news=${esc(p.id)}" data-post="${esc(p.id)}">
+        <span><h3 dir="auto">${esc(p.title)}</h3><time datetime="${esc(p.posted_on)}"><bdi>${esc(fmtDay(p.posted_on))}</bdi></time></span>
+        ${p.cover ? `<span class="ph"><img loading="lazy" decoding="async" src="${esc(p.cover)}" alt=""></span>` : ""}
+      </a></li>`;
+    // The summary under the lead headline: the story's opening, cut at a word
+    const dek = p => {
+      const first = (p.body || "").trim().split(/\n{2,}/)[0].replace(/\s+/g, " ");
+      return first.length > 180 ? first.slice(0, 180).replace(/\s+\S*$/, "") + "…" : first;
+    };
+    var newsAll = false;
+    document.getElementById("news-more").onclick = () => { newsAll = true; renderData(); };
+
+    // ---------- Article: a full page with its own link; the phone's Back closes it ----------
+    const article = document.getElementById("article");
+    const tr = k => (isDv() && T.dv[k]) || ({ copied: "Link copied", gone: "This story is no longer available.", moreArt: "More news" })[k] || EN[k];
+    let arPushed = false; // true when opening the story added a Back step
+    async function showArticle(id) {
+      let p = posts.find(x => x.id === id);
+      if (!p && C.supabaseUrl) p = (await api("posts?select=id,title,body,cover,posted_on&published=is.true&id=eq." + encodeURIComponent(id)).catch(() => []))[0];
+      const others = posts.filter(x => x.id !== id).slice(0, 4);
+      document.getElementById("ar-body").innerHTML = !p ? `<div class="ar-col ar-gone"><h2 id="ar-title">${esc(tr("gone"))}</h2></div>` : `
+        <article>
+          <header class="ar-col ar-head">
+            <p class="ar-meta"><b>${esc(isDv() ? T.dv.club : "Young Players SC")}</b> · <time datetime="${esc(p.posted_on)}"><bdi>${esc(fmtDay(p.posted_on))}</bdi></time></p>
+            <h2 id="ar-title" dir="auto">${esc(p.title)}</h2>
+          </header>
+          ${p.cover ? `<figure class="ar-fig"><img src="${esc(p.cover)}" alt=""></figure>` : ""}
+          <div class="ar-col ar-text">${(p.body || "").trim().split(/\n{2,}/).filter(Boolean).map(par => `<p dir="auto">${esc(par).replace(/\n/g, "<br>")}</p>`).join("")}</div>
+        </article>
+        ${others.length ? `<aside class="ar-col ar-more"><h3>${esc(tr("moreArt"))}</h3><ul class="nw-rows">${others.map(rowHtml).join("")}</ul></aside>` : ""}`;
+      article.querySelector(".ar-share").hidden = !p;
+      article.dataset.title = p ? p.title : "";
+      article.querySelectorAll(".ar-fig img").forEach(img => img.onerror = () => img.closest(".ar-fig").remove());
+      article.querySelectorAll(".nw-row .ph img").forEach(img => img.onerror = () => img.closest(".ph").remove());
+      if (!article.open) article.showModal();
+      article.querySelector(".ar-scroll").scrollTop = 0;
+      article.querySelector(".ar-scroll").focus({ preventScroll: true });
     }
-    story.querySelector(".st-close").onclick = () => story.close();
-    story.addEventListener("click", e => { if (e.target === story) story.close(); });
+    const openFromHash = () => {
+      const m = location.hash.match(/^#news=(.+)$/);
+      if (m) showArticle(decodeURIComponent(m[1]));
+      else if (article.open) { arPushed = false; article.close(); }
+    };
+    // Tapping a story adds one Back step (a story opened from "More news" replaces it)
+    document.addEventListener("click", e => {
+      const a = e.target.closest && e.target.closest("a[data-post]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      if (article.open) history.replaceState(null, "", "#news=" + a.dataset.post);
+      else { history.pushState(null, "", "#news=" + a.dataset.post); arPushed = true; }
+      showArticle(a.dataset.post);
+    });
+    // Back button / Esc: the same as the phone's Back; a story opened from a shared link closes in place
+    const leave = () => {
+      if (arPushed) history.back();
+      else { history.replaceState(null, "", location.pathname + location.search); article.close(); }
+    };
+    article.querySelector(".ar-back").onclick = leave;
+    article.addEventListener("cancel", e => { e.preventDefault(); leave(); });
+    window.addEventListener("popstate", openFromHash);
+    article.querySelector(".ar-share").onclick = async () => {
+      const url = location.origin + location.pathname + location.hash;
+      if (navigator.share) { try { await navigator.share({ title: article.dataset.title, url }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
+      try {
+        await navigator.clipboard.writeText(url);
+        const label = article.querySelector('.ar-share [data-t="share"]');
+        label.textContent = tr("copied");
+        setTimeout(() => { label.textContent = tr("share"); }, 2000);
+      } catch (err) {}
+    };
     if (C.supabaseUrl && C.supabaseKey) Promise.all([
       api("seasons?select=year,champion,champion_dv&champion=not.is.null&order=year.desc&limit=1").catch(() => []),
-      api("posts?select=id,title,body,cover,posted_on&published=is.true&order=posted_on.desc,created_at.desc&limit=4").catch(() => [])
+      api("posts?select=id,title,body,cover,posted_on&published=is.true&order=posted_on.desc,created_at.desc&limit=13").catch(() => [])
     ]).then(([s, p]) => {
       champ = (s || []).find(x => x && x.champion) || null;
       posts = Array.isArray(p) ? p : [];
       renderData();
+      // A shared story link (ypveterans.com/#news=...) opens that story
+      if (location.hash.startsWith("#news=")) openFromHash();
     });
   </script>
 </body>
