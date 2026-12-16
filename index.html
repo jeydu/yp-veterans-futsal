@@ -82,6 +82,43 @@
     :root[dir="rtl"] .go .ic { transform: scaleX(-1); }
     .event .live { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--red); font: 700 .8rem "Inter", sans-serif; }
 
+    /* Latest champion */
+    .champ { position: relative; display: block; overflow: hidden; border-radius: var(--r); background: #111; color: #fff; text-decoration: none; box-shadow: var(--shadow); isolation: isolate; }
+    .champ img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .champ::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, .78)); }
+    .champ .ch-txt { position: absolute; inset: auto 0 0 0; z-index: 1; padding: 18px 20px; }
+    .champ.no-photo .ch-txt { position: static; padding: 28px 20px; }
+    .champ.no-photo::after { display: none; }
+    .ch-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; background: #fbbf24; color: #18181b; font: 700 .78rem "Inter", "Faruma", sans-serif; }
+    .ch-tag .ic { width: 16px; height: 16px; }
+    .champ b { display: block; margin-top: 8px; font: 800 clamp(1.35rem, 5.5vw, 1.9rem)/1.15 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: -.02em; }
+    :root[lang="dv"] .champ b { letter-spacing: 0; line-height: 1.5; }
+
+    /* News */
+    .news { display: grid; gap: 12px; }
+    .nw { display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+    .nw:active { transform: scale(.99); }
+    .nw-img { width: 104px; aspect-ratio: 4 / 3; border-radius: 12px; background: var(--soft); overflow: hidden; }
+    .nw-img img { width: 100%; height: 100%; object-fit: cover; }
+    .nw small { display: block; color: var(--muted); font-size: .8rem; }
+    .nw b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font: 700 1rem/1.35 "Plus Jakarta Sans", "Faruma", sans-serif; }
+    :root[lang="dv"] .nw b { line-height: 1.6; }
+    @media (min-width: 760px) { .news { grid-template-columns: 1fr 1fr; } }
+
+    /* A story, opened from News */
+    .story { width: min(100% - 24px, 640px); max-height: min(90dvh, 900px); padding: 0; border: 0; border-radius: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, .3); }
+    .story::backdrop { background: rgba(12, 12, 14, .55); }
+    .st-in { position: relative; max-height: inherit; overflow-y: auto; overscroll-behavior: contain; }
+    .st-bar { position: sticky; top: 0; z-index: 2; height: 0; }
+    .st-close { position: absolute; top: 10px; inset-inline-end: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); cursor: pointer; }
+    .st-img { display: block; width: 100%; max-height: 60vh; object-fit: cover; }
+    .st-txt { padding: 18px 22px 26px; }
+    .st-body:not(:has(.st-img)) .st-txt { padding-top: 64px; }
+    .st-txt small { color: var(--muted); }
+    .st-txt h3 { margin: 4px 0 10px; font: 800 1.35rem/1.3 "Plus Jakarta Sans", "Faruma", sans-serif; }
+    :root[lang="dv"] .st-txt h3 { line-height: 1.6; }
+    .st-txt p { margin: 0 0 12px; }
+
     .contact { display: grid; gap: 12px; }
     .contact a { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 16px; border-radius: 16px; background: #fff; border: 1px solid var(--line); text-decoration: none; font-weight: 600; }
     .contact a .ic { width: 24px; height: 24px; }
@@ -143,6 +180,18 @@
       </a>
     </section>
 
+    <!-- Latest champion: the newest season with a champion (set in the portal) -->
+    <section id="champ" aria-labelledby="ch-h" hidden>
+      <h2 id="ch-h" data-t="champTitle">Latest champion</h2>
+      <a class="champ" id="champ-card" href="veterans/#champions"></a>
+    </section>
+
+    <!-- News: the latest published stories from the portal; tap one to read it -->
+    <section id="news" aria-labelledby="nw-h" hidden>
+      <h2 id="nw-h" data-t="newsTitle">News</h2>
+      <div class="news" id="news-list"></div>
+    </section>
+
     <section aria-labelledby="ct-h">
       <h2 id="ct-h" data-t="contact">Get in touch</h2>
       <div class="contact">
@@ -157,6 +206,13 @@
       </div>
     </section>
   </main>
+
+  <dialog id="story" class="story" aria-labelledby="st-title">
+    <div class="st-in">
+      <div class="st-bar"><button type="button" class="st-close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div id="st-body" class="st-body"></div>
+    </div>
+  </dialog>
 
   <footer>
     <div class="wrap">
@@ -179,7 +235,9 @@
         contact: "ގުޅުއްވާ",
         fbSub: "ޚަބަރާއި ފޮޓޯ",
         privacy: "ޕްރައިވެސީ ޕޮލިސީ",
-        organisers: "އޮރގަނައިޒަރުން"
+        organisers: "އޮރގަނައިޒަރުން",
+        champTitle: "އެންމެ ފަހުގެ ޗެމްޕިއަން",
+        newsTitle: "ޚަބަރު"
       }
     };
     const EN = {};
@@ -191,6 +249,7 @@
       document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === l)));
       document.title = l === "dv" ? T.dv.clubLong : "Young Players Sports Club";
       try { localStorage.setItem("lang", l); } catch (e) {}
+      if (typeof renderData === "function") renderData();
     }
     document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
     setLang(document.documentElement.lang === "dv" ? "dv" : "en");
@@ -209,6 +268,56 @@
         applyLogos(l);
         try { localStorage.setItem("yp-logos", JSON.stringify(l)); } catch (e) {}
       }).catch(() => {});
+
+    // ---------- Latest champion and news, from the same database as the tournament site ----------
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const isDv = () => document.documentElement.lang === "dv";
+    const fmtDay = d => { try { return new Intl.DateTimeFormat(isDv() ? ["dv", "en-GB"] : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(d + "T00:00:00")); } catch (e) { return d; } };
+    var champ = null, posts = []; // var: the language switch above can draw these before the data arrives
+    const api = q => fetch(C.supabaseUrl + "/rest/v1/" + q, { headers: { apikey: C.supabaseKey } }).then(r => r.ok ? r.json() : []);
+    function renderData() {
+      if (!Array.isArray(posts)) return; // not set up yet (the language switch runs first)
+      const cs = document.getElementById("champ");
+      cs.hidden = !champ;
+      if (champ) {
+        const card = document.getElementById("champ-card");
+        const name = (isDv() && champ.champion_dv) || champ.champion;
+        const tag = isDv() ? champ.year + " ގެ ޗެމްޕިއަން" : champ.year + " champions";
+        // The champions photo for that year, as on the tournament site (images/champions-<year>.jpg or .webp)
+        card.innerHTML = `<img alt="" src="veterans/images/champions-${champ.year}.jpg">
+          <span class="ch-txt"><span class="ch-tag"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7z"/></svg>${esc(tag)}</span><b>${esc(name)}</b></span>`;
+        const img = card.querySelector("img");
+        img.onerror = () => { if (img.src.endsWith(".jpg")) img.src = img.src.replace(/\.jpg$/, ".webp"); else { img.remove(); card.classList.add("no-photo"); } };
+      }
+      const ns = document.getElementById("news");
+      ns.hidden = !posts.length;
+      document.getElementById("news-list").innerHTML = posts.map(p => `
+        <button type="button" class="nw" data-post="${esc(p.id)}">
+          <span class="nw-img">${p.cover ? `<img loading="lazy" decoding="async" src="${esc(p.cover)}" alt="">` : ""}</span>
+          <span><small>${esc(fmtDay(p.posted_on))}</small><b>${esc(p.title)}</b></span>
+        </button>`).join("");
+      document.querySelectorAll("#news-list [data-post]").forEach(b => b.onclick = () => openStory(posts.find(p => p.id === b.dataset.post)));
+    }
+    const story = document.getElementById("story");
+    function openStory(p) {
+      if (!p) return;
+      document.getElementById("st-body").innerHTML = `${p.cover ? `<img class="st-img" src="${esc(p.cover)}" alt="">` : ""}
+        <div class="st-txt"><small>${esc(fmtDay(p.posted_on))}</small><h3 id="st-title">${esc(p.title)}</h3>
+          ${(p.body || "").split(/\n{2,}/).map(par => `<p>${esc(par).replace(/\n/g, "<br>")}</p>`).join("")}</div>`;
+      story.querySelector(".st-close").setAttribute("aria-label", isDv() ? "ބަންދުކުރޭ" : "Close");
+      story.showModal();
+      story.querySelector(".st-in").scrollTop = 0;
+    }
+    story.querySelector(".st-close").onclick = () => story.close();
+    story.addEventListener("click", e => { if (e.target === story) story.close(); });
+    if (C.supabaseUrl && C.supabaseKey) Promise.all([
+      api("seasons?select=year,champion,champion_dv&champion=not.is.null&order=year.desc&limit=1").catch(() => []),
+      api("posts?select=id,title,body,cover,posted_on&published=is.true&order=posted_on.desc,created_at.desc&limit=4").catch(() => [])
+    ]).then(([s, p]) => {
+      champ = (s || []).find(x => x && x.champion) || null;
+      posts = Array.isArray(p) ? p : [];
+      renderData();
+    });
   </script>
 </body>
 </html>
