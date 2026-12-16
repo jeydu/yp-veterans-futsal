@@ -20,7 +20,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Thaana:wght@700;800&display=swap" rel="stylesheet">
   <script src="veterans/config.js"></script>
   <script>
     // Old tournament links (ypveterans.com/#register, /#team=RK%20SC, /#fixtures ...) open the tournament site
@@ -104,37 +104,46 @@
     .champ b { display: block; margin-top: 8px; font: 800 clamp(1.35rem, 5.5vw, 1.9rem)/1.15 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: -.02em; }
     :root[lang="dv"] .champ b { letter-spacing: 0; line-height: 1.5; }
 
-    /* News: a lead story, then a plain list (an editorial feed, no boxes) */
-    .nw-grid { display: grid; gap: 8px; }
-    .nw-lead { display: block; color: var(--text); text-decoration: none; border-radius: 14px; }
-    .nw-lead .ph { display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--surface-2); }
-    .nw-lead .ph img { width: 100%; height: 100%; object-fit: cover; }
-    .nw-lead time, .nw-row time { display: block; color: var(--text-3); font: 500 .8125rem/1.4 "Inter", "Faruma", sans-serif; }
-    .nw-lead time { margin-top: 14px; }
-    .nw-lead h3 { margin: 4px 0 0; font: 800 1.5rem/1.2 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: -.02em; text-wrap: balance; }
-    .nw-lead p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 8px 0 0; color: var(--text-2); font-size: 1rem; line-height: 1.5; }
-    .nw-rows { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-    .nw-rows li { border-bottom: 1px solid var(--line); }
-    .nw-row { display: flex; align-items: flex-start; gap: 16px; padding: 16px 0; color: var(--text); text-decoration: none; }
-    .nw-row > span:first-child { flex: 1; min-width: 0; }
-    .nw-row h3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 6px; font: 700 1.0625rem/1.35 "Plus Jakarta Sans", "Faruma", sans-serif; }
-    .nw-row .ph { flex: none; display: block; width: 112px; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--surface-2); }
-    .nw-row .ph img { width: 100%; height: 100%; object-fit: cover; }
-    .nw-lead h3:dir(rtl), .nw-row h3:dir(rtl), .nw-lead p:dir(rtl) { letter-spacing: 0; line-height: 1.6; }
-    .nw-lead:hover h3, .nw-row:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-    .nw-lead:active, .nw-row:active { opacity: .7; }
-    .nw-lead:focus-visible, .nw-row:focus-visible, .nw-more:focus-visible, .ar-bar button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-    .nw-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--control); color: var(--text); font: 600 .9375rem "Inter", "Faruma", sans-serif; cursor: pointer; }
+    /* News, laid out like Maldivian news sites: stories stacked, each with a wide photo, a large heavy headline,
+       a short summary and a byline row. Thaana headlines in heavy Noto Sans Thaana, Thaana reading text in Faruma */
+    .nw-feed { margin: 0; padding: 0; list-style: none; }
+    .nw-feed > li + li { border-top: 1px solid var(--line); }
+    .nw-item { display: block; padding: 20px 0; color: var(--text); text-decoration: none; }
+    .nw-feed > li:first-child .nw-item { padding-top: 0; }
+    .nw-item .ph { display: block; aspect-ratio: 16 / 9; margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+    .nw-item .ph img { width: 100%; height: 100%; object-fit: cover; }
+    .nw-item h3 { margin: 0; font: 800 1.375rem/1.25 "Plus Jakarta Sans", "Noto Sans Thaana", sans-serif; letter-spacing: -.015em; text-wrap: balance; }
+    .nw-feed > li:first-child h3 { font-size: 1.75rem; }
+    .nw-item p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 8px 0 0; color: var(--text-2); font-size: 1rem; line-height: 1.55; }
+    .nw-item h3:dir(rtl) { font-family: "Noto Sans Thaana", "Faruma", sans-serif; font-weight: 800; letter-spacing: 0; line-height: 1.7; }
+    .nw-item p:dir(rtl) { font-family: "Faruma", sans-serif; font-size: 1.0625rem; line-height: 1.9; }
+    .by { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--text-3); font: 500 .8125rem/1.4 "Inter", "Faruma", sans-serif; }
+    .by img { width: 24px; height: 24px; border-radius: 50%; flex: none; }
+    .by b { color: var(--text); font-weight: 600; }
+    .by .dot { color: var(--line-strong); }
+    .nw-item:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .nw-item:active { opacity: .7; }
+    .nw-item:focus-visible, .nw-more:focus-visible, .ar-bar button:focus-visible, .ar-tools button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .nw-more { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 4px; border: 0; border-radius: 12px; background: var(--control); color: var(--text); font: 600 .9375rem "Inter", "Faruma", sans-serif; cursor: pointer; }
     .nw-more:hover { background: var(--control-hover); }
     .nw-more:active { background: var(--control-pressed); }
     @media (min-width: 760px) {
-      .nw-grid { grid-template-columns: 7fr 5fr; gap: 32px; align-items: start; }
-      .nw-grid .nw-rows { margin-top: 0; border-top: 0; }
-      .nw-grid .nw-rows li:first-child .nw-row { padding-top: 0; }
-      .nw-lead h3 { font-size: 1.875rem; }
+      /* Computer: the newest story large on its own row, the rest three across */
+      .nw-feed { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; }
+      .nw-feed > li { border-top: 0 !important; }
+      .nw-feed > li:first-child { grid-column: 1 / -1; padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+      .nw-feed > li:first-child .nw-item:has(.ph) { display: grid; grid-template-columns: 3fr 2fr; grid-template-rows: 1fr auto auto auto 1fr; column-gap: 28px; }
+      .nw-feed > li:first-child .nw-item:has(.ph) > * { grid-column: 2; }
+      .nw-feed > li:first-child .nw-item:has(.ph) > .ph { margin: 0; grid-column: 1; grid-row: 1 / -1; }
+      .nw-feed > li:first-child h3 { grid-row: 2; }
+      .nw-feed > li:first-child p { grid-row: 3; }
+      .nw-feed > li:first-child .by { grid-row: 4; }
+      .nw-feed > li:first-child h3 { font-size: 2.125rem; }
+      .nw-feed > li:not(:first-child) .nw-item { padding: 16px 0; }
+      .nw-more { width: auto; padding: 0 28px; margin-inline: auto; }
     }
 
-    /* Article: a full page over the homepage, with its own link (#news=<id>) */
+    /* Article: a full page over the homepage with its own link (#news=<id>) */
     .article { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--surface); color: var(--text); }
     .article::backdrop { background: var(--overlay); }
     .article[open] { animation: ar-in .2s ease-out; }
@@ -142,31 +151,46 @@
     html:has(.article[open]) { overflow: hidden; }
     .ar-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
     .ar-scroll:focus { outline: none; }
-    .ar-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .ar-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
     .ar-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--control); color: var(--text); font: 600 .9375rem "Inter", "Faruma", sans-serif; cursor: pointer; }
     .ar-bar button:hover { background: var(--control-hover); }
     .ar-bar button:active { background: var(--control-pressed); }
-    .ar-bar button[hidden] { display: none; }
+    .ar-bar .ar-src { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; color: var(--text-2); font: 600 .875rem "Plus Jakarta Sans", "Faruma", sans-serif; }
+    .ar-bar .ar-src img { width: 28px; height: 28px; border-radius: 50%; }
     :root[dir="rtl"] .ar-back .ic { transform: scaleX(-1); }
-    .ar-col { width: min(100% - 40px, 680px); margin-inline: auto; }
-    .ar-head { padding: 28px 0 20px; }
-    .ar-meta { margin: 0 0 10px; color: var(--text-3); font: 500 .875rem/1.4 "Inter", "Faruma", sans-serif; }
-    .ar-meta b { color: var(--text); font-weight: 600; }
-    .ar-head h2, .ar-gone h2 { margin: 0; font: 800 clamp(1.75rem, 7vw, 2.5rem)/1.15 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: -.025em; text-wrap: balance; }
-    .ar-head h2:dir(rtl), .ar-gone h2:dir(rtl) { letter-spacing: 0; line-height: 1.55; }
+    .ar-col { width: min(100% - 40px, 720px); margin-inline: auto; }
+    .ar-head { padding: 28px 0 22px; }
+    #article .ar-head h2, #article .ar-gone h2 { margin: 0; font: 800 clamp(1.75rem, 7.4vw, 2.625rem)/1.18 "Plus Jakarta Sans", "Noto Sans Thaana", sans-serif; letter-spacing: -.025em; text-wrap: balance; }
+    #article .ar-head h2:dir(rtl), #article .ar-gone h2:dir(rtl) { font-family: "Noto Sans Thaana", "Faruma", sans-serif; letter-spacing: 0; line-height: 1.65; }
+    .ar-head p { margin: 14px 0 0; color: var(--text-2); font-size: 1.125rem; line-height: 1.55; }
+    .ar-head p:dir(rtl) { font-family: "Faruma", sans-serif; font-size: 1.1875rem; line-height: 1.9; }
     .ar-fig { margin: 0 auto; width: min(100%, 960px); }
     .ar-fig img { width: 100%; max-height: 72vh; object-fit: cover; background: var(--surface-2); }
-    @media (min-width: 760px) { .ar-fig img { border-radius: 14px; } }
-    .ar-text { padding: 24px 0 8px; font-size: 1.0625rem; line-height: 1.7; }
-    .ar-text p { margin: 0 0 1.1em; max-width: 65ch; }
-    .ar-text p:first-child { font-size: 1.1875rem; line-height: 1.6; font-weight: 500; }
-    .ar-text p:dir(rtl) { font-family: "Faruma", "Inter", sans-serif; line-height: 1.9; }
+    @media (min-width: 760px) { .ar-fig img { border-radius: 12px; } }
+    /* Byline under the photo, centred, with the reading tools: smaller text, larger text, share */
+    .ar-by { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 0 6px; text-align: center; }
+    .ar-by img { width: 48px; height: 48px; border-radius: 50%; }
+    .ar-by b { font: 700 1rem/1.3 "Plus Jakarta Sans", "Faruma", sans-serif; }
+    .ar-by time { color: var(--text-3); font: 500 .875rem/1.4 "Inter", "Faruma", sans-serif; }
+    .ar-tools { display: flex; justify-content: center; gap: 12px; padding: 10px 0 4px; }
+    .ar-tools button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--control); color: var(--text); font: 700 .875rem "Inter", sans-serif; cursor: pointer; }
+    .ar-tools button:hover { background: var(--control-hover); }
+    .ar-tools button:active { background: var(--control-pressed); }
+    .ar-tools button:disabled { color: var(--text-3); background: var(--surface-2); cursor: default; }
+    .ar-tools .tip { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; padding: 4px 8px; border-radius: 6px; background: var(--text); color: var(--surface); font: 500 .75rem "Inter", "Faruma", sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease-out; }
+    .ar-tools button:hover .tip, .ar-tools button:focus-visible .tip { opacity: 1; }
+    .ar-copied { min-height: 20px; margin: 4px 0 0; color: var(--text-2); font: 500 .8125rem "Inter", "Faruma", sans-serif; text-align: center; }
+    .ar-text { --ar-scale: 1; padding: 18px 0 8px; font-size: calc(1.0625rem * var(--ar-scale)); line-height: 1.75; }
+    .ar-text p { margin: 0 0 1.1em; }
+    .ar-text p:dir(rtl) { font-family: "Faruma", "Inter", sans-serif; font-size: 1.12em; line-height: 2; }
     .ar-gone { padding: 48px 0; }
-    .ar-gone h2 { font-size: 1.375rem; color: var(--text-2); }
+    #article .ar-gone h2 { font-size: 1.375rem; color: var(--text-2); }
     .ar-more { margin-top: 24px; padding: 28px 0 calc(48px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
-    .ar-more h3 { margin: 0 0 4px; font: 800 1.25rem/1.3 "Plus Jakarta Sans", "Faruma", sans-serif; }
-    .ar-more .nw-rows { border-top: 0; }
-    @media (prefers-reduced-motion: reduce) { .article[open] { animation: none; } }
+    .ar-more h3.ar-more-h { margin: 0 0 16px; font: 800 1.375rem/1.3 "Plus Jakarta Sans", "Noto Sans Thaana", sans-serif; }
+    .ar-more .nw-item h3 { font-size: 1.1875rem; }
+    .ar-more .nw-feed > li:first-child h3 { font-size: 1.1875rem; }
+    @media (min-width: 760px) { .ar-more .nw-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ar-more .nw-feed > li:first-child { grid-column: auto; border-bottom: 0; } .ar-more .nw-feed > li:first-child .nw-item { display: block; } .ar-more .nw-feed > li:first-child .ph { margin-bottom: 14px; } }
+    @media (prefers-reduced-motion: reduce) { .article[open] { animation: none; } .ar-tools .tip { transition: none; } }
 
     .contact { display: grid; gap: 12px; }
     .contact a { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 16px; border-radius: 16px; background: #fff; border: 1px solid var(--line); text-decoration: none; font-weight: 600; }
@@ -261,7 +285,7 @@
     <div class="ar-scroll" tabindex="-1" autofocus>
       <div class="ar-bar">
         <button type="button" class="ar-back"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-t="back">Back</span></button>
-        <button type="button" class="ar-share"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-t="share">Share</span></button>
+        <span class="ar-src"><img class="club-img" src="veterans/images/yp-logo.jpg" alt=""><span data-t="newsTitle">News</span></span>
       </div>
       <div id="ar-body"></div>
     </div>
@@ -296,7 +320,9 @@
         share: "ޝެއާ ކުރައްވާ",
         copied: "ލިންކް ކޮޕީ ކުރެވިއްޖެ",
         gone: "މި ޚަބަރު މިހާރު ނުފެނޭ.",
-        moreArt: "އިތުރު ޚަބަރު"
+        moreArt: "އިތުރު ޚަބަރު",
+        smaller: "އަކުރު ކުޑަކުރޭ",
+        larger: "އަކުރު ބޮޑުކުރޭ"
       }
     };
     const EN = {};
@@ -317,7 +343,7 @@
     // The logos picked in the organiser portal (Site Settings), the same ones the tournament site shows
     function applyLogos(l) {
       if (l && l.site_logo) document.getElementById("vet-logo").src = l.site_logo;
-      if (l && l.club_logo) document.getElementById("club-logo").src = l.club_logo;
+      if (l && l.club_logo) { document.getElementById("club-logo").src = l.club_logo; if (typeof renderData === "function") renderData(); }
     }
     try { applyLogos(JSON.parse(localStorage.getItem("yp-logos") || "{}")); } catch (e) {}
     const C = window.YP_CONFIG || {};
@@ -351,55 +377,93 @@
       const ns = document.getElementById("news");
       ns.hidden = !posts.length;
       if (!posts.length) return;
-      const shown = newsAll ? posts : posts.slice(0, 5);
-      const [lead, ...rest] = shown;
-      document.getElementById("news-list").innerHTML = `<div class="nw-grid">
-        <a class="nw-lead" href="#news=${esc(lead.id)}" data-post="${esc(lead.id)}">
-          ${lead.cover ? `<span class="ph"><img src="${esc(lead.cover)}" alt=""></span>` : ""}
-          <time datetime="${esc(lead.posted_on)}"><bdi>${esc(fmtDay(lead.posted_on))}</bdi></time>
-          <h3 dir="auto">${esc(lead.title)}</h3>
-          ${dek(lead) ? `<p dir="auto">${esc(dek(lead))}</p>` : ""}
-        </a>
-        ${rest.length ? `<ul class="nw-rows">${rest.map(rowHtml).join("")}</ul>` : ""}
-      </div>`;
-      document.getElementById("news-more").hidden = newsAll || posts.length <= 5;
+      const shown = newsAll ? posts : posts.slice(0, 4);
+      document.getElementById("news-list").innerHTML = `<ul class="nw-feed">${shown.map(itemHtml).join("")}</ul>`;
+      document.getElementById("news-more").hidden = newsAll || posts.length <= 4;
       ns.querySelectorAll(".ph img").forEach(img => img.onerror = () => img.closest(".ph").remove());
     }
-    // One story in a list: headline and date, a small photo on the side
-    const rowHtml = p => `<li><a class="nw-row" href="#news=${esc(p.id)}" data-post="${esc(p.id)}">
-        <span><h3 dir="auto">${esc(p.title)}</h3><time datetime="${esc(p.posted_on)}"><bdi>${esc(fmtDay(p.posted_on))}</bdi></time></span>
+
+    // Dates the way Maldivian news writes them: "16 ޑިސެމްބަރު 2026" in Dhivehi, "16 December 2026" in English
+    const DV_MONTHS = ["ޖަނަވަރީ", "ފެބުރުއަރީ", "މާރިޗު", "އެޕްރީލް", "މެއި", "ޖޫން", "ޖުލައި", "އޮގަސްޓު", "ސެޕްޓެމްބަރު", "އޮކްޓޫބަރު", "ނޮވެމްބަރު", "ޑިސެމްބަރު"];
+    const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const dayText = d => { const [y, m, dd] = String(d).split("-").map(Number); return y ? `${dd} ${(isDv() ? DV_MONTHS : EN_MONTHS)[m - 1]} ${y}` : ""; };
+    const sameDay = p => p.created_at && new Date(p.created_at).toLocaleDateString("en-CA", { timeZone: "Indian/Maldives" }) === p.posted_on;
+    // "3 hours ago" while a story is new (posted today or this week), otherwise its date
+    const whenText = p => {
+      const mins = sameDay(p) ? Math.floor((Date.now() - Date.parse(p.created_at)) / 60000) : Infinity;
+      if (mins < 1) return isDv() ? "މިހާރު" : "Just now";
+      if (mins < 60) return isDv() ? `${mins} މިނިޓު ކުރިން` : `${mins} min ago`;
+      if (mins < 1440) { const h = Math.floor(mins / 60); return isDv() ? `${h} ގަޑިއިރު ކުރިން` : `${h} ${h === 1 ? "hour" : "hours"} ago`; }
+      if (mins < 7 * 1440) { const n = Math.floor(mins / 1440); return isDv() ? `${n} ދުވަސް ކުރިން` : `${n} ${n === 1 ? "day" : "days"} ago`; }
+      return dayText(p.posted_on);
+    };
+    // The full date with the time it went up: "16 ޑިސެމްބަރު 2026، 10:23"
+    const stampText = p => {
+      const t = sameDay(p) ? new Date(p.created_at).toLocaleTimeString("en-GB", { timeZone: "Indian/Maldives", hour: "2-digit", minute: "2-digit" }) : "";
+      return dayText(p.posted_on) + (t ? (isDv() ? "، " : ", ") + t : "");
+    };
+    const clubName = () => isDv() ? T.dv.club : "Young Players SC";
+    const clubImg = () => document.getElementById("club-logo").src;
+    // One story: wide photo, headline, summary, byline
+    const itemHtml = p => `<li><a class="nw-item" href="#news=${esc(p.id)}" data-post="${esc(p.id)}">
         ${p.cover ? `<span class="ph"><img loading="lazy" decoding="async" src="${esc(p.cover)}" alt=""></span>` : ""}
+        <h3 dir="auto">${esc(p.title)}</h3>
+        ${dek(p) ? `<p dir="auto">${esc(dek(p))}</p>` : ""}
+        <span class="by"><img src="${esc(clubImg())}" alt=""><b>${esc(clubName())}</b><span class="dot" aria-hidden="true">·</span><time datetime="${esc(p.created_at || p.posted_on)}"><bdi>${esc(whenText(p))}</bdi></time></span>
       </a></li>`;
-    // The summary under the lead headline: the story's opening, cut at a word
+    // The summary: the story's opening, cut at a word
     const dek = p => {
       const first = (p.body || "").trim().split(/\n{2,}/)[0].replace(/\s+/g, " ");
-      return first.length > 180 ? first.slice(0, 180).replace(/\s+\S*$/, "") + "…" : first;
+      return first.length > 200 ? first.slice(0, 200).replace(/\s+\S*$/, "") + "…" : first;
     };
     var newsAll = false;
     document.getElementById("news-more").onclick = () => { newsAll = true; renderData(); };
 
     // ---------- Article: a full page with its own link; the phone's Back closes it ----------
     const article = document.getElementById("article");
-    const tr = k => (isDv() && T.dv[k]) || ({ copied: "Link copied", gone: "This story is no longer available.", moreArt: "More news" })[k] || EN[k];
+    const tr = k => (isDv() && T.dv[k]) || ({ copied: "Link copied", gone: "This story is no longer available.", moreArt: "More news", smaller: "Smaller text", larger: "Larger text" })[k] || EN[k];
     let arPushed = false; // true when opening the story added a Back step
+    // Text size for reading, kept for next time
+    const SCALES = [0.9, 1, 1.15, 1.3, 1.45];
+    let scaleAt = (() => { try { const v = +localStorage.getItem("yp-text"); return SCALES.includes(v) ? SCALES.indexOf(v) : 1; } catch (e) { return 1; } })();
+    function applyScale() {
+      const box = article.querySelector(".ar-text");
+      if (box) box.style.setProperty("--ar-scale", SCALES[scaleAt]);
+      const [dn, up] = article.querySelectorAll(".ar-size");
+      if (dn) { dn.disabled = scaleAt === 0; up.disabled = scaleAt === SCALES.length - 1; }
+      try { localStorage.setItem("yp-text", SCALES[scaleAt]); } catch (e) {}
+    }
+    const tool = (cls, label, icon) => `<button type="button" class="${cls}" aria-label="${esc(label)}">${icon}<span class="tip" aria-hidden="true">${esc(label)}</span></button>`;
     async function showArticle(id) {
       let p = posts.find(x => x.id === id);
-      if (!p && C.supabaseUrl) p = (await api("posts?select=id,title,body,cover,posted_on&published=is.true&id=eq." + encodeURIComponent(id)).catch(() => []))[0];
-      const others = posts.filter(x => x.id !== id).slice(0, 4);
+      if (!p && C.supabaseUrl) p = (await api("posts?select=id,title,body,cover,posted_on,created_at&published=is.true&id=eq." + encodeURIComponent(id)).catch(() => []))[0];
+      const others = posts.filter(x => p && x.id !== p.id).slice(0, 4);
+      const paras = p ? (p.body || "").trim().split(/\n{2,}/).filter(Boolean) : [];
       document.getElementById("ar-body").innerHTML = !p ? `<div class="ar-col ar-gone"><h2 id="ar-title">${esc(tr("gone"))}</h2></div>` : `
         <article>
-          <header class="ar-col ar-head">
-            <p class="ar-meta"><b>${esc(isDv() ? T.dv.club : "Young Players SC")}</b> · <time datetime="${esc(p.posted_on)}"><bdi>${esc(fmtDay(p.posted_on))}</bdi></time></p>
-            <h2 id="ar-title" dir="auto">${esc(p.title)}</h2>
-          </header>
+          <header class="ar-col ar-head"><h2 id="ar-title" dir="auto">${esc(p.title)}</h2></header>
           ${p.cover ? `<figure class="ar-fig"><img src="${esc(p.cover)}" alt=""></figure>` : ""}
-          <div class="ar-col ar-text">${(p.body || "").trim().split(/\n{2,}/).filter(Boolean).map(par => `<p dir="auto">${esc(par).replace(/\n/g, "<br>")}</p>`).join("")}</div>
+          <div class="ar-col">
+            <div class="ar-by"><img src="${esc(clubImg())}" alt=""><b>${esc(clubName())}</b><time datetime="${esc(p.created_at || p.posted_on)}"><bdi>${esc(stampText(p))}</bdi></time></div>
+            <div class="ar-tools">
+              ${tool("ar-size", tr("smaller"), `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg>`)}
+              ${tool("ar-size", tr("larger"), `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg>`)}
+              ${tool("ar-share", tr("share"), `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>`)}
+            </div>
+            <p class="ar-copied" role="status" aria-live="polite"></p>
+          </div>
+          <div class="ar-col ar-text">${paras.map(par => `<p dir="auto">${esc(par).replace(/\n/g, "<br>")}</p>`).join("")}</div>
         </article>
-        ${others.length ? `<aside class="ar-col ar-more"><h3>${esc(tr("moreArt"))}</h3><ul class="nw-rows">${others.map(rowHtml).join("")}</ul></aside>` : ""}`;
-      article.querySelector(".ar-share").hidden = !p;
+        ${others.length ? `<aside class="ar-col ar-more"><h3 class="ar-more-h">${esc(tr("moreArt"))}</h3><ul class="nw-feed">${others.map(itemHtml).join("")}</ul></aside>` : ""}`;
       article.dataset.title = p ? p.title : "";
       article.querySelectorAll(".ar-fig img").forEach(img => img.onerror = () => img.closest(".ar-fig").remove());
-      article.querySelectorAll(".nw-row .ph img").forEach(img => img.onerror = () => img.closest(".ph").remove());
+      article.querySelectorAll(".nw-item .ph img").forEach(img => img.onerror = () => img.closest(".ph").remove());
+      const [dn, up] = article.querySelectorAll(".ar-size");
+      if (dn) { dn.onclick = () => { scaleAt = Math.max(0, scaleAt - 1); applyScale(); }; up.onclick = () => { scaleAt = Math.min(SCALES.length - 1, scaleAt + 1); applyScale(); }; }
+      const sh = article.querySelector(".ar-share");
+      if (sh) sh.onclick = shareArticle;
+      applyScale();
+      article.querySelector(".ar-src img").src = clubImg();
       if (!article.open) article.showModal();
       article.querySelector(".ar-scroll").scrollTop = 0;
       article.querySelector(".ar-scroll").focus({ preventScroll: true });
@@ -426,19 +490,15 @@
     article.querySelector(".ar-back").onclick = leave;
     article.addEventListener("cancel", e => { e.preventDefault(); leave(); });
     window.addEventListener("popstate", openFromHash);
-    article.querySelector(".ar-share").onclick = async () => {
+    async function shareArticle() {
       const url = location.origin + location.pathname + location.hash;
       if (navigator.share) { try { await navigator.share({ title: article.dataset.title, url }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
-      try {
-        await navigator.clipboard.writeText(url);
-        const label = article.querySelector('.ar-share [data-t="share"]');
-        label.textContent = tr("copied");
-        setTimeout(() => { label.textContent = tr("share"); }, 2000);
-      } catch (err) {}
-    };
+      const note = article.querySelector(".ar-copied");
+      try { await navigator.clipboard.writeText(url); note.textContent = tr("copied"); setTimeout(() => { note.textContent = ""; }, 2500); } catch (err) {}
+    }
     if (C.supabaseUrl && C.supabaseKey) Promise.all([
       api("seasons?select=year,champion,champion_dv&champion=not.is.null&order=year.desc&limit=1").catch(() => []),
-      api("posts?select=id,title,body,cover,posted_on&published=is.true&order=posted_on.desc,created_at.desc&limit=13").catch(() => [])
+      api("posts?select=id,title,body,cover,posted_on,created_at&published=is.true&order=posted_on.desc,created_at.desc&limit=13").catch(() => [])
     ]).then(([s, p]) => {
       champ = (s || []).find(x => x && x.champion) || null;
       posts = Array.isArray(p) ? p : [];
