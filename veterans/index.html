@@ -5044,7 +5044,7 @@
     function applyLogos(l) {
       // The tournament emblem in the menu bar and the footer; the organising club's crest beside its name
       if (l.site_logo) document.querySelectorAll("nav .logo img, .sf-brand img").forEach(i => i.src = l.site_logo);
-      if (l.club_logo) document.querySelectorAll(".sf-org img").forEach(i => i.src = l.club_logo);
+      if (l.club_logo) document.querySelectorAll(".sf-org img, .ms-club img").forEach(i => i.src = l.club_logo);
     }
     try { applyLogos(JSON.parse(localStorage.getItem("yp-logos") || "{}")); } catch (e) {}
     if (USE_SERVER) api("settings?select=site_logo,club_logo&id=eq.1").then(([l]) => {

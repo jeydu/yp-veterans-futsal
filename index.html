@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://ooofcwqeosatktwlahnq.supabase.co; connect-src 'self' https://ooofcwqeosatktwlahnq.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light only">
@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="veterans/config.js"></script>
   <script>
     // Old tournament links (ypveterans.com/#register, /#team=RK%20SC, /#fixtures ...) open the tournament site
     if (/^#(register|team=|fixtures|matches|table|knockout|scorers|discipline|teams|champions|gallery|sponsors|contact|top)/.test(location.hash)) location.replace("veterans/" + location.hash);
@@ -72,7 +73,7 @@
     .event { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 18px; border-radius: var(--r); background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); text-decoration: none; transition: transform .2s, box-shadow .2s; }
     .event:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(16, 16, 20, .05), 0 14px 32px rgba(16, 16, 20, .09); }
     .event:active { transform: scale(.99); }
-    .event > img { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; }
+    .event > img { width: 72px; height: 72px; padding: 6px; border-radius: 16px; border: 1px solid var(--line); background: #fff; object-fit: contain; }
     .event b { display: block; font: 800 1.12rem/1.25 "Plus Jakarta Sans", sans-serif; }
     .event small { display: block; margin-top: 4px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
     :root[lang="dv"] .event b { font-family: "Plus Jakarta Sans", "Faruma", sans-serif; line-height: 1.6; }
@@ -112,7 +113,7 @@
   <header class="top">
     <div class="wrap">
       <a class="brand" href="./">
-        <img src="veterans/images/yp-logo.jpg" alt="" width="40" height="40">
+        <img id="club-logo" src="veterans/images/yp-logo.jpg" alt="" width="40" height="40">
         <span><b data-t="club">Young Players SC</b><small data-t="place">Bodufolhudhoo, Maldives</small></span>
       </a>
       <div class="lang" role="group" aria-label="Language">
@@ -134,7 +135,7 @@
     <section aria-labelledby="ev-h">
       <h2 id="ev-h" data-t="events">Our tournaments</h2>
       <a class="event" href="veterans/">
-        <img src="veterans/images/veterans-logo.jpg" alt="" width="72" height="72">
+        <img id="vet-logo" src="veterans/images/veterans-logo-white.png" alt="" width="72" height="72">
         <span>
           <b data-t="vetName">YP Veterans Futsal Tournament</b>
         </span>
@@ -194,6 +195,20 @@
     document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
     setLang(document.documentElement.lang === "dv" ? "dv" : "en");
     document.getElementById("yr").textContent = new Date().getFullYear();
+
+    // The logos picked in the organiser portal (Site Settings), the same ones the tournament site shows
+    function applyLogos(l) {
+      if (l && l.site_logo) document.getElementById("vet-logo").src = l.site_logo;
+      if (l && l.club_logo) document.getElementById("club-logo").src = l.club_logo;
+    }
+    try { applyLogos(JSON.parse(localStorage.getItem("yp-logos") || "{}")); } catch (e) {}
+    const C = window.YP_CONFIG || {};
+    if (C.supabaseUrl && C.supabaseKey) fetch(C.supabaseUrl + "/rest/v1/settings?select=site_logo,club_logo&id=eq.1", { headers: { apikey: C.supabaseKey } })
+      .then(r => r.ok ? r.json() : []).then(([l]) => {
+        if (!l) return;
+        applyLogos(l);
+        try { localStorage.setItem("yp-logos", JSON.stringify(l)); } catch (e) {}
+      }).catch(() => {});
   </script>
 </body>
 </html>
