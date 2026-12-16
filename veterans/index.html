@@ -2566,10 +2566,10 @@
 
         <!-- Shown instead of the form when an organiser closes registration (admin.html) -->
         <div class="reg-closed" id="reg-closed" hidden>
-          <span class="reg-closed-icon"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span>
-          <h3 data-i18n="closedTitle">Registration is closed</h3>
+          <span class="reg-closed-icon"><svg class="ic" aria-hidden="true"><use id="rc-ic" href="#i-lock"/></svg></span>
+          <h3 id="rc-title" data-i18n="closedTitle">Registration is closed</h3>
           <span class="closed-date" id="rl-sub"></span>
-          <p data-i18n="closedText">Registration isn't open right now. Contact the organisers on WhatsApp for news about the next edition.</p>
+          <p id="rc-text" data-i18n="closedText">Registration isn't open right now. Contact the organisers on WhatsApp for news about the next edition.</p>
           <p class="closed-msg" id="closed-msg" hidden></p>
           <a class="reg-btn reg-submit closed-wa" id="closed-wa" href="https://wa.me/9609763551" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41Z"/></svg>
@@ -2873,6 +2873,9 @@
       submitServerLabel: "ރަޖިސްޓްރޭޝަން ފޮނުއްވާ",
       cdDays: "ދުވަސް", cdHours: "ގަޑި", cdMins: "މިނެޓް", cdSecs: "ސިކުންތު",
       closedOn: d => d + " ގައި ނިމުނީ",
+      soonTitle: "ރަޖިސްޓްރޭޝަން އަވަހަށް ހުޅުވޭނެ",
+      soonText: "އައު ސީޒަނަށް ޓީމު ރަޖިސްޓްރީ ކުރުން އަދި ހުޅުވިފައެއް ނުވޭ. ހުޅުވޭ ވަގުތު އެނގޭނެ ގޮތަށް ވަޓްސްއަޕްގައި ރާވާ ފަރާތާ ގުޅުއްވާ.",
+      soonSeason: y => y + " ސީޒަން",
       resPopTitle: y => y + " ގެ މެޗުތަކުގެ ނަތީޖާ",
       close: "ބަންދުކުރޭ",
       resChampion: "ޗެމްޕިއަން",
@@ -2974,6 +2977,8 @@
       mcTbc: "ވަގުތު ނޭނގެ",
       mcTbcLong: "ވަގުތު ދެން ކަނޑައަޅާނެ",
       mcRegOpen: "ރަޖިސްޓްރީ ހުޅުވިފައި",
+      mcRegSoon: y => y + " ގެ ރަޖިސްޓްރޭޝަން އަވަހަށް ހުޅުވޭނެ",
+      mcRegSoonSub: "ޓީމު ތައްޔާރުކުރައްވާ",
       mcRegSub: d => d ? d + " ގައި ބަންދުވާނެ" : "ޓީމު ރަޖިސްޓްރީ ކުރައްވާ",
       msLang: "ބަސް",
       clubName: "ޔަންގް ޕްލޭޔަރސް އެސް.ސީ",
@@ -3039,6 +3044,9 @@
       uploading: "Sending…",
       submitServerLabel: "Submit registration",
       closedOn: d => "Closed on " + d,
+      soonTitle: "Registration opens soon",
+      soonText: "Team registration for the new season isn't open yet. Message the organisers on WhatsApp to hear as soon as it opens.",
+      soonSeason: y => y + " season",
       tmTitles: ys => "Champions " + ys.join(", "),
       tmSeasons: n => n === 1 ? "1 tournament" : n + " tournaments",
       tmPlayed: "Played", tmWon: "Won", tmDrawn: "Drawn", tmLost: "Lost", tmScored: "Scored",
@@ -3084,6 +3092,8 @@
       mcTbc: "Time TBC",
       mcTbcLong: "Time to be confirmed",
       mcRegOpen: "Registration is open",
+      mcRegSoon: y => y + " registration opens soon",
+      mcRegSoonSub: "Get your team ready",
       mcRegSub: d => d ? "Closes " + d : "Enter your team for the next edition",
       statEditions: "Editions",
       statFirst: "First tournament",
@@ -3717,10 +3727,33 @@
     // Organisers can close registration from admin.html; if closed, show the closed panel instead of the form
     let regSettings = null;
     let regClosedOn = null;
+    let regOpenNow = null, regDeadlinePassed = false;
+    // Switched off before the new season has started (no champion, no results yet): "Registration opens soon"
+    // instead of hiding it. Switched off during or after a season, or past the closing date: hidden, as before.
+    const regSoon = () => {
+      if (regOpenNow !== false || regDeadlinePassed || !fromDatabase) return false;
+      const r = RESULTS.find(x => x.year === focusYear());
+      return !(r && ((r.champion && r.champion.en) || r.matches.some(m => m.score || m.won)));
+    };
+    function applyRegState() {
+      if (regOpenNow === null) return;
+      const soon = regSoon();
+      // Closed: the registration section, its menu link and the header button all disappear
+      document.documentElement.classList.toggle("reg-off", !regOpenNow && !soon);
+      document.documentElement.classList.toggle("reg-soon", soon);
+      try { localStorage.setItem("yp-reg", regOpenNow || soon ? "open" : "closed"); } catch (e) {}
+      if (!regOpenNow) renderLocked();
+      if (typeof renderMatchCentre === "function") renderMatchCentre();
+    }
 
     // "Closed on <date>" under the lock, when the closing date has passed
     function renderLocked() {
-      document.getElementById("rl-sub").textContent = regClosedOn
+      const soon = document.documentElement.classList.contains("reg-soon");
+      document.getElementById("rc-ic").setAttribute("href", soon ? "#i-calendar" : "#i-lock");
+      [["rc-title", soon ? "soonTitle" : "closedTitle"], ["rc-text", soon ? "soonText" : "closedText"]].forEach(([id, k]) => {
+        const el = document.getElementById(id); el.dataset.i18n = k; el.textContent = t(k);
+      });
+      document.getElementById("rl-sub").textContent = soon ? t("soonSeason", focusYear()) : regClosedOn
         ? t("closedOn", new Intl.DateTimeFormat("en-GB", { timeZone: "Indian/Maldives", day: "numeric", month: "long", year: "numeric" }).format(new Date(regClosedOn)))
         : "";
     }
@@ -3779,10 +3812,8 @@
         renderInstructions();
         const deadlinePassed = settings.closes_at && Date.now() >= new Date(settings.closes_at);
         const open = settings.registration_open && !deadlinePassed;
-        // Closed: the registration section, its menu link and the header button all disappear
-        document.documentElement.classList.toggle("reg-off", !open);
-        try { localStorage.setItem("yp-reg", open ? "open" : "closed"); } catch (e) {}
-        if (typeof renderMatchCentre === "function") renderMatchCentre();
+        regOpenNow = open; regDeadlinePassed = !!deadlinePassed;
+        applyRegState();
         if (open) return;
         reg.classList.add("is-closed");
         regClosedOn = deadlinePassed ? settings.closes_at : null;
@@ -4506,10 +4537,16 @@
           <span class="mc-ic"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>
           <span><b>${escH(t("mcSoon", season ? season.year : soonYear()))}</b><small>${t("mcSoonSub")}</small></span>
         </article>`);
-      if (!document.documentElement.classList.contains("reg-off") && regSettings) cards.push(`
+      if (!document.documentElement.classList.contains("reg-off") && !document.documentElement.classList.contains("reg-soon") && regSettings) cards.push(`
         <a class="mc-card mc-reg" href="#register">
           <span class="mc-ic"><svg class="ic" aria-hidden="true"><use href="#i-user-plus"/></svg></span>
           <span><b>${t("mcRegOpen")}</b><small>${escH(t("mcRegSub", regSettings.closes_at ? mcFmt(regSettings.closes_at, { day: "numeric", month: "long" }) : ""))}</small></span>
+          <svg class="ic mc-go" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>`);
+      else if (document.documentElement.classList.contains("reg-soon")) cards.push(`
+        <a class="mc-card mc-reg" href="#register">
+          <span class="mc-ic"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+          <span><b>${escH(t("mcRegSoon", focusYear()))}</b><small>${escH(t("mcRegSoonSub"))}</small></span>
           <svg class="ic mc-go" aria-hidden="true"><use href="#i-arrow"/></svg>
         </a>`);
       sec.hidden = !cards.length;
@@ -4888,6 +4925,7 @@
         fromDatabase = true;
         if (resOpen && !RESULTS.some(r => r.year === resOpen)) resPop.close();
         renderResults();
+        applyRegState();
       } catch (e) {}
     }
     // Every minute, or every 15 seconds while a match is being scored live
