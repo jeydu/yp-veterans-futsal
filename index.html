@@ -7,16 +7,16 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light only">
   <title>Young Players Sports Club</title>
-  <meta name="description" content="Young Players Sports Club, Bodufolhudhoo, Maldives. Home of the YP Veterans Futsal Tournament.">
+  <meta name="description" content="Young Players Sports Club, Bodufolhudhoo, Maldives.">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="veterans/images/app/site-192.png">
   <link rel="apple-touch-icon" href="veterans/images/app/site-touch.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Young Players Sports Club">
   <meta property="og:title" content="Young Players Sports Club">
-  <meta property="og:description" content="Bodufolhudhoo, Maldives. Home of the YP Veterans Futsal Tournament.">
+  <meta property="og:description" content="Young Players Sports Club, Bodufolhudhoo, Maldives.">
   <meta property="og:url" content="https://ypveterans.com/">
-  <meta property="og:image" content="https://ypveterans.com/veterans/images/hero-trophy.jpg">
+  <meta property="og:image" content="https://ypveterans.com/veterans/images/club-team-2026.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -255,23 +255,6 @@
       </div>
     </div>
 
-    <section aria-labelledby="ev-h">
-      <h2 id="ev-h" data-t="events">Our tournaments</h2>
-      <a class="event" href="veterans/">
-        <img id="vet-logo" src="veterans/images/veterans-logo-white.png" alt="" width="72" height="72">
-        <span>
-          <b data-t="vetName">YP Veterans Futsal Tournament</b>
-        </span>
-        <span class="go"><span data-t="open">Open</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </a>
-    </section>
-
-    <!-- Latest champion: the newest season with a champion (set in the portal) -->
-    <section id="champ" aria-labelledby="ch-h" hidden>
-      <h2 id="ch-h" data-t="champTitle">Latest champion</h2>
-      <a class="champ" id="champ-card" href="veterans/#champions"></a>
-    </section>
-
     <!-- News: the latest published stories from the portal; tap one to read it -->
     <section id="news" aria-labelledby="nw-h" hidden>
       <h2 id="nw-h" data-t="newsTitle">News</h2>
@@ -307,8 +290,6 @@
   <footer>
     <div class="wrap">
       <span class="copy" dir="ltr">&copy; <span id="yr"></span> Young Players SC</span>
-      <a href="veterans/privacy.html" data-t="privacy">Privacy Policy</a>
-      <a href="veterans/admin.html" data-t="organisers">Organisers</a>
     </div>
   </footer>
 
@@ -319,14 +300,8 @@
         club: "ޔަންގް ޕްލޭޔަރސް އެސް.ސީ",
         clubLong: "ޔަންގް ޕްލޭޔަރސް ސްޕޯޓްސް ކްލަބް",
         place: "ބޮޑުފޮޅުދޫ، ދިވެހިރާއްޖެ",
-        events: "އަހަރެމެންގެ މުބާރާތްތައް",
-        vetName: "ވައި.ޕީ ވެޓެރަންސް ފުޓްސަލް މުބާރާތް",
-        open: "ބައްލަވާ",
         contact: "ގުޅުއްވާ",
         fbSub: "ޚަބަރާއި ފޮޓޯ",
-        privacy: "ޕްރައިވެސީ ޕޮލިސީ",
-        organisers: "އޮރގަނައިޒަރުން",
-        champTitle: "އެންމެ ފަހުގެ ޗެމްޕިއަން",
         newsTitle: "ޚަބަރު",
         moreNews: "އިތުރު ޚަބަރު",
         back: "ފަހަތަށް",
@@ -371,23 +346,10 @@
     const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     const isDv = () => document.documentElement.lang === "dv";
     const fmtDay = d => { try { return new Intl.DateTimeFormat(isDv() ? ["dv", "en-GB"] : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(d + "T00:00:00")); } catch (e) { return d; } };
-    var champ = null, posts = []; // var: the language switch above can draw these before the data arrives
+    var posts = []; // var: the language switch above can draw these before the data arrives
     const api = q => fetch(C.supabaseUrl + "/rest/v1/" + q, { headers: { apikey: C.supabaseKey } }).then(r => r.ok ? r.json() : []);
     function renderData() {
       if (!Array.isArray(posts)) return; // not set up yet (the language switch runs first)
-      const cs = document.getElementById("champ");
-      cs.hidden = !champ;
-      if (champ) {
-        const card = document.getElementById("champ-card");
-        card.href = "veterans/#season=" + champ.year;
-        const name = (isDv() && champ.champion_dv) || champ.champion;
-        const tag = isDv() ? champ.year + " ގެ ޗެމްޕިއަން" : champ.year + " champions";
-        // The champions photo for that year, as on the tournament site (images/champions-<year>.jpg or .webp)
-        card.innerHTML = `<img alt="" src="veterans/images/champions-${champ.year}.jpg">
-          <span class="ch-txt"><span class="ch-tag"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7z"/></svg>${esc(tag)}</span><b>${esc(name)}</b></span>`;
-        const img = card.querySelector("img");
-        img.onerror = () => { if (img.src.endsWith(".jpg")) img.src = img.src.replace(/\.jpg$/, ".webp"); else { img.remove(); card.classList.add("no-photo"); } };
-      }
       const ns = document.getElementById("news");
       ns.hidden = !posts.length;
       if (!posts.length) return;
@@ -510,11 +472,7 @@
       const note = article.querySelector(".ar-copied");
       try { await navigator.clipboard.writeText(url); note.textContent = tr("copied"); setTimeout(() => { note.textContent = ""; }, 2500); } catch (err) {}
     }
-    if (C.supabaseUrl && C.supabaseKey) Promise.all([
-      api("seasons?select=year,champion,champion_dv&champion=not.is.null&order=year.desc&limit=1").catch(() => []),
-      api("posts?select=id,title,body,cover,posted_on,created_at&published=is.true&order=posted_on.desc,created_at.desc&limit=13").catch(() => [])
-    ]).then(([s, p]) => {
-      champ = (s || []).find(x => x && x.champion) || null;
+    if (C.supabaseUrl && C.supabaseKey) api("posts?select=id,title,body,cover,posted_on,created_at&published=is.true&order=posted_on.desc,created_at.desc&limit=13").catch(() => []).then(p => {
       posts = Array.isArray(p) ? p : [];
       renderData();
       // A shared story link (ypveterans.com/#news=...) opens that story
