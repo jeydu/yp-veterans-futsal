@@ -188,7 +188,6 @@
     .eyebrow .ic { font-size: 1.1em; }
 
     /* Champions: crest and name, then the two posters in plain black frames */
-    #champions { background: var(--surface); border-bottom: 1px solid var(--border); }
     .champ-head { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 24px; margin-bottom: 36px; }
     .champ-head > :not(.champ-logo) { grid-column: 2; justify-self: start; }
     .champ-head .eyebrow { margin-bottom: 8px; }
@@ -2167,7 +2166,7 @@
 
 
   <!-- PAST WINNERS and MATCH RESULTS side by side: each is a small card that opens a popup -->
-  <section class="duo" style="padding-top:0">
+  <section class="duo" id="champions" style="padding-top:0">
     <div class="wrap">
     <div class="sec-head">
       <h2 data-i18n="arcTitle">Results and champions</h2>
@@ -2208,72 +2207,6 @@
   <section class="sp-strip" id="sp-strip" hidden>
     <span class="sps-label" data-i18n="spsLabel">Proudly supported by</span>
     <div class="sps-view" dir="ltr"><div class="sps-track" id="sps-track"></div></div>
-  </section>
-
-  <section id="champions">
-    <div class="wrap">
-      <div class="champ-head">
-        <img loading="lazy" decoding="async" class="champ-logo" src="images/royal-knights-logo.jpg" alt="">
-        <span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><span data-i18n="champEyebrow">2026 Champions</span></span>
-        <h2 data-i18n="rkName">Royal Knights Sports Club</h2>
-        <p data-i18n="champLead" class="lead">Winners of the 2026 YP Veterans Futsal Tournament</p>
-      </div>
-
-      <div class="posters">
-        <button class="poster" data-title="2026 Champions: Royal Knights Sports Club" data-photo="images/champions-2026.jpg">
-          <span class="poster-tag"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><span data-i18n="posterChamps">Champions</span></span>
-          <span class="photo-main" data-file="images/champions-2026.jpg">
-            <img loading="lazy" decoding="async" src="images/champions-2026.jpg" alt="Royal Knights Sports Club, 2026 champions" onerror="this.parentElement.classList.add('empty')">
-          </span>
-          <span class="poster-cap">
-            <span class="poster-name" data-i18n="rkName">Royal Knights Sports Club</span>
-            <span data-i18n="posterWinners" class="poster-sub">Tournament winners</span>
-          </span>
-        </button>
-        <button class="poster" data-title="King of the Tournament 2026: Adam Lareef" data-photo="images/king-of-tournament-2026.jpg">
-          <span class="poster-tag"><svg class="ic" aria-hidden="true"><use href="#i-crown"/></svg><span data-i18n="posterKing">King of the Tournament</span></span>
-          <span class="photo-main" data-file="images/king-of-tournament-2026.jpg">
-            <img loading="lazy" decoding="async" src="images/king-of-tournament-2026.jpg" alt="Adam Lareef, King of the Tournament 2026" onerror="this.parentElement.classList.add('empty')">
-          </span>
-          <span class="poster-cap">
-            <span class="poster-name" data-i18n="adamName">Adam Lareef</span>
-            <span data-i18n="posterKingSub" class="poster-sub">No. 39 · Royal Knights SC</span>
-          </span>
-        </button>
-      </div>
-
-      <div class="b5-head">
-        <h3 data-i18n="b5Title">Best 5</h3>
-        <p data-i18n="b5Lead">The five best players of the 2026 tournament</p>
-      </div>
-      <div class="b5-row">
-          <button class="b5" data-photo="images/best5-2026-1.jpg">
-            <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-1.jpg" alt="" style="--x:18%"></span>
-            <span class="b5-name"></span>
-            <span class="b5-team"><img loading="lazy" decoding="async" src="images/royal-knights-logo.jpg" alt="">RK SC</span>
-          </button>
-          <button class="b5" data-photo="images/best5-2026-2.jpg">
-            <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-2.jpg" alt="" style="--x:0%"></span>
-            <span class="b5-name"></span>
-            <span class="b5-team"><img loading="lazy" decoding="async" src="images/bhc-logo.jpg" alt="">BHC</span>
-          </button>
-          <button class="b5" data-photo="images/best5-2026-3.jpg">
-            <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-3.jpg" alt="" style="--x:0%"></span>
-            <span class="b5-name"></span>
-            <span class="b5-team"><img loading="lazy" decoding="async" src="images/royal-knights-logo.jpg" alt="">RK SC</span>
-          </button>
-          <button class="b5" data-photo="images/best5-2026-4.jpg">
-            <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-4.jpg" alt="" style="--x:0%"></span>
-            <span class="b5-name"></span>
-            <span class="b5-team"><img loading="lazy" decoding="async" src="images/rbg-logo.jpg" alt="">RBG SC</span>
-          </button>
-          <button class="b5" data-photo="images/best5-2026-5.jpg">
-            <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-5.jpg" alt="" style="--x:0%"></span>
-            <span class="b5-name"></span>
-            <span class="b5-team"><img loading="lazy" decoding="async" src="images/rbg-logo.jpg" alt="">RBG SC</span>
-          </button>
-      </div>
-    </div>
   </section>
 
   <section id="about">
@@ -3266,7 +3199,7 @@
     function viewerInfo(btn) {
       if (btn.classList.contains("b5")) {
         return {
-          sub: btn.dataset.sub || document.querySelector(".b5-head h3").textContent + " · 2026",
+          sub: btn.dataset.sub || "",
           title: btn.querySelector(".b5-name").textContent || btn.querySelector(".b5-team").textContent,
           logo: null
         };
@@ -5146,6 +5079,7 @@
         if (!years.length) return;
         RESULTS = years;
         fromDatabase = true;
+        if (galLoaded) renderGallery();
         if (resOpen && !RESULTS.some(r => r.year === resOpen)) resPop.close();
         renderResults();
         applyRegState();
@@ -5251,9 +5185,12 @@
       return first ? [first, ...pics.filter(u => u !== first)].slice(0, n) : [];
     }
     const PLAY = `<span class="ga-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>`;
+    // An album dated in a finished season (or with its year in the name) belongs to that season's page
+    const albumYear = a => +((a.taken_on || "").slice(0, 4)) || +((String(a.title || "").match(/\b(20\d\d)\b/) || [])[1]) || 0;
+    const pastSeasonAlbum = a => { const y = albumYear(a); return !!y && y < focusYear() && RESULTS.some(r => r.year === y && r.matches.length); };
     function renderGallery() {
       const sec = document.getElementById("gallery");
-      const list = albumList();
+      const list = albumList().filter(a => a.other || !pastSeasonAlbum(a));
       sec.hidden = !list.length;
       galLabels();
       if (!list.length) return;

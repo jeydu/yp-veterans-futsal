@@ -139,11 +139,7 @@ section .eyebrow, .champ-head .eyebrow { color: var(--red); font: 600 .95rem/1.3
 .tm-card:hover { border-color: var(--red); }
 .sps-label { font: 600 .95rem/1.3 Barlow, sans-serif; letter-spacing: 0; text-transform: none; }
 :root[lang=dv] .sps-label { font: .95rem/1.6 Faruma, sans-serif; }
-/* Best 5: five player cards under the champions posters; a swipeable row on phones. */
-.b5-head { margin: 36px 0 14px; }
-.b5-head h3 { margin: 0; font: 800 clamp(1.6rem, 2vw, 2.1rem)/1.1 var(--display); text-transform: uppercase; }
-:root[lang=dv] .b5-head h3 { font-weight: 400; line-height: 1.5; }
-.b5-head p { margin: 4px 0 0; color: var(--muted); }
+/* Award photo cards (season pages): a swipeable row on phones. */
 .b5-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .b5 { display: flex; flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; text-align: start;
   font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; }
@@ -156,7 +152,6 @@ section .eyebrow, .champ-head .eyebrow { color: var(--red); font: 600 .95rem/1.3
 .b5-team { padding: 2px 12px 12px; color: var(--muted); font-size: .86rem; line-height: 1.35; }
 .b5-name:empty, .b5-team:empty { display: none; }
 @media (max-width: 720px) {
-  .b5-head { margin-top: 28px; }
   .b5-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
     margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
   .b5-row::-webkit-scrollbar { display: none; }

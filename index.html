@@ -379,6 +379,7 @@
       cs.hidden = !champ;
       if (champ) {
         const card = document.getElementById("champ-card");
+        card.href = "veterans/#season=" + champ.year;
         const name = (isDv() && champ.champion_dv) || champ.champion;
         const tag = isDv() ? champ.year + " ގެ ޗެމްޕިއަން" : champ.year + " champions";
         // The champions photo for that year, as on the tournament site (images/champions-<year>.jpg or .webp)
