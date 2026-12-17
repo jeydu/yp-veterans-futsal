@@ -660,6 +660,36 @@
     .ph-cell img { width: 100%; height: 100%; object-fit: cover; }
     .ph-cell .icon-btn { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.6); border: 0; color: #fff; }
     .ph-cell .icon-btn:hover { background: var(--brand); color: #fff; }
+    /* Gallery: albums */
+    .alb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .alb-card { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; padding: 0; overflow: hidden; text-align: start; cursor: pointer; font: inherit; color: var(--text); }
+    .alb-card:hover { border-color: var(--brand); }
+    .alb-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .alb-cv { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--surface-2); color: var(--muted); font-size: 2rem; }
+    .alb-cv img { width: 100%; height: 100%; object-fit: cover; }
+    .alb-t { display: block; padding: 12px 14px 14px; }
+    .alb-t b { display: block; font-size: 1rem; overflow-wrap: anywhere; }
+    .alb-t small { display: block; margin-top: 2px; color: var(--muted); font-size: .8rem; }
+    .alb-card.loose .alb-t b { color: var(--muted); }
+    .alb-back { margin-bottom: 16px; }
+    .alb-back .ic { transform: rotate(90deg); }
+    .ph-cell.sel { outline: 3px solid var(--brand); outline-offset: -3px; }
+    .ph-pick { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+    .ph-pick:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+    .ph-tick { position: absolute; top: 8px; left: 8px; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: rgba(0, 0, 0, .3); color: #fff; font-size: .8rem; }
+    .ph-tick .ic { opacity: 0; }
+    .ph-cell.sel .ph-tick { background: var(--brand); border-color: var(--brand); }
+    .ph-cell.sel .ph-tick .ic { opacity: 1; }
+    .ph-cell .icon-btn.cv-on { background: #e3b23c; color: #18181b; }
+    .cv-tag { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 99px; background: rgba(0, 0, 0, .65); color: #fff; font-size: .72rem; font-weight: 600; pointer-events: none; }
+    .ph-cell .ph-play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.6rem; pointer-events: none; }
+    .sel-bar { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 12px; }
+    .sel-bar b { margin-inline-end: auto; }
+    .sel-bar select, .vd-row select { font: inherit; font-size: .9rem; color: var(--text); background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 10px; min-width: 0; max-width: 100%; }
+    @media (max-width: 860px) {
+      .sel-bar { bottom: calc(80px + env(safe-area-inset-bottom)); }
+      .sel-bar select, .vd-row select { font-size: 16px; }
+    }
     .vid-add { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; margin-bottom: 10px; }
     .vid-col { display: grid; gap: 10px; align-content: start; padding: 18px 20px; }
     .vid-col + .vid-col { border-inline-start: 1px solid var(--border); }
@@ -3571,61 +3601,160 @@
       if (del) del.onclick = async () => { if (await onDelete()) fxDlg.close(); };
     }
 
-    // ---------- Gallery ----------
-    let gal = [], galTab = "photo";
-    const galHead = () => pageHead("Gallery", "Photos appear in the gallery grid on the website; videos play there and can be shared.",
-      `<a class="btn" href="./#gallery" target="_blank" rel="noopener">${icon("external")} View gallery</a>`);
+    // ---------- Gallery: albums of photos and videos ----------
+    // The albums page, then one album: add photos and videos to it, pick its cover, select photos to move or remove
+    let gal = [], albs = [], galTab = "photo", galOpen = null;
+    const galSel = new Set();
+    const galHead = () => pageHead("Gallery", "Photos and videos are grouped into albums. Each album shows on the website with its cover photo.",
+      `<a class="btn" href="./#gallery" target="_blank" rel="noopener">${icon("external")} View gallery</a><button class="btn primary" id="alb-new">${icon("plus")} New album</button>`);
+    const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+    const albumCount = items => {
+      const ph = items.filter(g => g.kind === "photo").length, vd = items.length - ph;
+      return [ph && plural(ph, "photo"), vd && plural(vd, "video")].filter(Boolean).join(" · ") || "Empty";
+    };
+    const looseItems = () => gal.filter(g => !g.album_id || !albs.some(a => a.id === g.album_id));
+    const albumCover = (a, items) => (a && a.cover && items.some(g => g.url === a.cover) && a.cover) || (items.find(g => g.kind === "photo") || {}).url || null;
     async function loadGallery() {
       if (!document.querySelector(".gal-adm")) app.innerHTML = galHead() + `<p class="notice">Loading gallery…</p>`;
-      const { data, error } = await db.from("gallery").select("*").order("created_at", { ascending: false });
+      const [g, a] = await Promise.all([
+        db.from("gallery").select("*").order("created_at", { ascending: true }),
+        db.from("albums").select("*").order("taken_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false })
+      ]);
       if (page !== "gallery") return;
-      if (error) return setupNeeded(galHead(), error);
-      gal = data;
-      const photos = gal.filter(g => g.kind === "photo"), videos = gal.filter(g => g.kind === "video");
-      app.innerHTML = galHead() + `
-        <div class="gal-adm">
-          <div class="seg left">${[["photo", "Photos", photos.length], ["video", "Videos", videos.length]].map(([k, l, n]) => `<button class="seg-b ${galTab === k ? "on" : ""}" data-gt="${k}">${l} <em>${n}</em></button>`).join("")}</div>
-          ${galTab === "photo" ? `
-          <label class="card drop" id="drop">${icon("camera")}<b>Add photos</b><span>Tap to choose, or drop photos here. You can pick many at once.</span>
-            <input type="file" accept="image/*" multiple id="ph-files" hidden></label>
-          <p class="hint" id="up-state"></p>
-          <div class="ph-grid">${photos.map(g => `<div class="ph-cell"><img src="${esc(g.url)}" alt="" loading="lazy"><button class="icon-btn" data-rm="${g.id}" aria-label="Remove photo">${icon("trash")}</button></div>`).join("")}</div>
-          ${photos.length ? "" : `<div class="card fx-empty big">${icon("camera")}<b>No photos yet</b></div>`}` : `
-          <div class="card vid-add">
+      if (g.error || a.error) return setupNeeded(galHead(), g.error || a.error);
+      gal = g.data; albs = a.data;
+      if (galOpen && galOpen !== "none" && !albs.some(x => x.id === galOpen)) galOpen = null;
+      if (galOpen === "none" && !looseItems().length) galOpen = null;
+      for (const id of [...galSel]) if (!gal.some(x => x.id === id)) galSel.delete(id);
+      galOpen ? renderAlbumAdm() : renderAlbumsAdm();
+    }
+    function openAlbumAdm(id) { galOpen = id; galSel.clear(); galTab = "photo"; renderAlbumsOrAlbum(); window.scrollTo(0, 0); }
+    const renderAlbumsOrAlbum = () => galOpen ? renderAlbumAdm() : renderAlbumsAdm();
+
+    function renderAlbumsAdm() {
+      const cards = albs.map(a => {
+        const items = gal.filter(g => g.album_id === a.id);
+        return { id: a.id, title: a.title, sub: [albumCount(items), a.taken_on && fmtDay(a.taken_on)].filter(Boolean).join(" · "), cover: albumCover(a, items) };
+      });
+      const loose = looseItems();
+      if (loose.length) cards.push({ id: "none", loose: true, title: "Not in an album", sub: albumCount(loose) + " · shown last on the website", cover: albumCover(null, loose) });
+      app.innerHTML = galHead() + `<div class="gal-adm">${cards.length ? `<div class="alb-grid">${cards.map(c => `
+        <button type="button" class="card alb-card ${c.loose ? "loose" : ""}" data-open="${esc(c.id)}">
+          <span class="alb-cv">${c.cover ? `<img src="${esc(c.cover)}" alt="" loading="lazy">` : icon("image")}</span>
+          <span class="alb-t"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></span>
+        </button>`).join("")}</div>`
+        : `<div class="card fx-empty big">${icon("image")}<b>No albums yet</b><span>Make an album, for example “Final night 2027”, then add its photos.</span></div>`}</div>`;
+      app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openAlbumAdm(b.dataset.open));
+      document.getElementById("alb-new").onclick = () => editAlbum(null);
+    }
+
+    function renderAlbumAdm() {
+      const none = galOpen === "none";
+      const a = none ? null : albs.find(x => x.id === galOpen);
+      const items = none ? looseItems() : gal.filter(g => g.album_id === galOpen);
+      const photos = items.filter(g => g.kind === "photo"), videos = items.filter(g => g.kind === "video");
+      const cover = albumCover(a, items);
+      const targets = [...albs.filter(x => x.id !== galOpen).map(x => [x.id, x.title]), ...(none ? [] : [["none", "Not in an album"]])];
+      const moveSel = (id, cur) => `<select ${id} aria-label="Album">${[[galOpen, none ? "Not in an album" : a.title], ...targets].map(([v, l]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+      app.innerHTML = `<div class="gal-adm">
+        <button type="button" class="btn alb-back" id="alb-back">${icon("chev")} All albums</button>
+        ${pageHead(esc(none ? "Not in an album" : a.title), none ? "Photos and videos without an album. Select them and move them into one." : [esc(albumCount(items)), a.taken_on && esc(fmtDay(a.taken_on)), a.title_dv && `<bdi dir="rtl" lang="dv">${esc(a.title_dv)}</bdi>`].filter(Boolean).join(" · "),
+          `<a class="btn" href="./#album=${none ? "more" : esc(a.id)}" target="_blank" rel="noopener">${icon("external")} View on website</a>${none ? "" : `<button class="btn" id="alb-edit">${icon("edit")} Edit album</button>`}`)}
+        <div class="seg left">${[["photo", "Photos", photos.length], ["video", "Videos", videos.length]].map(([k, l, n]) => `<button class="seg-b ${galTab === k ? "on" : ""}" data-gt="${k}">${l} <em>${n}</em></button>`).join("")}</div>
+        ${galTab === "photo" ? `
+          ${none ? "" : `<label class="card drop" id="drop">${icon("camera")}<b>Add photos to this album</b><span>Tap to choose, or drop photos here. You can pick many at once.</span>
+            <input type="file" accept="image/*" multiple id="ph-files" hidden></label>`}
+          <p class="hint" id="up-state">${photos.length ? "Tap photos to select them, then move or remove them. The star picks the album's cover." : ""}</p>
+          <div class="ph-grid">${photos.map(g => `<div class="ph-cell ${galSel.has(g.id) ? "sel" : ""}">
+            <img src="${esc(g.url)}" alt="" loading="lazy">
+            <button type="button" class="ph-pick" data-pick="${g.id}" aria-pressed="${galSel.has(g.id)}" aria-label="Select photo"><span class="ph-tick">${icon("check")}</span></button>
+            ${none ? "" : `<button type="button" class="icon-btn ${g.url === cover ? "cv-on" : ""}" data-cover="${g.id}" aria-label="${g.url === cover ? "Album cover" : "Make this the cover"}" title="${g.url === cover ? "Album cover" : "Make this the cover"}">${icon("star")}</button>`}
+            ${g.url === cover && !none ? `<span class="cv-tag">Cover</span>` : ""}
+          </div>`).join("")}</div>
+          ${photos.length ? "" : `<div class="card fx-empty big">${icon("camera")}<b>No photos in this album yet</b></div>`}
+          ${galSel.size ? `<div class="card sel-bar" role="region" aria-label="Selected photos"><b>${plural(galSel.size, "photo")} selected</b>
+            ${targets.length ? `<label class="lbl">Move to <select id="mv-to">${targets.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select></label><button type="button" class="btn" id="mv-go">Move</button>` : ""}
+            <button type="button" class="btn danger" id="sel-rm">${icon("trash")} Remove</button><button type="button" class="btn" id="sel-clear">Clear</button></div>` : ""}` : `
+          ${none ? "" : `<div class="card vid-add">
             <div class="vid-col"><h3>Upload a video from this device</h3><p class="hint">MP4 works best on every phone and computer. Up to 50 MB.</p>
               <div class="vid-in"><label class="btn file-btn">${icon("plus")} Choose video<input type="file" accept="video/mp4,video/webm,video/quicktime" id="vd-file" hidden></label><span class="hint" id="vd-name">No file chosen</span></div>
               <input id="vd-title1" placeholder="Title, e.g. Final highlights" maxlength="200"><button class="btn primary" id="vd-up" disabled>${icon("plus")} Upload video</button></div>
             <div class="vid-col"><h3>Or add a video link</h3><p class="hint">YouTube plays on the site. Facebook, TikTok and Instagram links open in a new tab.</p>
               <input id="vd-link" placeholder="https://youtu.be/…" autocomplete="off"><input id="vd-title2" placeholder="Title" maxlength="200"><button class="btn primary" id="vd-add">${icon("plus")} Add video</button></div>
-          </div>
+          </div>`}
           <p class="hint" id="up-state"></p>
           <div class="card tm-table">${videos.length ? videos.map(g => `
             <div class="vd-row">${youtubeId(g.url) ? `<img src="https://i.ytimg.com/vi/${youtubeId(g.url)}/default.jpg" alt="">` : `<span class="nw-noimg">${icon("play")}</span>`}
               <input value="${esc(g.title || "")}" data-title="${g.id}" maxlength="200" aria-label="Title"><button class="btn" data-save="${g.id}">Save</button>
-              <a class="vd-link" href="${esc(/^https?:/i.test(g.url) ? g.url : "#")}" target="_blank" rel="noopener">${esc(g.url.replace(/^https?:\/\//, "").slice(0, 40))}</a>
-              <button class="btn danger" data-rm="${g.id}">${icon("trash")} Remove</button></div>`).join("") : `<div class="fx-empty">${icon("play")}<b>No videos yet</b></div>`}</div>`}
-        </div>`;
-      app.querySelectorAll("[data-gt]").forEach(b => b.onclick = () => { galTab = b.dataset.gt; app.innerHTML = ""; loadGallery(); });
-      app.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
-        const g = gal.find(x => x.id === b.dataset.rm);
-        if (!confirm("Remove this " + g.kind + " from the gallery?")) return;
-        const { error } = await db.from("gallery").delete().eq("id", g.id);
-        if (error) return alert("Couldn't remove: " + error.message);
-        removeMedia(g.url); loadGallery();
+              ${moveSel(`data-move="${g.id}"`, galOpen)}
+              <button class="btn danger" data-rm="${g.id}">${icon("trash")} Remove</button></div>`).join("") : `<div class="fx-empty">${icon("play")}<b>No videos in this album yet</b></div>`}</div>`}
+      </div>`;
+      document.getElementById("alb-back").onclick = () => { galOpen = null; galSel.clear(); renderAlbumsAdm(); window.scrollTo(0, 0); };
+      const ed = document.getElementById("alb-edit");
+      if (ed) ed.onclick = () => editAlbum(a);
+      app.querySelectorAll("[data-gt]").forEach(b => b.onclick = () => { galTab = b.dataset.gt; galSel.clear(); renderAlbumAdm(); });
+      // Select photos
+      app.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
+        galSel.has(b.dataset.pick) ? galSel.delete(b.dataset.pick) : galSel.add(b.dataset.pick);
+        const y = window.scrollY; renderAlbumAdm(); window.scrollTo(0, y);
       });
+      const clr = document.getElementById("sel-clear");
+      if (clr) clr.onclick = () => { galSel.clear(); const y = window.scrollY; renderAlbumAdm(); window.scrollTo(0, y); };
+      const mv = document.getElementById("mv-go");
+      if (mv) mv.onclick = async () => {
+        const to = document.getElementById("mv-to").value, n = galSel.size;
+        mv.disabled = true;
+        const { error } = await db.from("gallery").update({ album_id: to === "none" ? null : to }).in("id", [...galSel]);
+        if (error) { mv.disabled = false; return alert("Couldn't move: " + error.message); }
+        galSel.clear();
+        toast(`✓ ${plural(n, "photo")} moved to ${to === "none" ? "Not in an album" : (albs.find(x => x.id === to) || {}).title}`); loadGallery();
+      };
+      const rmSel = document.getElementById("sel-rm");
+      if (rmSel) rmSel.onclick = async () => {
+        const list = gal.filter(g => galSel.has(g.id));
+        if (!confirm(`Remove ${plural(list.length, "photo")} from the gallery? ${list.length === 1 ? "It" : "They"} will be deleted from the website.`)) return;
+        rmSel.disabled = true;
+        const { error } = await db.from("gallery").delete().in("id", list.map(g => g.id));
+        if (error) { rmSel.disabled = false; return alert("Couldn't remove: " + error.message); }
+        list.forEach(g => removeMedia(g.url));
+        if (a && list.some(g => g.url === a.cover)) await db.from("albums").update({ cover: null }).eq("id", a.id);
+        galSel.clear(); toast(`✓ ${plural(list.length, "photo")} removed`); loadGallery();
+      };
+      // The cover
+      app.querySelectorAll("[data-cover]").forEach(b => b.onclick = async () => {
+        const g = gal.find(x => x.id === b.dataset.cover);
+        const { error } = await db.from("albums").update({ cover: g.url }).eq("id", a.id);
+        if (error) return alert("Couldn't set the cover: " + error.message);
+        toast("✓ Cover photo set"); loadGallery();
+      });
+      // Videos: title, album, remove
       app.querySelectorAll("[data-save]").forEach(b => b.onclick = async () => {
         const { error } = await db.from("gallery").update({ title: app.querySelector(`[data-title="${b.dataset.save}"]`).value.trim() || null }).eq("id", b.dataset.save);
         error ? alert("Couldn't save: " + error.message) : toast("✓ Title saved");
       });
+      app.querySelectorAll("[data-move]").forEach(sel => sel.onchange = async () => {
+        if (sel.value === galOpen) return;
+        const { error } = await db.from("gallery").update({ album_id: sel.value === "none" ? null : sel.value }).eq("id", sel.dataset.move);
+        if (error) return alert("Couldn't move: " + error.message);
+        toast("✓ Video moved"); loadGallery();
+      });
+      app.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
+        const g = gal.find(x => x.id === b.dataset.rm);
+        if (!confirm("Remove this video from the gallery?")) return;
+        const { error } = await db.from("gallery").delete().eq("id", g.id);
+        if (error) return alert("Couldn't remove: " + error.message);
+        removeMedia(g.url); loadGallery();
+      });
+      // Uploads go into this album
       const state = msg => { const el = document.getElementById("up-state"); if (el) el.textContent = msg; };
       const addPhotos = async files => {
         files = [...files].filter(f => f.type.startsWith("image/"));
         for (let i = 0; i < files.length; i++) {
           state(`Uploading photo ${i + 1} of ${files.length}…`);
-          try { const url = await uploadMedia(files[i], "gallery"); await db.from("gallery").insert({ kind: "photo", url }); }
-          catch (x) { state("Couldn't upload " + files[i].name + ": " + x.message); return; }
+          try { const url = await uploadMedia(files[i], "gallery"); const { error } = await db.from("gallery").insert({ kind: "photo", url, album_id: a.id }); if (error) throw error; }
+          catch (x) { state("Couldn't upload " + files[i].name + ": " + x.message); loadGallery(); return; }
         }
-        toast(`✓ ${files.length} photo${files.length === 1 ? "" : "s"} added`); loadGallery();
+        toast(`✓ ${plural(files.length, "photo")} added to ${a.title}`); loadGallery();
       };
       const pf = document.getElementById("ph-files");
       if (pf) {
@@ -3640,18 +3769,61 @@
         vf.onchange = () => { document.getElementById("vd-name").textContent = vf.files[0] ? vf.files[0].name : "No file chosen"; document.getElementById("vd-up").disabled = !vf.files[0]; };
         document.getElementById("vd-up").onclick = async () => {
           state("Uploading video… keep this page open");
-          try { const url = await uploadMedia(vf.files[0], "gallery"); await db.from("gallery").insert({ kind: "video", url, title: document.getElementById("vd-title1").value.trim() || null }); }
+          try { const url = await uploadMedia(vf.files[0], "gallery"); const { error } = await db.from("gallery").insert({ kind: "video", url, album_id: a.id, title: document.getElementById("vd-title1").value.trim() || null }); if (error) throw error; }
           catch (x) { state("Couldn't upload: " + x.message); return; }
           toast("✓ Video added"); loadGallery();
         };
         document.getElementById("vd-add").onclick = async () => {
           const url = document.getElementById("vd-link").value.trim();
           if (!/^https?:\/\//i.test(url)) return state("Paste the full link, starting with https://");
-          const { error } = await db.from("gallery").insert({ kind: "video", url, title: document.getElementById("vd-title2").value.trim() || null });
+          const { error } = await db.from("gallery").insert({ kind: "video", url, album_id: a.id, title: document.getElementById("vd-title2").value.trim() || null });
           if (error) return state("Couldn't add: " + error.message);
           toast("✓ Video added"); loadGallery();
         };
       }
+    }
+
+    // New album / edit album: name (English and Dhivehi) and date
+    function editAlbum(a) {
+      const isNew = !a;
+      const n = a ? gal.filter(g => g.album_id === a.id).length : 0;
+      fxDlg.innerHTML = `
+        <form class="sheet-in" id="alb-form" novalidate>
+          <div class="sheet-h"><div><h2>${isNew ? "New album" : "Edit album"}</h2><p>Gallery</p></div>
+            <button type="button" class="icon-btn" id="sh-close" aria-label="Close">${icon("x")}</button></div>
+          <div class="sheet-b">
+            <fieldset class="fs"><legend>Album</legend>
+              <label>Name<input name="title" maxlength="120" required value="${esc(a ? a.title : "")}" placeholder="e.g. Final night 2027"></label>
+              <label>Name in Dhivehi <small>(optional; shown when the website is in Dhivehi)</small><input name="title_dv" maxlength="120" dir="rtl" lang="dv" value="${esc(a && a.title_dv || "")}"></label>
+              <label>Date <small>(optional; newest albums show first)</small><input name="taken_on" type="date" value="${esc(a && a.taken_on || "")}"></label>
+            </fieldset>
+            <p class="form-error" id="sh-err" role="alert"></p>
+          </div>
+          <div class="sheet-f">${isNew ? "" : `<button type="button" class="btn danger" id="sh-del">${icon("trash")} Delete album</button>`}<span class="sp"></span>
+            <button type="button" class="btn" id="sh-cancel">Cancel</button><button type="submit" class="btn primary">${icon("check")} ${isNew ? "Create album" : "Save"}</button></div>
+        </form>`;
+      const f = document.getElementById("alb-form");
+      wireSheet(isNew ? null : async () => {
+        if (!confirm(`Delete the album “${a.title}”?${n ? ` ${n === 1 ? "Its 1 photo or video stays" : "Its " + n + " photos and videos stay"} in the gallery under “Not in an album”.` : ""}`)) return false;
+        const { error } = await db.from("albums").delete().eq("id", a.id);
+        if (error) { alert("Couldn't delete: " + error.message); return false; }
+        galOpen = null; galSel.clear(); toast("Album deleted"); loadGallery(); return true;
+      });
+      f.onsubmit = async e => {
+        e.preventDefault();
+        const err = document.getElementById("sh-err");
+        if (!f.title.value.trim()) { err.textContent = "Enter a name for the album."; f.title.focus(); return; }
+        const row = { title: f.title.value.trim(), title_dv: f.title_dv.value.trim() || null, taken_on: f.taken_on.value || null };
+        const btn = f.querySelector("[type=submit]"); btn.disabled = true;
+        const { data, error } = isNew ? await db.from("albums").insert(row).select().single() : await db.from("albums").update(row).eq("id", a.id).select().single();
+        btn.disabled = false;
+        if (error) { err.textContent = "Couldn't save: " + error.message; return; }
+        fxDlg.close();
+        toast(isNew ? "✓ Album created. Add its photos" : "✓ Album saved");
+        galOpen = data.id; galSel.clear(); galTab = "photo"; window.scrollTo(0, 0); loadGallery();
+      };
+      fxDlg.showModal();
+      setTimeout(() => f.title.focus(), 50);
     }
 
     // ---------- Sponsors ----------
@@ -3715,7 +3887,7 @@
       ["fixtures", "Fixtures & results: matches, scores, goals and videos"],
       ["teams", "Teams: add teams, upload logos, edit squads"],
       ["news", "News: write stories and choose the slider"],
-      ["gallery", "Gallery: photos and videos"],
+      ["gallery", "Gallery: albums, photos and videos"],
       ["sponsors", "Sponsors: sponsor logos"],
       ["users", "Users & roles: add organisers and choose what they can do"],
       ["settings", "Site settings: the website's logos"]

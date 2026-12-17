@@ -24,7 +24,7 @@
   <script src="veterans/config.js"></script>
   <script>
     // Old tournament links (ypveterans.com/#register, /#team=RK%20SC, /#fixtures ...) open the tournament site
-    if (/^#(register|team=|fixtures|matches|table|knockout|scorers|discipline|teams|champions|gallery|sponsors|contact|top)/.test(location.hash)) location.replace("veterans/" + location.hash);
+    if (/^#(register|team=|album=|fixtures|matches|table|knockout|scorers|discipline|teams|champions|gallery|sponsors|contact|top)/.test(location.hash)) location.replace("veterans/" + location.hash);
     // Same language as the tournament site (one setting for the whole domain)
     try { if (localStorage.getItem("lang") === "dv") { document.documentElement.lang = "dv"; document.documentElement.dir = "rtl"; } } catch (e) {}
   </script>

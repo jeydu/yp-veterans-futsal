@@ -637,30 +637,8 @@
     .story-txt h3 { font-size: 1.6rem; margin: 4px 0 12px; }
     .story-txt p { margin-bottom: 12px; line-height: 1.7; }
     /* Gallery */
-    .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 18px; }
-    .gal-item { position: relative; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; cursor: pointer; background: var(--ink); }
-    .gal-item img, .gal-item video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
-    .gal-item:hover img { transform: scale(1.05); }
-    .gal-play { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 52px; height: 52px; background: var(--brand); color: #fff; }
-    .gal-play svg { width: 22px; height: 22px; }
-    .gal-cap { position: absolute; inset: auto 0 0 0; padding: 18px 8px 6px; font-size: .75rem; font-weight: 600; color: #fff; text-align: start; background: linear-gradient(to top, rgba(0,0,0,.75), transparent); }
-    .gal-more { display: block; margin: 16px auto 0; padding: 12px 26px; border: 2px solid var(--brand); background: transparent; color: var(--brand-text); cursor: pointer; font: 600 .95rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .08em; }
-    .gal-more:hover { background: var(--brand); color: #fff; }
-    .gal-more[hidden] { display: none; }
-    .gal-pop .res-top { flex-wrap: nowrap; }
-    .gal-count { font-size: .8rem; font-weight: 600; color: rgba(255,255,255,.72); }
-    .gal-view { position: relative; display: flex; align-items: center; justify-content: center; min-height: 200px; background: #0b0606; }
-    .gal-stage { width: 100%; display: flex; justify-content: center; }
     /* Every photo and video opens in the same 4:3 frame. Photos fill it (trimmed at the edges, centred);
        videos fit inside so nothing of the match is cut off. */
-    .gal-stage { aspect-ratio: 4 / 3; max-height: 74vh; align-items: center; overflow: hidden; }
-    .gal-stage img, .gal-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .gal-stage img { object-fit: cover; }
-    .gal-stage iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
-    .gal-ext { margin: 60px auto; padding: 12px 22px; background: var(--brand); color: #fff; text-decoration: none; font-weight: 600; }
-    .gal-nav { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; cursor: pointer; background: rgba(0,0,0,.55); color: #fff; }
-    .gal-nav svg { width: 22px; height: 22px; }
-    .gal-prev { left: 8px; } .gal-next { right: 8px; }
     /* Sponsors */
     .sp-level { margin-top: 22px; }
     .sp-level h3 { font-size: .85rem; letter-spacing: .12em; color: var(--muted); margin-bottom: 10px; }
@@ -698,7 +676,6 @@
     .sp-btn:hover { background: #fff; color: var(--brand); }
     @media (max-width: 720px) {
       .slider { aspect-ratio: 4 / 3; }
-      .gal-grid { grid-template-columns: repeat(3, 1fr); gap: 4px; }
       .sp-logo { width: calc(50% - 6px); }
       .sp-level.main .sp-logo { width: 100%; }
     }
@@ -1279,7 +1256,6 @@
     .tm-card { border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0, 0, 0, .04); }
     .tm-card:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, .08); }
     .tm-cups { background: #fafafa; border-color: var(--border); }
-    .gal-play { background: rgba(24, 24, 27, .8); }
     .sp-become { border-inline-start: 0; }
     .livebar.next { background: #27272a; }
     .livebar .lb-in { color: #fff; font-weight: 700; }
@@ -1320,7 +1296,6 @@
     .sp-level { margin-top: 0; }
     .sp-level + .sp-level { margin-top: var(--head); }
     .sp-become { margin-top: calc(var(--head) + 8px); }
-    .gal-more { margin-top: var(--head); }
     .contact-num { margin-bottom: var(--head); }
     #contact { padding-top: var(--sec); }
     @media (max-width: 720px) {
@@ -1415,8 +1390,6 @@
     /* Pill buttons */
     .sp-btn, .gal-more, .m-play, .fx-watch, .lb-watch, .reg-btn, .reg-again, .wz-next, .wz-back { border-radius: 99px; letter-spacing: 0; }
     .sp-btn, .gal-more { font: 600 .9rem "Inter", sans-serif; }
-    .gal-more { border: 1px solid var(--border); background: #fff; color: var(--text); }
-    .gal-more:hover { background: var(--tint); color: var(--text); }
     .sp-become { background: #18181b; }
     .sp-become b { font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; }
 
@@ -1653,13 +1626,8 @@
     .poster-cap { padding: 14px 16px 16px; }
     .poster-tag, .w-badge { background: rgba(24, 24, 27, .82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
     .gallery .photo { border-radius: var(--r-sm); }
-    .gal-grid { gap: 8px; }
-    .gal-item { border-radius: var(--r-sm); }
-    .gal-item:active img { transform: scale(1.02); }
-    .gal-play { width: 48px; height: 48px; border-radius: 50%; background: rgba(24, 24, 27, .78); }
     @media (max-width: 720px) {
       .posters { grid-template-columns: 1fr; gap: 14px; }
-      .gal-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
       .gallery { grid-template-columns: repeat(3, 1fr); gap: 6px; }
       .champ-logo { width: 72px; height: 72px; }
     }
@@ -1691,9 +1659,6 @@
       section:not(#contact) h2, section:not(#contact) .lead, .sec-head { text-align: start; }
       section:not(#contact) .lead { margin-inline: 0; }
       .champ-head { align-items: flex-start; text-align: start; }
-      .gal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-      .gal-item { border-radius: 10px; }
-      .gal-cap { display: none; }
     }
 
     /* ---------- Tab bar (phones): Home, Matches, Table, Teams, More ---------- */
@@ -1797,8 +1762,6 @@
     #history .pw-open .pw-years { font: 800 1.45rem/1.1 "Plus Jakarta Sans", sans-serif; }
 
     /* Gallery: whole rows (12 photos: 4 x 3) */
-    .gal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 900px) { .gal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } }
 
     /* Sponsors: one grid of equal tiles; the main sponsor wider */
     .sp-level h3 { margin-bottom: 10px; color: var(--ink); font: 700 .95rem/1.3 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: 0; text-transform: none; }
@@ -1968,6 +1931,81 @@
     .tm-ban { margin-inline-start: 6px; padding: 1px 7px; border-radius: 99px; background: #dc2626; color: #fff; font-style: normal; font-size: .68rem; font-weight: 700; }
     .tm-yc { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 6px; color: var(--muted); font-style: normal; font-size: .76rem; }
     #discipline { padding-top: 0; }
+    /* ---------- Gallery: albums, an album page, and a full-screen viewer you can swipe ---------- */
+    .ga-albums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+    .ga-card { display: block; align-self: start; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); text-align: start; font: inherit; cursor: pointer; }
+    .ga-card:first-child { grid-column: 1 / -1; }
+    .ga-cover { display: block; aspect-ratio: 4 / 3; border-radius: var(--r-sm, 14px); overflow: hidden; background: var(--ink); }
+    .ga-cover img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+    .ga-cover.mosaic { display: grid; aspect-ratio: 16 / 10; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; }
+    .ga-cover.mosaic img:first-child { grid-row: 1 / -1; }
+    .ga-card:first-child .ga-cover:not(.mosaic) { aspect-ratio: 16 / 10; }
+    .ga-card b { display: block; margin-top: 10px; font: 700 1.0625rem/1.3 "Plus Jakarta Sans", "Faruma", sans-serif; overflow-wrap: anywhere; }
+    .ga-card:first-child b { font-size: 1.375rem; letter-spacing: -.01em; }
+    :root[lang="dv"] .ga-card b { line-height: 1.6; letter-spacing: 0; }
+    .ga-card small { display: block; margin-top: 2px; color: var(--muted); font: 500 .8125rem/1.4 "Inter", "Faruma", sans-serif; }
+    .ga-card:hover b { text-decoration: underline; text-underline-offset: 3px; }
+    .ga-card:active .ga-cover { opacity: .85; }
+    .ga-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: var(--r-sm, 14px); }
+    @media (min-width: 760px) {
+      .ga-albums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; }
+      .ga-card:first-child .ga-cover { aspect-ratio: 21 / 9; }
+      .ga-card:first-child b { font-size: 1.625rem; }
+    }
+
+    .ga-album { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--surface); color: var(--text); }
+    .ga-album::backdrop { background: rgba(0, 0, 0, .4); }
+    .ga-album[open] { animation: ga-in .2s ease-out; }
+    @keyframes ga-in { from { opacity: 0; transform: translateY(12px); } }
+    .ga-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+    .ga-scroll:focus { outline: none; }
+    .ga-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .ga-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--tint); color: var(--text); font: 600 .9375rem "Inter", "Faruma", sans-serif; cursor: pointer; }
+    .ga-bar button:hover { background: #e9e9ec; }
+    .ga-bar button:active { background: #dedee2; }
+    .ga-bar button:focus-visible, .ga-ph:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .ga-bar svg { width: 20px; height: 20px; flex: none; }
+    :root[dir="rtl"] .ga-back svg { transform: scaleX(-1); }
+    .ga-head { width: min(100% - 32px, 1100px); margin: 0 auto; padding: 24px 0 16px; }
+    .ga-head h2 { margin: 0; font: 800 clamp(1.625rem, 6.4vw, 2.25rem)/1.2 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    :root[lang="dv"] .ga-head h2 { line-height: 1.6; letter-spacing: 0; }
+    .ga-head p { margin: 6px 0 0; color: var(--muted); font: 500 .9375rem/1.4 "Inter", "Faruma", sans-serif; }
+    .ga-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; width: min(100%, 1100px); margin: 0 auto; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+    .ga-ph { position: relative; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; background: var(--tint); cursor: zoom-in; }
+    .ga-ph img, .ga-ph video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .ga-ph:active img { opacity: .85; }
+    .ga-play { position: absolute; inset: 0; display: grid; place-items: center; width: 44px; height: 44px; margin: auto; border-radius: 50%; background: rgba(24, 24, 27, .78); color: #fff; pointer-events: none; }
+    .ga-play svg { width: 20px; height: 20px; }
+    .ga-gone { padding: 32px 16px; color: var(--muted); text-align: center; }
+    @media (min-width: 760px) {
+      .ga-grid { width: min(100% - 32px, 1100px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .ga-ph { border-radius: 8px; }
+    }
+
+    .gv { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: #0a0a0c; color: #fff; overflow: hidden; }
+    .gv[open] { display: flex; flex-direction: column; animation: gv-in .15s ease-out; }
+    @keyframes gv-in { from { opacity: 0; } }
+    .gv::backdrop { background: #0a0a0c; }
+    .gv-top { display: flex; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+    .gv-count { flex: 1; color: rgba(255, 255, 255, .85); font: 600 .9375rem "Inter", "Faruma", sans-serif; text-align: center; }
+    .gv-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; }
+    .gv-btn:hover { background: rgba(255, 255, 255, .22); }
+    .gv-btn:active { background: rgba(255, 255, 255, .3); }
+    .gv-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .gv-btn svg { width: 22px; height: 22px; }
+    .gv-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y pinch-zoom; }
+    .gv-track { display: flex; height: 100%; transform: translateX(-100%); }
+    .gv-track.anim { transition: transform .22s ease-out; }
+    .gv-slide { position: relative; display: grid; place-items: center; flex: 0 0 100%; height: 100%; min-width: 0; }
+    .gv-slide img, .gv-slide video { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+    .gv-slide iframe { width: 100%; max-width: 1100px; aspect-ratio: 16 / 9; border: 0; }
+    .gv-ext { padding: 12px 22px; border-radius: 99px; background: #fff; color: #18181b; font-weight: 600; text-decoration: none; }
+    .gv-nav { position: absolute; top: 50%; z-index: 2; translate: 0 -50%; width: 52px; height: 52px; background: rgba(0, 0, 0, .45); }
+    .gv-prev { left: 16px; } .gv-next { right: 16px; }
+    .gv-nav[hidden] { display: none; }
+    .gv-cap { min-height: 20px; margin: 0; padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); color: rgba(255, 255, 255, .85); font: 500 .9375rem/1.5 "Inter", "Faruma", sans-serif; text-align: center; }
+    @media (hover: none) and (max-width: 759px) { .gv-nav { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .ga-album[open], .gv[open] { animation: none; } .gv-track.anim { transition: none; } }
 </style>
 </head>
 <body>
@@ -2237,8 +2275,7 @@
     <div class="wrap">
       <span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span data-i18n="galEyebrow">Photos &amp; videos</span></span>
       <h2 data-i18n="galTitle">Gallery</h2>
-      <div class="gal-grid" id="gal-grid"></div>
-      <button type="button" class="gal-more" id="gal-more" data-i18n="galMore" hidden>Show all</button>
+      <div class="ga-albums" id="ga-albums"></div>
     </div>
   </section>
   <dialog id="share-pop" class="res-pop share-pop" aria-labelledby="share-title">
@@ -2255,16 +2292,31 @@
     </div>
   </dialog>
   <dialog id="story-pop" class="res-pop" aria-label="Story"><div class="res-card story"></div></dialog>
-  <dialog id="gal-pop" class="res-pop gal-pop" aria-label="Gallery">
-    <div class="res-card">
-      <div class="res-top"><h2 class="res-pop-title gal-title"></h2><span class="gal-count" dir="ltr"></span>
-        <button type="button" class="res-close" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-      <div class="gal-view">
-        <button type="button" class="gal-nav gal-prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <div class="gal-stage"></div>
-        <button type="button" class="gal-nav gal-next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+  <!-- Gallery album: a full page with its own link (#album=<id>); the phone's Back closes it -->
+  <dialog id="album-pop" class="ga-album" aria-labelledby="ga-title">
+    <div class="ga-scroll" tabindex="-1">
+      <div class="ga-bar">
+        <button type="button" class="ga-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span class="ga-back-t">Back</span></button>
+        <button type="button" class="ga-share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="ga-share-t">Share</span></button>
       </div>
+      <header class="ga-head"><h2 id="ga-title"></h2><p id="ga-meta"></p></header>
+      <div class="ga-grid" id="ga-grid"></div>
     </div>
+  </dialog>
+
+  <!-- Photo viewer for the gallery: full screen, swipe or use the arrows; each photo has a link (#album=<id>&photo=<n>) -->
+  <dialog id="gv" class="gv" aria-label="Photo">
+    <div class="gv-top">
+      <button type="button" class="gv-btn gv-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <span class="gv-count" dir="ltr" aria-live="polite"></span>
+      <button type="button" class="gv-btn gv-share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+    </div>
+    <div class="gv-stage" dir="ltr">
+      <div class="gv-track"></div>
+      <button type="button" class="gv-btn gv-nav gv-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button type="button" class="gv-btn gv-nav gv-next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+    <p class="gv-cap" dir="auto"></p>
   </dialog>
 
   <!-- Popup with every past winner. Each card opens its photo. Add photos to images/ using the names in data-photo. -->
@@ -2867,6 +2919,16 @@
       soonSeason: y => y + " ސީޒަން",
       resPopTitle: y => y + " ގެ މެޗުތަކުގެ ނަތީޖާ",
       close: "ބަންދުކުރޭ",
+      galBack: "ފަހަތަށް",
+      galShare: "ޝެއާ ކުރައްވާ",
+      galCopied: "ލިންކް ކޮޕީ ކުރެވިއްޖެ",
+      galPhotos: n => n + " ފޮޓޯ",
+      galVideos: n => n + " ވީޑިއޯ",
+      galOther: "އިތުރު ފޮޓޯ",
+      galItem: n => "ފޮޓޯ " + n,
+      galPrev: "ކުރީގެ ފޮޓޯ",
+      galNext: "ދެން އޮތް ފޮޓޯ",
+      galGone: "މި އަލްބަމް މިހާރު ނުފެނޭ.",
       resChampion: "ޗެމްޕިއަން",
       resMatches: "މެޗު",
       resGoals: "ގޯލު",
@@ -2995,6 +3057,16 @@
       resPopTitle: y => y + " Match Results",
       pastTitle: "Past Winners",
       close: "Close",
+      galBack: "Back",
+      galShare: "Share",
+      galCopied: "Link copied",
+      galPhotos: n => n === 1 ? "1 photo" : n + " photos",
+      galVideos: n => n === 1 ? "1 video" : n + " videos",
+      galOther: "More photos",
+      galItem: n => "Photo " + n,
+      galPrev: "Previous photo",
+      galNext: "Next photo",
+      galGone: "This album is no longer available.",
       resChampion: "Champion",
       resMatches: "Matches",
       resGoals: "Goals",
@@ -4943,7 +5015,7 @@
     const api = path => fetch(CONFIG.supabaseUrl + "/rest/v1/" + path, { headers: { apikey: CONFIG.supabaseKey } })
       .then(r => r.ok ? r.json() : Promise.reject(r.status));
     const fmtDay = d => new Intl.DateTimeFormat(lang === "dv" ? ["dv", "en-GB"] : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(d + "T00:00:00"));
-    let posts = [], gallery = [], sponsors = [];
+    let posts = [], gallery = [], sponsors = [], albums = [], galLoaded = false;
 
     // News: a slider of the stories marked "in slider", then cards for the latest stories
     const storyPop = document.getElementById("story-pop");
@@ -4989,45 +5061,202 @@
       openPop(storyPop, from);
     }
 
-    // Gallery: photos and videos; a photo or video opens in a viewer
-    const galPop = document.getElementById("gal-pop");
-    wirePop(galPop, () => { galPop.querySelector(".gal-stage").innerHTML = ""; });
-    let galAll = false, galAt = 0;
+    // ---------- Gallery: album cards → an album page → a full-screen viewer (swipe, arrows, keys) ----------
+    // Album pages and photos have their own links, and the phone's Back steps out of them
     const ytId = u => (String(u).match(/(?:v=|youtu\.be\/|embed\/|live\/|shorts\/)([\w-]{11})/) || [])[1];
     const isFile = u => /\.(mp4|webm|mov)(\?|$)/i.test(u);
+    const GA_EN_MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const GA_DV_MON = ["ޖަނަވަރީ", "ފެބުރުއަރީ", "މާރިޗު", "އެޕްރީލް", "މެއި", "ޖޫން", "ޖުލައި", "އޮގަސްޓު", "ސެޕްޓެމްބަރު", "އޮކްޓޫބަރު", "ނޮވެމްބަރު", "ޑިސެމްބަރު"];
+    const gaDay = d => { const [y, m, dd] = String(d || "").split("-").map(Number); return y ? `${dd} ${(lang === "dv" ? GA_DV_MON : GA_EN_MON)[m - 1]} ${y}` : ""; };
+    // Albums with something in them; anything not in an album goes into "More photos" at the end
+    function albumList() {
+      const list = albums.map(a => ({ ...a, items: gallery.filter(g => g.album_id === a.id) })).filter(a => a.items.length);
+      const known = new Set(albums.map(a => a.id));
+      const loose = gallery.filter(g => !g.album_id || !known.has(g.album_id));
+      if (loose.length) list.push({ id: "more", other: true, items: loose });
+      return list;
+    }
+    const aTitle = a => a.other ? t("galOther") : (lang === "dv" && a.title_dv) || a.title;
+    const aMeta = a => {
+      const ph = a.items.filter(g => g.kind === "photo").length, vd = a.items.length - ph;
+      return [ph && t("galPhotos", ph), vd && t("galVideos", vd), a.taken_on && gaDay(a.taken_on)].filter(Boolean).join(" · ");
+    };
+    const thumbOf = g => g.kind === "photo" ? g.url : ytId(g.url) ? `https://i.ytimg.com/vi/${ytId(g.url)}/hqdefault.jpg` : "";
+    // The cover first (picked in the portal, else the first photo), then the next photos for the big card
+    function coverPics(a, n) {
+      const pics = a.items.map(thumbOf).filter(Boolean);
+      const first = a.cover && pics.includes(a.cover) ? a.cover : pics[0];
+      return first ? [first, ...pics.filter(u => u !== first)].slice(0, n) : [];
+    }
+    const PLAY = `<span class="ga-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>`;
     function renderGallery() {
       const sec = document.getElementById("gallery");
-      sec.hidden = !gallery.length;
-      if (!gallery.length) return;
-      const shown = galAll ? gallery : gallery.slice(0, 12);
-      document.getElementById("gal-grid").innerHTML = shown.map((g, i) => {
-        const yt = g.kind === "video" && ytId(g.url);
-        const thumb = g.kind === "photo" ? g.url : yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : "";
-        return `<button type="button" class="gal-item ${g.kind}" data-g="${i}" aria-label="${escH(g.title || (g.kind === "photo" ? "Photo" : "Video"))}">
-          ${thumb ? `<img loading="lazy" decoding="async" src="${escH(thumb)}" alt="">` : isFile(g.url) ? `<video src="${escH(g.url)}#t=1" preload="metadata" muted></video>` : ""}
-          ${g.kind === "video" ? `<span class="gal-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>` : ""}
-          ${g.title ? `<span class="gal-cap">${escH(g.title)}</span>` : ""}
+      const list = albumList();
+      sec.hidden = !list.length;
+      galLabels();
+      if (!list.length) return;
+      document.getElementById("ga-albums").innerHTML = list.map((a, n) => {
+        const pics = coverPics(a, n === 0 ? 3 : 1);
+        return `<button type="button" class="ga-card" data-album="${escH(a.id)}">
+          <span class="ga-cover${pics.length === 3 ? " mosaic" : ""}">${pics.map((u, k) => `<img ${n || k ? 'loading="lazy"' : ""} decoding="async" src="${escH(u)}" alt="">`).join("")}</span>
+          <b dir="auto">${escH(aTitle(a))}</b><small>${escH(aMeta(a))}</small>
         </button>`;
       }).join("");
-      const more = document.getElementById("gal-more");
-      more.hidden = galAll || gallery.length <= 12;
-      more.onclick = () => { galAll = true; renderGallery(); };
-      document.querySelectorAll("#gal-grid [data-g]").forEach(b => b.onclick = () => openGal(+b.dataset.g, b));
+      if (albumDlg.open && curAlbum) {
+        const a = list.find(x => x.id === curAlbum.id);
+        if (a) { document.getElementById("ga-title").textContent = aTitle(a); document.getElementById("ga-meta").textContent = aMeta(a); }
+      }
     }
-    function showGal(i) {
-      galAt = (i + gallery.length) % gallery.length;
-      const g = gallery[galAt], yt = g.kind === "video" && ytId(g.url);
-      galPop.querySelector(".gal-title").textContent = g.title || "";
-      galPop.querySelector(".gal-count").textContent = (galAt + 1) + " / " + gallery.length;
-      galPop.querySelector(".gal-stage").innerHTML = g.kind === "photo" ? `<img src="${escH(g.url)}" alt="${escH(g.title || "")}">`
-        : yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${escH(g.title || "Video")}"></iframe>`
+    // Button labels in the current language
+    function galLabels() {
+      albumDlg.querySelector(".ga-back-t").textContent = t("galBack");
+      albumDlg.querySelector(".ga-share-t").textContent = t("galShare");
+      gv.querySelector(".gv-close").setAttribute("aria-label", t("close"));
+      gv.querySelector(".gv-share").setAttribute("aria-label", t("galShare"));
+      gv.querySelector(".gv-prev").setAttribute("aria-label", t("galPrev"));
+      gv.querySelector(".gv-next").setAttribute("aria-label", t("galNext"));
+    }
+
+    const albumDlg = document.getElementById("album-pop"), gv = document.getElementById("gv");
+    const gvTrack = gv.querySelector(".gv-track"), gvStage = gv.querySelector(".gv-stage");
+    let curAlbum = null, gvAt = 0;
+    let pushedAlbum = false, pushedPhoto = false; // true when opening it added a Back step
+    const albumHash = a => "#album=" + encodeURIComponent(a.id);
+    const photoHash = (a, i) => albumHash(a) + "&photo=" + (i + 1);
+    const parseGal = () => { const m = location.hash.match(/^#album=([^&]+)(?:&photo=(\d+))?$/); return m ? { id: decodeURIComponent(m[1]), photo: m[2] ? +m[2] - 1 : null } : null; };
+    const unlock = () => { if (!document.querySelector("dialog[open]")) document.body.style.overflow = ""; };
+
+    document.getElementById("ga-albums").addEventListener("click", e => {
+      const b = e.target.closest("[data-album]");
+      if (!b) return;
+      history.pushState(null, "", location.pathname + location.search + "#album=" + encodeURIComponent(b.dataset.album));
+      pushedAlbum = true;
+      galRoute();
+    });
+    document.getElementById("ga-grid").addEventListener("click", e => {
+      const b = e.target.closest("[data-i]");
+      if (!b || !curAlbum) return;
+      history.pushState(null, "", photoHash(curAlbum, +b.dataset.i));
+      pushedPhoto = true;
+      galRoute();
+    });
+    // Show what the address asks for: an album, a photo in it, or neither
+    function galRoute() {
+      const h = parseGal();
+      if (!h) { pushedAlbum = pushedPhoto = false; if (gv.open) gv.close(); if (albumDlg.open) albumDlg.close(); unlock(); return; }
+      if (!galLoaded) return; // the shared link opens once the gallery has loaded
+      const a = albumList().find(x => x.id === h.id);
+      if (!curAlbum || curAlbum.id !== h.id || !albumDlg.open) showAlbum(a, h.id);
+      if (h.photo === null) { pushedPhoto = false; if (gv.open) { gv.close(); unlock(); } return; }
+      if (a && a.items.length) showViewer(Math.min(Math.max(h.photo, 0), a.items.length - 1));
+    }
+    window.addEventListener("popstate", galRoute);
+
+    function showAlbum(a, id) {
+      curAlbum = a || { id, items: [] };
+      document.getElementById("ga-title").textContent = a ? aTitle(a) : t("galGone");
+      document.getElementById("ga-meta").textContent = a ? aMeta(a) : "";
+      albumDlg.querySelector(".ga-share").hidden = !a;
+      document.getElementById("ga-grid").innerHTML = a ? a.items.map((g, i) => {
+        const th = thumbOf(g);
+        return `<button type="button" class="ga-ph" data-i="${i}" aria-label="${escH(g.title || t("galItem", i + 1))}">${th ? `<img loading="lazy" decoding="async" src="${escH(th)}" alt="">`
+          : isFile(g.url) ? `<video src="${escH(g.url)}#t=1" preload="metadata" muted playsinline></video>` : ""}${g.kind === "video" ? PLAY : ""}</button>`;
+      }).join("") : "";
+      if (!albumDlg.open) { albumDlg.showModal(); document.body.style.overflow = "hidden"; }
+      const sc = albumDlg.querySelector(".ga-scroll");
+      sc.scrollTop = 0;
+      sc.focus({ preventScroll: true });
+    }
+    // Back / Esc on the album page: the same as the phone's Back; from a shared link it closes in place
+    function leaveAlbum() {
+      if (pushedAlbum) return history.back();
+      history.replaceState(null, "", location.pathname + location.search);
+      galRoute();
+    }
+    albumDlg.querySelector(".ga-back").onclick = leaveAlbum;
+    albumDlg.addEventListener("cancel", e => { e.preventDefault(); leaveAlbum(); });
+
+    // ---- Viewer ----
+    // Three slides: the previous, this one and the next; only this one plays a video
+    function slideHtml(g, live) {
+      if (!g) return `<div class="gv-slide"></div>`;
+      if (g.kind === "photo") return `<div class="gv-slide"><img src="${escH(g.url)}" alt="${escH(g.title || "")}" draggable="false"></div>`;
+      const yt = ytId(g.url);
+      if (!live) return `<div class="gv-slide">${yt ? `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="" draggable="false">` : ""}</div>`;
+      return `<div class="gv-slide">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${escH(g.title || "Video")}"></iframe>`
         : isFile(g.url) ? `<video src="${escH(g.url)}" controls autoplay playsinline></video>`
-        : `<a class="gal-ext" href="${escH(/^https?:/i.test(g.url) ? g.url : "#")}" target="_blank" rel="noopener">${t("galOpen")}</a>`;
+        : `<a class="gv-ext" href="${escH(/^https?:/i.test(g.url) ? g.url : "#")}" target="_blank" rel="noopener">${t("galOpen")}</a>`}</div>`;
     }
-    function openGal(i, from) { showGal(i); openPop(galPop, from); }
-    galPop.querySelector(".gal-prev").onclick = () => showGal(galAt - 1);
-    galPop.querySelector(".gal-next").onclick = () => showGal(galAt + 1);
-    galPop.addEventListener("keydown", e => { if (e.key === "ArrowLeft") showGal(galAt - 1); if (e.key === "ArrowRight") showGal(galAt + 1); });
+    function showViewer(i) {
+      const items = curAlbum.items, n = items.length;
+      gvAt = i;
+      const at = k => n > 1 ? items[(k + n) % n] : null;
+      gvTrack.classList.remove("anim");
+      gvTrack.style.transform = "";
+      gvTrack.innerHTML = slideHtml(at(i - 1)) + slideHtml(items[i], true) + slideHtml(at(i + 1));
+      gv.querySelector(".gv-count").textContent = (i + 1) + " / " + n;
+      gv.querySelector(".gv-cap").textContent = items[i].title || "";
+      gv.querySelectorAll(".gv-nav").forEach(b => b.hidden = n < 2);
+      if (!gv.open) { gv.showModal(); document.body.style.overflow = "hidden"; gv.querySelector(".gv-close").focus({ preventScroll: true }); }
+    }
+    // Move one photo along; the address follows without adding Back steps
+    let gvBusy = false;
+    function gvGo(dir) {
+      const n = curAlbum.items.length;
+      if (n < 2 || gvBusy) return;
+      gvBusy = true;
+      gvTrack.classList.add("anim");
+      gvTrack.style.transform = `translateX(${dir > 0 ? -200 : 0}%)`;
+      const done = () => { gvBusy = false; const i = (gvAt + dir + n) % n; history.replaceState(null, "", photoHash(curAlbum, i)); showViewer(i); };
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? done() : setTimeout(done, 230);
+    }
+    gv.querySelector(".gv-prev").onclick = () => gvGo(-1);
+    gv.querySelector(".gv-next").onclick = () => gvGo(1);
+    gv.addEventListener("keydown", e => { if (e.key === "ArrowLeft") gvGo(-1); if (e.key === "ArrowRight") gvGo(1); });
+    // Swipe: the photo follows the finger; let go past a fifth of the screen to move on
+    let sx = null, sy = 0, dx = 0, lockX = null;
+    gvStage.addEventListener("pointerdown", e => {
+      if (gvBusy || curAlbum.items.length < 2 || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("iframe, video, a, button")) return;
+      sx = e.clientX; sy = e.clientY; dx = 0; lockX = null;
+    });
+    gvStage.addEventListener("pointermove", e => {
+      if (sx === null) return;
+      const mx = e.clientX - sx, my = e.clientY - sy;
+      if (lockX === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) { lockX = Math.abs(mx) > Math.abs(my); if (lockX) gvStage.setPointerCapture(e.pointerId); }
+      if (lockX) { dx = mx; gvTrack.style.transform = `translateX(calc(-100% + ${dx}px))`; }
+    });
+    const swipeEnd = () => {
+      if (sx === null) return;
+      sx = null;
+      if (!lockX) return;
+      if (Math.abs(dx) > Math.min(90, gvStage.clientWidth * .2)) gvGo(dx < 0 ? 1 : -1);
+      else { gvTrack.classList.add("anim"); gvTrack.style.transform = ""; }
+    };
+    gvStage.addEventListener("pointerup", swipeEnd);
+    gvStage.addEventListener("pointercancel", swipeEnd);
+    // ✕ / Esc: the same as the phone's Back
+    function leaveViewer() {
+      if (pushedPhoto) return history.back();
+      history.replaceState(null, "", albumHash(curAlbum));
+      galRoute();
+    }
+    gv.querySelector(".gv-close").onclick = leaveViewer;
+    gv.addEventListener("cancel", e => { e.preventDefault(); leaveViewer(); });
+    gv.addEventListener("close", () => { gvTrack.innerHTML = ""; });
+
+    // Share an album or a photo: the phone's share sheet, else copy the link
+    async function galShare(btn, url, setText) {
+      if (navigator.share) { try { await navigator.share({ url }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(url); setText(t("galCopied")); setTimeout(() => setText(null), 2000); } catch (err) {}
+    }
+    albumDlg.querySelector(".ga-share").onclick = e => {
+      const lbl = albumDlg.querySelector(".ga-share-t");
+      galShare(e.currentTarget, location.origin + location.pathname + albumHash(curAlbum), x => lbl.textContent = x || t("galShare"));
+    };
+    gv.querySelector(".gv-share").onclick = e => {
+      const c = gv.querySelector(".gv-count");
+      galShare(e.currentTarget, location.origin + location.pathname + photoHash(curAlbum, gvAt), x => c.textContent = x || (gvAt + 1) + " / " + curAlbum.items.length);
+    };
 
     // Sponsors: logos grouped by level
     const LEVELS = ["Main Sponsor", "Gold Sponsor", "Silver Sponsor", "Partner", "Media Partner"];
@@ -5087,13 +5316,15 @@
     }).catch(() => {});
     async function loadMedia() {
       if (!USE_SERVER) return;
-      const [p, g, s] = await Promise.all([
+      const [p, g, s, a] = await Promise.all([
         api("posts?select=id,title,body,cover,posted_on,in_slider&published=is.true&order=posted_on.desc,created_at.desc&limit=30").catch(() => []),
-        api("gallery?select=*&order=created_at.desc&limit=200").catch(() => []),
-        api("sponsors?select=*&visible=is.true&order=sort.asc,name.asc").catch(() => [])
+        api("gallery?select=*&order=created_at.asc&limit=1000").catch(() => []),
+        api("sponsors?select=*&visible=is.true&order=sort.asc,name.asc").catch(() => []),
+        api("albums?select=*&order=taken_on.desc.nullslast,created_at.desc").catch(() => [])
       ]);
-      posts = p; gallery = g; sponsors = s;
+      posts = p; gallery = g; sponsors = s; albums = a; galLoaded = true;
       renderMedia();
+      galRoute();
     }
     loadMedia();
 
