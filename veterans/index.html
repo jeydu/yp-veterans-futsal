@@ -2241,6 +2241,38 @@
           </span>
         </button>
       </div>
+
+      <div class="b5-head">
+        <h3 data-i18n="b5Title">Best 5</h3>
+        <p data-i18n="b5Lead">The five best players of the 2026 tournament</p>
+      </div>
+      <div class="b5-row">
+          <button class="b5" data-photo="images/best5-2026-1.jpg">
+            <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-1.jpg" alt="" style="--x:18%"></span>
+            <span class="b5-name"></span>
+            <span class="b5-team"></span>
+          </button>
+          <button class="b5" data-photo="images/best5-2026-2.jpg">
+            <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-2.jpg" alt="" style="--x:0%"></span>
+            <span class="b5-name"></span>
+            <span class="b5-team"></span>
+          </button>
+          <button class="b5" data-photo="images/best5-2026-3.jpg">
+            <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-3.jpg" alt="" style="--x:0%"></span>
+            <span class="b5-name"></span>
+            <span class="b5-team"></span>
+          </button>
+          <button class="b5" data-photo="images/best5-2026-4.jpg">
+            <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-4.jpg" alt="" style="--x:0%"></span>
+            <span class="b5-name"></span>
+            <span class="b5-team"></span>
+          </button>
+          <button class="b5" data-photo="images/best5-2026-5.jpg">
+            <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-5.jpg" alt="" style="--x:0%"></span>
+            <span class="b5-name"></span>
+            <span class="b5-team"></span>
+          </button>
+      </div>
     </div>
   </section>
 
@@ -2795,6 +2827,8 @@
       posterKingSub: "ނަންބަރު 39 · ރޯޔަލް ނައިޓްސް އެސް.ސީ",
       rkName: "ރޯޔަލް ނައިޓްސް ސްޕޯޓްސް ކްލަބް",
       adamName: "އާދަމް ލަރީފް",
+      b5Title: "ބެސްޓް 5",
+      b5Lead: "2026 ގެ މުބާރާތުގެ އެންމެ މޮޅު 5 ކުޅުންތެރިން",
       aboutEyebrow: "ތައާރަފު",
       aboutTitle: "މުބާރާތް",
       aboutLead: "ވެޓެރަން ކުޅުންތެރިންނަށްޓަކައި ޔަންގް ޕްލޭޔަރސް އެސް.ސީ އިން ކޮންމެ އަހަރަކު ބާއްވާ ފުޓްސަލް މުބާރާތް.",
@@ -3206,6 +3240,13 @@
 
     // What the viewer shows for one card
     function viewerInfo(btn) {
+      if (btn.classList.contains("b5")) {
+        return {
+          sub: document.querySelector(".b5-head h3").textContent + " · 2026",
+          title: btn.querySelector(".b5-name").textContent || document.querySelector(".b5-head h3").textContent,
+          logo: null
+        };
+      }
       if (btn.classList.contains("poster")) {
         return {
           sub: btn.querySelector(".poster-tag").textContent.replace(/^\S+\s/, ""),
@@ -3250,7 +3291,7 @@
     }
 
     function openViewer(btn) {
-      const group = btn.classList.contains("poster") ? ".poster" : ".champ-link";
+      const group = btn.classList.contains("poster") ? ".poster" : btn.classList.contains("b5") ? ".b5" : ".champ-link";
       vItems = [...document.querySelectorAll(group)];
       vStrip.innerHTML = "";
       vItems.forEach((b, n) => {
@@ -3267,7 +3308,7 @@
       showPhoto(vItems.indexOf(btn));
     }
 
-    document.querySelectorAll(".champ-link, .poster").forEach(btn =>
+    document.querySelectorAll(".champ-link, .poster, .b5").forEach(btn =>
       btn.addEventListener("click", () => openViewer(btn)));
 
     pop.querySelector(".v-close").addEventListener("click", () => pop.close());
