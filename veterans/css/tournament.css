@@ -223,3 +223,5 @@ section .eyebrow, .champ-head .eyebrow { color: var(--red); font: 600 .95rem/1.3
   .ss-king .b5-name { font-size: 1.35rem; }
   .ss-lg .lg-gd { display: none; }
 }
+/* Facts: on phones (two across) an odd last fact takes the whole row instead of leaving a gap */
+@media (max-width: 720px) { .stats .stat:last-child:nth-child(odd) { grid-column: 1 / -1; } }

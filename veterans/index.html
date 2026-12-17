@@ -3009,7 +3009,6 @@
       clubHome: "ކްލަބުގެ ހޯމްޕޭޖް",
       statDifferentN: "ތަފާތު ޗެމްޕިއަނުން",
       statMostN: names => "އެންމެ ގިނަ ތަށި · " + names,
-      statBiggest: o => "އެންމެ ބޮޑު ތަފާތުން މޮޅުވުން · " + o.w + " ، " + o.l + " (" + o.y + ")",
       statMostGoals: y => "އެއް މުބާރާތެއްގައި އެންމެ ގިނަ ގޯލު · " + y,
       tmCopied: "ލިންކް ކޮޕީ ކުރެވިއްޖެ"
     };
@@ -3145,7 +3144,6 @@
       statFirst: "First tournament",
       statDifferentN: "Different champions",
       statMostN: names => "Most titles · " + names,
-      statBiggest: o => "Biggest win · " + o.w + " v " + o.l + ", " + o.y,
       statMostGoals: y => "Most goals in a tournament · " + y,
       tmCopied: "Link copied"
     };
@@ -4886,27 +4884,23 @@
       years.forEach(y => { const c = champs[y]; titles[c.en] = titles[c.en] || { n: 0, dv: c.dv }; titles[c.en].n++; });
       const top = Math.max(...Object.values(titles).map(c => c.n));
       const leaders = Object.keys(titles).filter(n => titles[n].n === top).map(n => (lang === "dv" && titles[n].dv) || n);
-      // Biggest winning margin, and the tournament with the most goals (complete years only)
-      let big = null, most = null;
+      // The tournament with the most goals (complete years only)
+      let most = null;
       RESULTS.forEach(r => {
         let goals = 0;
         r.matches.forEach(m => {
           if (!m.score) return;
           goals += m.score[0] + m.score[1];
-          const margin = Math.abs(m.score[0] - m.score[1]);
-          if (!big || margin > big.margin) big = { margin, m, year: r.year };
         });
         if (!r.partial && goals && (!most || goals > most.goals)) most = { goals, year: r.year };
       });
       // Numbers read left to right in Dhivehi too, so "13–1" and "2×" don't flip
       const stat = (num, label) => `<div class="stat"><span class="stat-num" dir="ltr">${num}</span><span class="stat-label">${label}</span></div>`;
-      const bw = big && (big.m.score[0] > big.m.score[1] ? [big.m.home, big.m.away, big.m.score[0], big.m.score[1]] : [big.m.away, big.m.home, big.m.score[1], big.m.score[0]]);
       const html = [
         stat(years.length, t("statEditions")),
         stat(years[0], t("statFirst")),
         stat(Object.keys(titles).length, t("statDifferentN")),
         stat(top + "×", escH(t("statMostN", leaders.join(lang === "dv" ? "، " : ", ")))),
-        big ? stat(`${bw[2]}–${bw[3]}`, escH(t("statBiggest", { w: bw[0], l: bw[1], y: big.year }))) : "",
         most ? stat(most.goals, escH(t("statMostGoals", most.year))) : ""
       ].join("");
       const box = document.getElementById("stats");
