@@ -2250,27 +2250,27 @@
           <button class="b5" data-photo="images/best5-2026-1.jpg">
             <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-1.jpg" alt="" style="--x:18%"></span>
             <span class="b5-name"></span>
-            <span class="b5-team"></span>
+            <span class="b5-team"><img loading="lazy" decoding="async" src="images/royal-knights-logo.jpg" alt="">RK SC</span>
           </button>
           <button class="b5" data-photo="images/best5-2026-2.jpg">
             <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-2.jpg" alt="" style="--x:0%"></span>
             <span class="b5-name"></span>
-            <span class="b5-team"></span>
+            <span class="b5-team"><img loading="lazy" decoding="async" src="images/royal-knights-logo.jpg" alt="">RK SC</span>
           </button>
           <button class="b5" data-photo="images/best5-2026-3.jpg">
             <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-3.jpg" alt="" style="--x:0%"></span>
             <span class="b5-name"></span>
-            <span class="b5-team"></span>
+            <span class="b5-team"><img loading="lazy" decoding="async" src="images/royal-knights-logo.jpg" alt="">RK SC</span>
           </button>
           <button class="b5" data-photo="images/best5-2026-4.jpg">
             <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-4.jpg" alt="" style="--x:0%"></span>
             <span class="b5-name"></span>
-            <span class="b5-team"></span>
+            <span class="b5-team"><img loading="lazy" decoding="async" src="images/rbg-logo.jpg" alt="">RBG SC</span>
           </button>
           <button class="b5" data-photo="images/best5-2026-5.jpg">
             <span class="b5-ph"><img loading="lazy" decoding="async" src="images/best5-2026-5.jpg" alt="" style="--x:0%"></span>
             <span class="b5-name"></span>
-            <span class="b5-team"></span>
+            <span class="b5-team"><img loading="lazy" decoding="async" src="images/rbg-logo.jpg" alt="">RBG SC</span>
           </button>
       </div>
     </div>
@@ -3243,7 +3243,7 @@
       if (btn.classList.contains("b5")) {
         return {
           sub: document.querySelector(".b5-head h3").textContent + " · 2026",
-          title: btn.querySelector(".b5-name").textContent || document.querySelector(".b5-head h3").textContent,
+          title: btn.querySelector(".b5-name").textContent || btn.querySelector(".b5-team").textContent,
           logo: null
         };
       }

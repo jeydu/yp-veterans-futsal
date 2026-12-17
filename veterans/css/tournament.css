@@ -162,3 +162,6 @@ section .eyebrow, .champ-head .eyebrow { color: var(--red); font: 600 .95rem/1.3
   .b5-row::-webkit-scrollbar { display: none; }
   .b5 { flex: 0 0 42%; scroll-snap-align: start; }
 }
+.b5-team { display: flex; align-items: center; gap: 8px; padding-top: 10px; color: var(--ink); font-weight: 600; }
+.b5-name:not(:empty) + .b5-team { padding-top: 2px; color: var(--muted); font-weight: 400; }
+.b5-team img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; }
