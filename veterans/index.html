@@ -2946,6 +2946,18 @@
       soonText: "އައު ސީޒަނަށް ޓީމު ރަޖިސްޓްރީ ކުރުން އަދި ހުޅުވިފައެއް ނުވޭ. ހުޅުވޭ ވަގުތު އެނގޭނެ ގޮތަށް ވަޓްސްއަޕްގައި ރާވާ ފަރާތާ ގުޅުއްވާ.",
       soonSeason: y => y + " ސީޒަން",
       resPopTitle: y => y + " ގެ މެޗުތަކުގެ ނަތީޖާ",
+      ssTitle: y => y + " ގެ ސީޒަން",
+      ssChampions: "ޗެމްޕިއަނުން",
+      ssAwards: "އިނާމުތައް",
+      ssKing: "މުބާރާތުގެ ރަސްގެފާނު",
+      ssBest5: "ބެސްޓް 5",
+      ssTable: "ޕޮއިންޓް ޓޭބަލް",
+      ssScorers: "އެންމެ ގިނަ ގޯލު ޖެހި ކުޅުންތެރިން",
+      ssResults: "ނަތީޖާ",
+      ssPhotos: "ފޮޓޯ",
+      ssFinal: "ފައިނަލް",
+      ssShare: "މި ސީޒަން ހިއްސާކުރައްވާ",
+      ssNo: n => "ނަންބަރު " + n,
       close: "ބަންދުކުރޭ",
       galBack: "ފަހަތަށް",
       galShare: "ޝެއާ ކުރައްވާ",
@@ -3021,7 +3033,7 @@
       arcTitle: "ނަތީޖާ އަދި ޗެމްޕިއަނުން",
       pwSub: "2022 އިން ފެށިގެން ހުރިހާ ޗެމްޕިއަނުން",
       ftPrivacy: "ޕްރައިވެސީ ޕޮލިސީ",
-      ryGo: "ނަތީޖާ ބައްލަވާ",
+      ryGo: "ސީޒަން ބައްލަވާ",
       koTitle: "ނޮކްއައުޓް ބައި",
       scTitle: "އެންމެ ގިނަ ގޯލު ޖެހި ކުޅުންތެރިން",
       scGoals: n => n + " ގޯލު",
@@ -3083,6 +3095,18 @@
       errJerseyDup: "Another player already has this number",
       popChampions: year => year + " Champions",
       resPopTitle: y => y + " Match Results",
+      ssTitle: y => y + " season",
+      ssChampions: "Champions",
+      ssAwards: "Awards",
+      ssKing: "King of the Tournament",
+      ssBest5: "Best 5",
+      ssTable: "Table",
+      ssScorers: "Top scorers",
+      ssResults: "Results",
+      ssPhotos: "Photos",
+      ssFinal: "Final",
+      ssShare: "Share this season",
+      ssNo: n => "No. " + n,
       pastTitle: "Past Winners",
       close: "Close",
       galBack: "Back",
@@ -3150,7 +3174,7 @@
       barNext: "Next match",
       barIn: s => "in " + s,
       mcLatest: "Latest result",
-      ryGo: "See results",
+      ryGo: "See the season",
       koTitle: "Knockout rounds",
       scTitle: "Top scorers",
       scGoals: n => n === 1 ? "1 goal" : n + " goals",
@@ -3242,7 +3266,7 @@
     function viewerInfo(btn) {
       if (btn.classList.contains("b5")) {
         return {
-          sub: document.querySelector(".b5-head h3").textContent + " · 2026",
+          sub: btn.dataset.sub || document.querySelector(".b5-head h3").textContent + " · 2026",
           title: btn.querySelector(".b5-name").textContent || btn.querySelector(".b5-team").textContent,
           logo: null
         };
@@ -3292,7 +3316,7 @@
 
     function openViewer(btn) {
       const group = btn.classList.contains("poster") ? ".poster" : btn.classList.contains("b5") ? ".b5" : ".champ-link";
-      vItems = [...document.querySelectorAll(group)];
+      vItems = [...(btn.closest(".posters, .winners, .b5-row, .ss-sec") || document).querySelectorAll(group)];
       vStrip.innerHTML = "";
       vItems.forEach((b, n) => {
         const th = document.createElement("button");
@@ -4060,6 +4084,7 @@
     const STAGE_DAY_KEYS = { semi: "stageSemis", playoff: "stagePlayoff", final: "stageFinal" };
     const resPop = document.getElementById("res-pop");
     let resOpen = null;   // the year shown in the popup
+    let seasonFromLink = +((location.hash.match(/^#season=(\d{4})$/) || [])[1]) || null;
 
     // Team names and other saved text go into the page as plain text
     const escH = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -4192,8 +4217,14 @@
       const list = document.getElementById("res-list");
       const played = RESULTS.filter(r => r.matches.length);
       list.innerHTML = played.map(r =>
-        `<button type="button" class="res-year" aria-label="${t("resPopTitle", r.year)}"><span class="res-big">${r.year}</span><span class="ry-champ">${escH((lang === "dv" && r.champion.dv) || r.champion.en || t("resTbd"))}</span><span class="ry-go">${t("ryGo")}<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></button>`).join("");
+        `<button type="button" class="res-year" aria-label="${t("ssTitle", r.year)}"><span class="res-big">${r.year}</span><span class="ry-champ">${escH((lang === "dv" && r.champion.dv) || r.champion.en || t("resTbd"))}</span><span class="ry-go">${t("ryGo")}<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></button>`).join("");
       list.querySelectorAll(".res-year").forEach((b, i) => b.addEventListener("click", () => openResults(played[i].year, b)));
+      // A link like ypveterans.com/veterans/#season=2026 opens that season once the real results are in
+      if (seasonFromLink && (fromDatabase || !USE_SERVER)) {
+        const i = played.findIndex(r => r.year === seasonFromLink);
+        seasonFromLink = null;
+        if (i >= 0 && !resPop.open) openResults(played[i].year, list.children[i]);
+      }
       // The open results popup is rebuilt with the new data, except while a match video or its highlights
       // are playing: rebuilding would stop the video (the page reloads results every minute)
       if (resOpen && !watching) fillResults();
@@ -4210,6 +4241,7 @@
       resOpen = year;
       fillResults();
       openPop(resPop, card);
+      history.replaceState(null, "", location.pathname + location.search + "#season=" + year);
     }
 
     // ---------- Card popups (match results, past winners) ----------
@@ -4298,15 +4330,73 @@
             </div>` : ""}
           </div>`;
       };
+      // Everything else that happened that season: champions, awards, table, top scorers and photos
+      const yr = r.year, aw = r.awards || {};
+      const nm = x => (lang === "dv" && x.name_dv) || x.name || "";
+      const pastCard = document.querySelector(`.champ-link[data-year="${yr}"]`);
+      const poster = aw.poster || (pastCard ? pastCard.dataset.photo : "");
+      const champ = (lang === "dv" && r.champion.dv) || r.champion.en;
+      const fin = r.matches.find(m => m.stage === "final" && (m.score || m.won));
+      const awardCard = (x, sub, king) => x && x.photo ? `<button type="button" class="b5${king ? " ss-king" : ""}" data-photo="${escH(x.photo)}" data-sub="${escH(sub + " · " + yr)}">
+            <span class="b5-ph"><img loading="lazy" decoding="async" src="${escH(x.photo)}" alt=""></span>
+            <span class="b5-txt">${king ? `<small>${t("ssKing")}</small>` : ""}<span class="b5-name">${escH(nm(x))}</span>
+            ${x.team || x.no ? `<span class="b5-team">${x.team ? teamLogo(x.team) + escH(x.team) : ""}${x.no ? `<span class="ss-no">${x.team ? " · " : ""}${escH(t("ssNo", x.no))}</span>` : ""}</span>` : ""}</span>
+          </button>` : "";
+      const king = awardCard(aw.king, t("ssKing"), true);
+      const best5 = (Array.isArray(aw.best5) ? aw.best5 : []).map(x => awardCard(x, t("ssBest5"))).join("");
+      const table = hasTable(r) && !tableOff(r)
+        ? YP_LEAGUE.table(r.matches.map(m => ({ ...m, score: m.score || m.liveScore, live: !!m.liveScore })), r.league || {}) : [];
+      const through = new Set(r.matches.filter(m => m.stage).flatMap(m => [m.home, m.away]));
+      const sign = n => (n > 0 ? "+" : "") + n;
+      const scorers = scorerTally(r).slice(0, 5);
+      // The season's albums: dated that year, or with the year in the name (the gallery loads separately)
+      let albumsOf = [];
+      try {
+        if (galLoaded) albumsOf = albumList().filter(a => !a.other && ((a.taken_on || "").startsWith(String(yr)) || String(a.title || "").includes(String(yr))));
+      } catch (e) {}
+      const secs = [
+        (champ || poster) && ["ss-champ", t("ssChampions"), `<div class="ss-champ">
+            ${poster ? `<div class="ss-poster"><button type="button" class="b5" data-photo="${escH(poster)}" data-sub="${escH(t("ssChampions") + " · " + yr)}"><span class="b5-ph"><img loading="lazy" decoding="async" src="${escH(poster)}" alt=""></span><span class="b5-name" hidden>${escH(champ || "")}</span></button></div>` : ""}
+            <div class="ss-champ-txt">
+              ${pastCard ? pastCard.querySelector(".w-logo").outerHTML : ""}
+              <b>${champ ? escH(champ) : t("resTbd")}</b>
+              ${fin ? `<span class="ss-final">${t("ssFinal")}: <span dir="ltr">${escH(fin.home)} ${fin.score ? fin.score.join("–") : "v"} ${escH(fin.away)}</span>${fin.pens ? ` · ${t("resPens", fin.pens.join("–"))}` : ""}</span>` : ""}
+            </div>
+          </div>`],
+        (king || best5) && ["ss-awards", t("ssAwards"), `<div class="ss-awards">
+            ${king ? `<div class="ss-king-row">${king}</div>` : ""}
+            ${best5 ? `<h4>${t("ssBest5")}</h4><div class="b5-row">${best5}</div>` : ""}
+          </div>`],
+        table.length && ["ss-table", t("ssTable"), `<div class="ss-lg-wrap"><table class="lg ss-lg">
+            <thead><tr><th class="lg-pos" scope="col">#</th><th class="lg-tm" scope="col">${t("tblTeam")}</th><th scope="col"><abbr title="Played">P</abbr></th><th scope="col"><abbr title="Won">W</abbr></th><th scope="col"><abbr title="Drawn">D</abbr></th><th scope="col"><abbr title="Lost">L</abbr></th><th class="lg-gd" scope="col"><abbr title="Goal difference">GD</abbr></th><th class="lg-pts" scope="col"><abbr title="Points">Pts</abbr></th></tr></thead>
+            <tbody>${table.map((x, n) => `<tr class="${through.has(x.n) ? "q" : ""}"><td class="lg-pos">${n + 1}</td><td class="lg-tm"><button type="button" class="tl" data-team="${escH(x.n)}">${teamLogo(x.n)}<span class="lg-nm"><b>${escH(x.n)}</b></span></button></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td class="lg-gd" dir="ltr">${sign(x.gf - x.ga)}</td><td class="lg-pts">${x.pts}</td></tr>`).join("")}</tbody>
+          </table></div>`],
+        scorers.length && ["ss-scorers", t("ssScorers"), `<ol class="sc-list">${scorers.map((x, n) => `<li>
+            <span class="sc-rank${n === 0 ? " top" : ""}">${n + 1}</span>
+            <span class="sc-who"><b>${escH(x.name)}${x.no != null && x.no !== "" ? ` <small dir="ltr">#${escH(x.no)}</small>` : ""}</b>
+              <button type="button" class="sc-team tl" data-team="${escH(x.team)}">${teamLogo(x.team)}<span>${escH(x.team)}</span></button></span>
+            <span class="sc-goals"><b>${x.goals}</b><small>${escH(t("scGoals", x.goals)).replace(/^\d+\s*/, "")}</small></span>
+          </li>`).join("")}</ol>`],
+        r.matches.length && ["ss-results", t("ssResults"), `<div class="res-days">
+          ${days.map(d => `<div class="res-day${dayStage(d) ? " " + dayStage(d) : ""}"><h3 ${delay(r.matches.find(m => m.day === d))}>${dayTitle(d)}</h3>${r.matches.filter(m => m.day === d).map(matchHtml).join("")}</div>`).join("")}
+        </div>`],
+        albumsOf.length && ["ss-photos", t("ssPhotos"), `<div class="ss-albums">${albumsOf.map(a => { const c = coverPics(a, 1)[0]; return `<button type="button" class="ss-album" data-album="${escH(a.id)}">
+            <span class="ss-album-ph">${c ? `<img loading="lazy" decoding="async" src="${escH(c)}" alt="">` : ""}</span>
+            <span class="ss-album-txt"><b>${escH(aTitle(a))}</b><small>${escH(aMeta(a))}</small></span>
+            <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </button>`; }).join("")}</div>`]
+      ].filter(Boolean);
       document.getElementById("res-card").innerHTML = `
         <div class="res-top">
-          <h2 class="res-pop-title" id="res-pop-title">${t("resPopTitle", r.year)}</h2>
+          <h2 class="res-pop-title" id="res-pop-title">${t("ssTitle", yr)}</h2>
+          <button type="button" class="res-btn ss-share" aria-label="${t("ssShare")}" title="${t("ssShare")}">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+          </button>
           <button type="button" class="res-close" aria-label="${t("close")}"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
           <span class="res-top-row">${resSummary(r)}</span>
         </div>
-        <div class="res-days">
-          ${days.map(d => `<div class="res-day${dayStage(d) ? " " + dayStage(d) : ""}"><h3 ${delay(r.matches.find(m => m.day === d))}>${dayTitle(d)}</h3>${r.matches.filter(m => m.day === d).map(matchHtml).join("")}</div>`).join("")}
-        </div>`;
+        ${secs.length > 1 ? `<nav class="ss-nav" aria-label="${t("ssTitle", yr)}">${secs.map(([id, label]) => `<button type="button" data-go="${id}">${label}</button>`).join("")}</nav>` : ""}
+        ${secs.map(([id, label, html]) => `<section class="ss-sec" id="${id}"><h3 class="ss-h">${label}</h3>${html}</section>`).join("")}`;
     }
 
     // Whatever address the site is served at (ypveterans.com now, ypsportsclub.mv later)
@@ -4687,9 +4777,8 @@
 
     // ---------- Top scorers: from the scorers organisers pick on the live scoreboard ----------
     let scYear = null;
-    function renderScorers() {
-      const sec = document.getElementById("scorers");
-      const tally = r => {
+    // Goals per player in one season, most first
+    function scorerTally(r) {
         const map = new Map();
         r.matches.forEach(m => (m.scorers || []).forEach(x => {
           if (!x || x.og || !(x.name || "").trim() || (x.side !== "h" && x.side !== "a")) return;
@@ -4698,7 +4787,10 @@
           e.goals++; map.set(k, e);
         }));
         return [...map.values()].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name));
-      };
+    }
+    function renderScorers() {
+      const sec = document.getElementById("scorers");
+      const tally = scorerTally;
       const years = RESULTS.filter(r => tally(r).length);
       // Hidden until the newest season has a goal; older seasons stay a tap away once it does
       sec.hidden = !years.length || years[0].year !== focusYear();
@@ -4952,7 +5044,38 @@
         }
       });
     }
-    resPop.addEventListener("click", e => {
+    resPop.addEventListener("click", async e => {
+      const go = e.target.closest("[data-go]");
+      if (go) {
+        const top = resPop.querySelector(".res-top").offsetHeight + 10;
+        const sec = document.getElementById(go.dataset.go);
+        resPop.scrollTo({ top: sec.getBoundingClientRect().top - resPop.querySelector(".res-card").getBoundingClientRect().top - top + 1,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        return;
+      }
+      const alb = e.target.closest(".ss-album");
+      if (alb) {
+        history.pushState(null, "", location.pathname + location.search + "#album=" + encodeURIComponent(alb.dataset.album));
+        pushedAlbum = true;
+        galRoute();
+        return;
+      }
+      const share = e.target.closest(".ss-share");
+      if (share) {
+        const url = SITE + "#season=" + resOpen;
+        try {
+          if (navigator.share) await navigator.share({ title: t("ssTitle", resOpen) + " · YP Veterans Futsal", url });
+          else {
+            await navigator.clipboard.writeText(url);
+            share.classList.add("done");
+            share.setAttribute("aria-label", t("tmCopied"));
+            share.title = t("tmCopied");
+          }
+        } catch (err) {}
+        return;
+      }
+      const award = e.target.closest(".b5");
+      if (award) { openViewer(award); return; }
       const goal = e.target.closest("[data-goal]");
       const btn = e.target.closest(".m-play");
       if (goal) {
@@ -4969,7 +5092,10 @@
       }
     });
 
-    wirePop(resPop, () => { stopVideo(); resOpen = null; });
+    wirePop(resPop, () => {
+      stopVideo(); resOpen = null;
+      if (location.hash.startsWith("#season=")) history.replaceState(null, "", location.pathname + location.search);
+    });
     renderResults();
 
     // Results saved in the organiser portal (admin.html). If they can't load, the built-in copy above stays.
@@ -5001,6 +5127,7 @@
           league: se.league || {},
           banYellows: se.ban_yellows ?? 3,
           champion: { en: se.champion || "", dv: se.champion_dv || "" },
+          awards: se.awards && typeof se.awards === "object" && !Array.isArray(se.awards) ? se.awards : {},
           matches: matches.filter(m => m.year === se.year).map(m => ({
             day: m.day, no: m.no, home: m.home, away: m.away, kickoff: m.kickoff,
             // A live match's scores are the score so far, so it isn't played yet
@@ -5359,6 +5486,7 @@
       ]);
       posts = p; gallery = g; sponsors = s; albums = a; galLoaded = true;
       renderMedia();
+      if (resOpen && !watching) fillResults();
       galRoute();
     }
     loadMedia();

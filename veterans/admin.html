@@ -461,8 +461,8 @@
     .fx-champ { flex: 1; min-width: 280px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding-inline-start: 18px; border-inline-start: 1px solid var(--border); }
     .fx-champ label { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 150px; font-size: .75rem; font-weight: 600; color: var(--muted); }
     .fx-champ label .ic { color: var(--gold); }
-    .fx-champ input:not([type=checkbox]), .sheet input:not([type=checkbox]) { font: inherit; font-size: .92rem; color: var(--text); background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 12px; width: 100%; min-width: 0; }
-    .fx-champ input:focus, .sheet input:focus, .sheet select:focus, .fx-season select:focus { outline: none; border-color: var(--brand); }
+    .fx-champ input:not([type=checkbox]), .sheet input:not([type=checkbox]), .aw-fields input { font: inherit; font-size: .92rem; color: var(--text); background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 12px; width: 100%; min-width: 0; }
+    .fx-champ input:focus, .aw-fields input:focus, .sheet input:focus, .sheet select:focus, .fx-season select:focus { outline: none; border-color: var(--brand); }
     .fx-champ .fx-check { flex: 1 1 100%; flex-direction: row; align-items: center; gap: 8px; font-weight: 500; color: var(--text); font-size: .85rem; }
     .fx-check small { color: var(--muted); }
     .fx-check input { width: 18px; height: 18px; accent-color: var(--brand); }
@@ -551,7 +551,7 @@
     .sheet { height: 100dvh; }
     @media (max-width: 560px) { .g4 { grid-template-columns: 1fr 1fr; } .sheet { width: 100%; } }
     @media (max-width: 860px) {
-      .sheet input:not([type=checkbox]), .sheet select, .sheet textarea { font-size: 16px !important; }
+      .sheet input:not([type=checkbox]), .sheet select, .sheet textarea, .aw-fields input { font-size: 16px !important; }
       .sheet-b { padding: 6px 16px 18px; } .sheet-h { padding-left: 16px; padding-right: 16px; } .sheet-f { padding-left: 16px; padding-right: 16px; }
     }
 
@@ -1293,6 +1293,28 @@
     .fx-ban input { width: 72px !important; text-align: center; }
     .fx-ban small { flex-basis: 100%; color: var(--muted); font-weight: 400; }
     .dc-card { padding: 18px 20px; margin-bottom: 16px; }
+    .aw-card { padding: 18px 20px; margin-bottom: 16px; }
+    .aw-card .d-h { margin-bottom: 18px; }
+    .aw-row { display: flex; align-items: flex-start; gap: 16px; padding: 14px 0; }
+    .aw-row + .aw-row { border-top: 1px solid var(--border); }
+    .aw-ph { flex: none; display: flex; flex-direction: column; gap: 8px; width: 124px; }
+    .aw-ph.wide { width: 220px; }
+    .aw-ph img, .aw-empty { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted); }
+    .aw-ph.wide img, .aw-ph.wide .aw-empty { aspect-ratio: 1; object-fit: contain; }
+    .aw-ph .btn { justify-content: center; }
+    .aw-ph.busy { opacity: .5; pointer-events: none; }
+    .aw-fields { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .aw-fields label { display: flex; flex-direction: column; gap: 5px; font-size: .75rem; font-weight: 600; color: var(--muted); }
+    .aw-save { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    #aw-note { color: var(--muted); font-size: .85rem; }
+    @media (max-width: 600px) {
+      .aw-card { padding: 16px; }
+      .aw-row { gap: 12px; }
+      .aw-ph { width: 104px; }
+      .aw-ph.wide { width: 160px; }
+      .aw-fields { grid-template-columns: 1fr; }
+    }
     .dc-list { display: grid; gap: 8px; margin-top: 12px; }
     .dc-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
     .dc-row b { display: block; } .dc-row small { display: block; color: var(--muted); font-size: .8rem; }
@@ -2470,6 +2492,7 @@
             <button class="btn" type="submit">${icon("check")} Save season</button>
           </form>
         </div>
+        ${awardsCard(season)}
         ${disciplineCard(season, all)}
         ${leagueCard(season, all)}` : `
         <div class="card fx-empty big">${icon("calendar")}<b>No seasons yet</b><span>Start with “New season”, then add its matches.</span></div>`}`;
@@ -2487,6 +2510,7 @@
       const champ = document.getElementById("fx-champ");
       if (champ) champ.onsubmit = e => { e.preventDefault(); saveSeason(season, champ); };
       if (season) wireLeague(season, all);
+      if (season) wireAwards(season);
     }
 
     // Suspensions: who misses which match, and who is close to the yellow-card limit
@@ -2547,6 +2571,91 @@
       toast("✓ Season " + season.year + " saved");
     }
 
+
+    // ---------- Season awards ----------
+    // The champions photo, King of the Tournament and the Best 5 of a season (seasons.awards). The website shows them
+    // on that season's page with its results. Photos upload straight away; nothing shows on the website until Save.
+    let awDraft = null;   // { year, data, dirty }: the awards being edited
+    function awardsCard(season) {
+      if (!("awards" in season)) return "";
+      if (!awDraft || awDraft.year !== season.year) awDraft = { year: season.year, data: JSON.parse(JSON.stringify(season.awards || {})), dirty: false };
+      const a = awDraft.data;
+      a.king = a.king || {};
+      a.best5 = Array.from({ length: 5 }, (_, i) => (a.best5 || [])[i] || {});
+      const slot = (key, url, wide) => `<div class="aw-ph${wide ? " wide" : ""}">
+          ${url ? `<img src="${esc(url)}" alt="">` : `<span class="aw-empty">${icon("camera")}</span>`}
+          <label class="btn file-btn">${icon("plus")} ${url ? "Change" : "Add photo"}<input type="file" accept="image/*" data-aw-file="${key}" hidden></label>
+          ${url ? `<button type="button" class="btn" data-aw-clear="${key}">${icon("trash")} Remove</button>` : ""}
+        </div>`;
+      const person = (key, x, num) => `
+          <label>Name <input data-aw="${key}.name" maxlength="60" value="${esc(x.name || "")}" autocomplete="off"></label>
+          <label>Name in Dhivehi <input data-aw="${key}.name_dv" dir="rtl" maxlength="60" value="${esc(x.name_dv || "")}" placeholder="Optional" autocomplete="off"></label>
+          <label>Team <input data-aw="${key}.team" list="aw-teams" maxlength="60" value="${esc(x.team || "")}" autocomplete="off"></label>
+          ${num ? `<label>Number <input data-aw="${key}.no" inputmode="numeric" maxlength="3" value="${esc(x.no || "")}" autocomplete="off"></label>` : ""}`;
+      return `<div class="card aw-card" id="aw-card">
+        <div class="d-h"><div><h2>Awards</h2><span>Shown on the website's ${season.year} season page, with the results. Leave out anything you don't have.</span></div></div>
+        <datalist id="aw-teams">${[...new Set(clubs.map(c => c.name))].map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+        <h4 class="sub-h">Champions photo</h4>
+        <div class="aw-row">${slot("poster", a.poster, true)}</div>
+        <h4 class="sub-h">King of the Tournament</h4>
+        <div class="aw-row">${slot("king", a.king.photo)}<div class="aw-fields">${person("king", a.king, true)}</div></div>
+        <h4 class="sub-h">Best 5</h4>
+        ${a.best5.map((x, i) => `<div class="aw-row">${slot("b" + i, x.photo)}<div class="aw-fields">${person("b" + i, x)}</div></div>`).join("")}
+        <div class="aw-save"><button type="button" class="btn primary" id="aw-save">${icon("check")} Save awards</button><span id="aw-note">${awDraft.dirty ? "Not saved yet" : ""}</span></div>
+      </div>`;
+    }
+    function wireAwards(season) {
+      const card = document.getElementById("aw-card");
+      if (!card) return;
+      const who = k => k === "king" ? awDraft.data.king : awDraft.data.best5[+k.slice(1)];
+      const changed = () => { awDraft.dirty = true; document.getElementById("aw-note").textContent = "Not saved yet"; };
+      card.querySelectorAll("[data-aw]").forEach(inp => inp.oninput = () => {
+        const [k, f] = inp.dataset.aw.split(".");
+        who(k)[f] = inp.value;
+        changed();
+      });
+      card.querySelectorAll("[data-aw-file]").forEach(inp => inp.onchange = async () => {
+        const file = inp.files[0], k = inp.dataset.awFile, box = inp.closest(".aw-ph");
+        if (!file) return;
+        box.classList.add("busy");
+        try {
+          const url = await uploadMedia(file, "awards", { max: 1600 });
+          if (k === "poster") awDraft.data.poster = url; else who(k).photo = url;
+          awDraft.dirty = true;
+          renderFixtures();
+          toast("Photo added. Save awards to show it on the website");
+        } catch (e) {
+          box.classList.remove("busy");
+          alert("Couldn't upload the photo: " + e.message);
+        }
+      });
+      card.querySelectorAll("[data-aw-clear]").forEach(b => b.onclick = () => {
+        const k = b.dataset.awClear;
+        if (k === "poster") delete awDraft.data.poster; else delete who(k).photo;
+        awDraft.dirty = true;
+        renderFixtures();
+      });
+      document.getElementById("aw-save").onclick = async e => {
+        const clean = x => {
+          const o = {};
+          ["name", "name_dv", "team", "no", "photo"].forEach(f => { const v = String(x[f] ?? "").trim(); if (v) o[f] = v; });
+          return o;
+        };
+        const d = awDraft.data, out = {};
+        if (d.poster) out.poster = d.poster;
+        const king = clean(d.king || {});
+        if (king.photo || king.name) out.king = king;
+        const best5 = d.best5.map(clean).filter(x => x.photo || x.name);
+        if (best5.length) out.best5 = best5;
+        e.currentTarget.disabled = true;
+        const { error } = await db.from("seasons").update({ awards: out }).eq("year", season.year);
+        if (error) { e.currentTarget.disabled = false; return alert("Couldn't save the awards: " + error.message); }
+        season.awards = out;
+        awDraft = null;
+        toast("✓ Awards for " + season.year + " saved");
+        renderFixtures();
+      };
+    }
 
     // ---------- League table ----------
     // The season's group-stage table, worked out from the results (league.js, the same maths as the website).
