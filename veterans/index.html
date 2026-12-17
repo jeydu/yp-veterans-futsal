@@ -23,7 +23,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Thaana:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Noto+Sans+Thaana:wght@400;700&display=swap" rel="stylesheet">
   <script>
     // Lets the CSS hide parts that the script fills in (e.g. registration, until we know it is open)
     document.documentElement.classList.add("js");
@@ -72,7 +72,7 @@
     .lang-switch:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     .ls-opt {
       display: flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 2px;
-      color: rgba(255,255,255,.7); font: 600 .78rem "Inter", sans-serif; letter-spacing: .04em;
+      color: rgba(255,255,255,.7); font: 600 .78rem "Barlow", sans-serif; letter-spacing: .04em;
       transition: background .2s ease, color .2s ease;
     }
     .ls-dv { font: .9rem "Faruma", "Noto Sans Thaana", sans-serif; letter-spacing: 0; }
@@ -80,8 +80,8 @@
     :root[lang="dv"] .ls-opt[data-l="dv"] { background: var(--brand); color: #fff; }
 
     /* Dhivehi: Thaana font, no capitals or letter spacing, room for vowel marks */
-    /* Inter first: it has no Thaana letters, so Dhivehi text falls through to Faruma while team names and numbers stay in Inter */
-    :root[lang="dv"] body *:not(.ls-opt) { font-family: "Inter", "Faruma", "Noto Sans Thaana", sans-serif; letter-spacing: 0 !important; text-transform: none !important; }
+    /* Barlow first: it has no Thaana letters, so Dhivehi text falls through to Faruma while team names and numbers stay in Barlow */
+    :root[lang="dv"] body *:not(.ls-opt) { font-family: "Barlow", "Faruma", "Noto Sans Thaana", sans-serif; letter-spacing: 0 !important; text-transform: none !important; }
     :root[lang="dv"] body { line-height: 1.9; }
     :root[lang="dv"] .hero h1 { line-height: 1.5; }
     :root[lang="dv"] .h1-top { padding-left: 0; }
@@ -99,12 +99,12 @@
       *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
     }
     body {
-      font-family: "Inter", system-ui, sans-serif;
+      font-family: "Barlow", system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
     }
-    h1, h2, h3 { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; line-height: 1.1; }
+    h1, h2, h3 { font-family: "Barlow", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; line-height: 1.1; }
     a { color: var(--brand-text); }
     .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
 
@@ -114,25 +114,25 @@
     nav .logo { display: flex; align-items: center; gap: 10px; margin-inline-end: auto; color: #fff; text-decoration: none; }
     /* Tournament emblem: cut to a circle so its black background melts into the bar */
     nav .logo img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
-    .logo-name { display: flex; flex-direction: column; font: 700 1.1rem/1 "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+    .logo-name { display: flex; flex-direction: column; font: 700 1.1rem/1 "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
     /* Under the menu bar: the match being played now, or a countdown to the next one */
-    .livebar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; padding: 7px 16px; background: #c8102e; color: #fff; font: 600 .82rem "Inter", sans-serif; text-align: center; }
+    .livebar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; padding: 7px 16px; background: #c8102e; color: #fff; font: 600 .82rem "Barlow", sans-serif; text-align: center; }
     .livebar[hidden] { display: none; }
     .livebar.next { background: #27272a; color: #e4e4e7; }
-    .livebar b { font: 700 .9rem "Plus Jakarta Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+    .livebar b { font: 700 .9rem "Barlow", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
     .livebar .lb-m { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
     .livebar .lb-m:hover b { text-decoration: underline; }
-    .livebar .lb-sc { padding: 1px 8px; background: #fff; color: #c8102e; font: 700 .9rem "Plus Jakarta Sans", sans-serif; font-variant-numeric: tabular-nums; }
+    .livebar .lb-sc { padding: 1px 8px; background: #fff; color: #c8102e; font: 700 .9rem "Barlow", sans-serif; font-variant-numeric: tabular-nums; }
     .livebar .lb-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: live-dot 1.2s ease-in-out infinite; }
     .livebar .lb-in { color: #ffd34d; font-variant-numeric: tabular-nums; }
-    .livebar .lb-watch { padding: 3px 10px; border: 1.5px solid #fff; color: #fff; text-decoration: none; font: 600 .75rem "Plus Jakarta Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+    .livebar .lb-watch { padding: 3px 10px; border: 1.5px solid #fff; color: #fff; text-decoration: none; font: 600 .75rem "Barlow", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
     .livebar .lb-watch:hover { background: #fff; color: #c8102e; }
-    .logo-name small { margin-top: 4px; font: 600 .6rem/1 "Inter", sans-serif; letter-spacing: .16em; color: #a1a1aa; }
+    .logo-name small { margin-top: 4px; font: 600 .6rem/1 "Barlow", sans-serif; letter-spacing: .16em; color: #a1a1aa; }
     nav .logo:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
     nav ul { list-style: none; display: flex; gap: 24px; }
     nav ul a {
       position: relative; display: block; padding: 18px 0;
-      color: #e6d8d9; text-decoration: none; font: 500 .92rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .08em;
+      color: #e6d8d9; text-decoration: none; font: 500 .92rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .08em;
     }
     nav ul a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; background: #fff; transform: scaleX(0); transition: transform .2s ease; }
     nav ul a:hover, nav ul a:focus-visible { color: #fff; }
@@ -169,7 +169,7 @@
     .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
     .hero .btn {
       display: inline-block; padding: 14px 26px; border: 2px solid #fff; border-radius: 2px; text-decoration: none;
-      background: #fff; color: var(--brand); font: 600 1rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .08em;
+      background: #fff; color: var(--brand); font: 600 1rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .08em;
       transition: background .15s ease, color .15s ease, border-color .15s ease;
     }
     .hero .btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -209,7 +209,7 @@
     }
     .poster-tag .ic { font-size: 1rem; stroke-width: 2.4; }
     .poster-cap { display: block; padding: 16px 18px 18px; border-top: 4px solid var(--brand); }
-    .poster-name { display: block; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 1.5rem; text-transform: uppercase; line-height: 1.15; }
+    .poster-name { display: block; font-family: "Barlow", sans-serif; font-weight: 700; font-size: 1.5rem; text-transform: uppercase; line-height: 1.15; }
     .poster-sub { display: block; color: #c9b9ba; font-size: .9rem; }
 
     .photo-main, .photo { position: relative; display: block; overflow: hidden; background: #2a1517; }
@@ -237,7 +237,7 @@
     /* Hairlines between stats come from the gap, so any number of them lines up */
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(255,255,255,.12); border-top: 6px solid var(--brand); }
     .stat { padding: 26px 22px 24px; color: #fff; background: var(--ink); }
-    .stat-num { display: block; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 3.2rem; line-height: 1; }
+    .stat-num { display: block; font-family: "Barlow", sans-serif; font-weight: 700; font-size: 3.2rem; line-height: 1; }
     :root[dir="rtl"] .stat-num { text-align: right; }
     .stat-label { display: block; margin-top: 10px; font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #a1a1aa; }
 
@@ -262,7 +262,7 @@
     .champ-link:hover .w-photo img { transform: scale(1.06); }
     .w-year {
       position: absolute; inset-inline-start: 16px; bottom: 12px; z-index: 1;
-      color: #fff; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 2rem; line-height: 1; letter-spacing: .03em;
+      color: #fff; font-family: "Barlow", sans-serif; font-weight: 700; font-size: 2rem; line-height: 1; letter-spacing: .03em;
       text-shadow: 0 2px 10px rgba(0,0,0,.4);
     }
     /* No photo yet: a faint trophy on the red background */
@@ -281,7 +281,7 @@
     /* Logos that aren't round: show the whole shape inside the circle */
     .w-logo.fit img { object-fit: contain; padding: 3px; }
     .w-text { display: flex; flex-direction: column; min-width: 0; }
-    .w-team { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 1.1rem; line-height: 1.2; text-transform: uppercase; }
+    .w-team { font-family: "Barlow", sans-serif; font-weight: 500; font-size: 1.1rem; line-height: 1.2; text-transform: uppercase; }
     .w-view {
       display: inline-flex; align-items: center; gap: 5px; margin-top: 3px;
       color: var(--muted); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
@@ -338,7 +338,7 @@
     /* Past Winners card: a small trophy and the years it covers */
     .pw-icon { font-size: 1.5rem; stroke-width: 1.8; transform-origin: 50% 90%; }
     @keyframes rw-swing { 25% { transform: rotate(-14deg); } 55% { transform: rotate(10deg); } 80% { transform: rotate(-4deg); } }
-    .pw-years { font: 700 1.5rem "Plus Jakarta Sans", sans-serif; letter-spacing: .02em; line-height: 1; }
+    .pw-years { font: 700 1.5rem "Barlow", sans-serif; letter-spacing: .02em; line-height: 1; }
     /* Past winners inside their popup: each card rises in after the one before */
     .res-pop .winners { padding: 20px; }
     .res-pop[open] .champ-link { animation: res-rise .5s cubic-bezier(.2,.8,.2,1) backwards; }
@@ -368,7 +368,7 @@
     .res-pop[open] .res-champ .ic { animation: rw-swing .7s ease .7s; transform-origin: 50% 90%; }
     .res-pop[open] .res-day h3::after { animation: rw-draw .6s cubic-bezier(.7,0,.2,1) var(--d) backwards; }
     .res-pop[open] .match { animation: rw-slide .45s cubic-bezier(.2,.8,.2,1) var(--d) backwards; }
-    .res-pop[open] .m-score { animation: rw-flip .55s cubic-bezier(.3,1.4,.5,1) calc(var(--d) + .2s) backwards; }
+    .res-pop[open] .m-score { animation: rw-flip .55s cubic-bezier(.2,.8,.2,1) calc(var(--d) + .2s) backwards; }
     .res-pop[open] .match.final { animation: rw-slide .45s cubic-bezier(.2,.8,.2,1) var(--d) backwards, rw-ring 1.2s ease-out calc(var(--d) + .8s) 2; }
     @keyframes res-rise { from { opacity: 0; transform: translateY(10px); } }
     @keyframes rw-drop { from { transform: translateY(-100%); } }
@@ -405,15 +405,15 @@
     }
     .res-top-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; width: 100%; }
     .res-pop-title { flex: 1; min-width: 0; font-size: .8rem; letter-spacing: .1em; color: rgba(255,255,255,.72); }
-    .res-big { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 3rem; line-height: 1; color: #fff; }
+    .res-big { font-family: "Barlow", sans-serif; font-weight: 700; font-size: 3rem; line-height: 1; color: #fff; }
     .res-champ { display: flex; flex-direction: column; min-width: 0; flex: 1; }
     .res-champ small { display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,.72); font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-    .res-champ b { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 1.35rem; text-transform: uppercase; line-height: 1.2; }
+    .res-champ b { font-family: "Barlow", sans-serif; font-weight: 500; font-size: 1.35rem; text-transform: uppercase; line-height: 1.2; }
     /* Totals read like a scoreboard footnote: number, label, divider */
     .res-totals { display: flex; }
     .res-total { padding: 0 16px; text-align: center; }
     .res-total + .res-total { border-inline-start: 1px solid rgba(255,255,255,.4); }
-    .res-total b { display: block; font-family: "Plus Jakarta Sans", sans-serif; font-size: 1.6rem; line-height: 1; color: #fff; }
+    .res-total b { display: block; font-family: "Barlow", sans-serif; font-size: 1.6rem; line-height: 1; color: #fff; }
     .res-total span { display: block; margin-top: 3px; font-size: .66rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.72); }
 
     /* Hairlines between days (the card clips the outer ones), so a half-empty last row stays clean */
@@ -431,7 +431,7 @@
     .m-line { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
     .m-team {
       display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; text-align: center;
-      font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: .78rem; line-height: 1.2; text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere;
+      font-family: "Barlow", sans-serif; font-weight: 500; font-size: .78rem; line-height: 1.2; text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere;
     }
     .m-logo { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #fff; border: 1px solid var(--border); transition: transform .25s ease; }
     .match:hover .m-logo { transform: scale(1.08); }
@@ -447,7 +447,7 @@
     .m-score {
       min-width: 70px; padding: 4px 10px; border-radius: 3px; text-align: center;
       background: #c8102e; color: #fff;
-      font: 700 1.3rem "Plus Jakarta Sans", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap;
+      font: 700 1.3rem "Barlow", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap;
     }
     .m-score.vs { background: #fff; color: #c8102e; box-shadow: inset 0 0 0 2px #c8102e; font-size: 1rem; }
 
@@ -460,29 +460,29 @@
     .fx-day h3 { padding: 14px 18px 10px; font-size: .95rem; letter-spacing: .08em; background: #fff; color: var(--brand); border-bottom: 2px solid var(--border); }
     .fx-m { display: grid; grid-template-columns: 70px minmax(0, 1fr) 120px; align-items: center; gap: 14px; padding: 14px 18px; }
     .fx-m + .fx-m { border-top: 1px solid var(--border); }
-    .fx-time { font: 700 1.25rem "Plus Jakarta Sans", sans-serif; color: var(--brand-text); font-variant-numeric: tabular-nums; }
+    .fx-time { font: 700 1.25rem "Barlow", sans-serif; color: var(--brand-text); font-variant-numeric: tabular-nums; }
     .fx-teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; }
     .fx-t { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .fx-t.home { justify-content: flex-end; }
-    .fx-n { font: 700 1.05rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fx-n { font: 700 1.05rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .fx-t.home .fx-n { text-align: right; }
     .fxl { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #fff; border: 1px solid var(--border); }
     .fxl img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .fxl.fit img { object-fit: contain; padding: 3px; }
-    .fxl-i { display: grid; place-items: center; background: var(--brand); border: 0; color: #fff; font: 700 .8rem "Inter", sans-serif; }
-    .fx-vs { padding: 4px 9px; border: 2px solid var(--brand); color: var(--brand-text); font: 700 .8rem "Plus Jakarta Sans", sans-serif; letter-spacing: .06em; }
+    .fxl-i { display: grid; place-items: center; background: var(--brand); border: 0; color: #fff; font: 700 .8rem "Barlow", sans-serif; }
+    .fx-vs { padding: 4px 9px; border: 2px solid var(--brand); color: var(--brand-text); font: 700 .8rem "Barlow", sans-serif; letter-spacing: .06em; }
     .fx-tag { justify-self: end; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: end; }
     /* A match being played now */
-    .live-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; background: #c8102e; color: #fff; font: 700 .8rem "Plus Jakarta Sans", sans-serif; letter-spacing: .1em; }
+    .live-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; background: #c8102e; color: #fff; font: 700 .8rem "Barlow", sans-serif; letter-spacing: .1em; }
     .live-tag i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: live-dot 1.2s ease-in-out infinite; }
     @keyframes live-dot { 50% { opacity: .2; } }
     .fx-m.live { background: #fafafa; box-shadow: inset 4px 0 0 #c8102e; }
-    .fx-watch { padding: 6px 10px; background: #c8102e; color: #fff; text-decoration: none; font: 600 .78rem "Plus Jakarta Sans", sans-serif; letter-spacing: .06em; white-space: nowrap; }
+    .fx-watch { padding: 6px 10px; background: #c8102e; color: #fff; text-decoration: none; font: 600 .78rem "Barlow", sans-serif; letter-spacing: .06em; white-space: nowrap; }
     .fx-watch:hover { background: #8a0b1f; }
     .m-scorebox .live-tag { padding: 2px 7px; font-size: .68rem; }
     /* A played match keeps its row, with the full-time score instead of "VS" */
-    .fx-score { display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 5px 10px; background: var(--brand); color: #fff; font: 700 1.25rem/1.1 "Plus Jakarta Sans", sans-serif; font-variant-numeric: tabular-nums; }
-    .fx-score small { font: 600 .62rem "Inter", sans-serif; letter-spacing: .04em; opacity: .85; }
+    .fx-score { display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 5px 10px; background: var(--brand); color: #fff; font: 700 1.25rem/1.1 "Barlow", sans-serif; font-variant-numeric: tabular-nums; }
+    .fx-score small { font: 600 .62rem "Barlow", sans-serif; letter-spacing: .04em; opacity: .85; }
     .fx-m.played .fx-time { color: var(--muted); font-size: .95rem; letter-spacing: .08em; }
     .fx-t.lose .fx-n { color: var(--muted); font-weight: 500; }
     .fx-t.win .fx-n { color: var(--text); }
@@ -503,19 +503,19 @@
     .lg-card { margin-top: 18px; background: #fff; color: #18181b; border: 1px solid #e4e4e7; border-top: 4px solid var(--brand); box-shadow: 0 6px 18px rgba(0, 0, 0, .06); overflow-x: auto;
       --text: #18181b; --muted: #6b6b73; --border: #e4e4e7; color-scheme: light; }
     .lg { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    .lg th { padding: 12px 8px; font: 700 .72rem "Inter", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; border-bottom: 2px solid var(--border); white-space: nowrap; }
+    .lg th { padding: 12px 8px; font: 700 .72rem "Barlow", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; border-bottom: 2px solid var(--border); white-space: nowrap; }
     .lg td { padding: 10px 8px; text-align: center; border-top: 1px solid var(--border); font-size: .95rem; }
     .lg .lg-tm { text-align: start; width: 100%; }
     .lg th.lg-tm { padding-inline-start: 4px; }
-    .lg .lg-pos { width: 40px; font: 700 1rem "Plus Jakarta Sans", sans-serif; color: var(--muted); box-shadow: inset 4px 0 0 transparent; }
+    .lg .lg-pos { width: 40px; font: 700 1rem "Barlow", sans-serif; color: var(--muted); box-shadow: inset 4px 0 0 transparent; }
     .lg tr.q .lg-pos { color: #c8102e; box-shadow: inset 4px 0 0 #c8102e; }
-    .lg .lg-pts { font: 700 1.15rem "Plus Jakarta Sans", sans-serif; color: #c8102e; }
+    .lg .lg-pts { font: 700 1.15rem "Barlow", sans-serif; color: #c8102e; }
     .lg .tl { display: inline-flex; align-items: center; gap: 10px; }
     .lg .fxl { width: 34px; height: 34px; }
-    .lg .tl b { font: 700 .98rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
+    .lg .tl b { font: 700 .98rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
     .lg .live-tag { margin-inline-start: 2px; padding: 2px 6px; font-size: .62rem; }
     .lg-form { display: inline-flex; gap: 3px; }
-    .lg-form i { display: grid; place-items: center; width: 20px; height: 20px; color: #fff; font: 700 .62rem "Inter", sans-serif; font-style: normal; }
+    .lg-form i { display: grid; place-items: center; width: 20px; height: 20px; color: #fff; font: 700 .62rem "Barlow", sans-serif; font-style: normal; }
     .lg-nm { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
     .lg-fm { display: none; }
     .lg-form .w { background: #17803d; } .lg-form .d { background: #8a8a92; } .lg-form .l { background: #c8102e; }
@@ -527,7 +527,7 @@
     .lg sup { margin-inline-start: 2px; color: #c8102e; font-size: .8em; }
     /* Season buttons above the table */
     .lg-yrs { display: flex; gap: 6px; padding: 12px 12px 4px; overflow-x: auto; }
-    .lg-yr { flex-shrink: 0; min-width: 64px; min-height: 40px; padding: 6px 14px; border: 1.5px solid #e4e4e7; background: #fff; color: #6b6b73; cursor: pointer; font: 700 1rem "Plus Jakarta Sans", sans-serif; letter-spacing: .04em; }
+    .lg-yr { flex-shrink: 0; min-width: 64px; min-height: 40px; padding: 6px 14px; border: 1.5px solid #e4e4e7; background: #fff; color: #6b6b73; cursor: pointer; font: 700 1rem "Barlow", sans-serif; letter-spacing: .04em; }
     .lg-yr.on { border-color: #c8102e; background: #c8102e; color: #fff; }
     @media (max-width: 720px) {
       .lg .lg-x { display: none; }
@@ -564,7 +564,7 @@
     .tm-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, .12); }
     .tm-card .fxl { width: 64px; height: 64px; }
     .tm-card .fxl-i { font-size: 1.1rem; }
-    .tm-card b { font: 700 1rem/1.2 "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+    .tm-card b { font: 700 1rem/1.2 "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
     .tm-card small { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; color: var(--muted); }
     /* Titles: a small trophy badge in the card's corner */
     .tm-card { position: relative; }
@@ -585,7 +585,7 @@
     .res-pop[open] .tm-sec { animation: res-rise .5s cubic-bezier(.2,.8,.2,1) .3s backwards; }
     .tm-m { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; }
     .tm-m + .tm-m { border-top: 1px solid var(--border); }
-    .tm-r { justify-self: start; min-width: 30px; padding: 3px 8px; text-align: center; color: #fff; font: 700 .8rem "Plus Jakarta Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+    .tm-r { justify-self: start; min-width: 30px; padding: 3px 8px; text-align: center; color: #fff; font: 700 .8rem "Barlow", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
     .tm-r.w { background: #17803d; }
     .tm-r.d { background: #8a8a92; }
     .tm-r.l { background: #c8102e; }
@@ -593,13 +593,13 @@
     .tm-opp { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .tm-opp .fxl { width: 38px; height: 38px; }
     .tm-on { display: flex; flex-direction: column; min-width: 0; }
-    .tm-on b { font: 700 .95rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tm-on b { font: 700 .95rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tm-on small { font-size: .66rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-    .tm-sc { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 4px 10px; background: #c8102e; color: #fff; font: 700 1.1rem/1.1 "Plus Jakarta Sans", sans-serif; font-variant-numeric: tabular-nums; }
-    .tm-sc small { font: 600 .6rem "Inter", sans-serif; opacity: .85; }
+    .tm-sc { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 4px 10px; background: #c8102e; color: #fff; font: 700 1.1rem/1.1 "Barlow", sans-serif; font-variant-numeric: tabular-nums; }
+    .tm-sc small { font: 600 .6rem "Barlow", sans-serif; opacity: .85; }
     .tm-squad { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; padding-top: 12px; }
     .tm-pl { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); font-size: .9rem; font-weight: 600; }
-    .tm-pl b { min-width: 26px; text-align: center; color: #c8102e; font: 700 1.05rem "Plus Jakarta Sans", sans-serif; }
+    .tm-pl b { min-width: 26px; text-align: center; color: #c8102e; font: 700 1.05rem "Barlow", sans-serif; }
     @media (max-width: 720px) {
       .tm-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .tm-body { padding: 14px 14px 4px; }
@@ -618,7 +618,7 @@
     .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .slide-cap { position: absolute; inset: auto 0 0 0; padding: 60px 24px 22px; text-align: start; color: #fff; background: linear-gradient(to top, rgba(0,0,0,.85), transparent); }
     .slide-cap small { display: block; font-size: .78rem; font-weight: 600; color: #ffd0d7; }
-    .slide-cap b { display: block; max-width: 30ch; font: 700 clamp(1.3rem, 3.4vw, 2.2rem)/1.1 "Plus Jakarta Sans", sans-serif; text-transform: uppercase; }
+    .slide-cap b { display: block; max-width: 30ch; font: 700 clamp(1.3rem, 3.4vw, 2.2rem)/1.1 "Barlow", sans-serif; text-transform: uppercase; }
     .slide-dots { position: absolute; z-index: 2; right: 18px; bottom: 18px; display: flex; gap: 6px; }
     .slide-dots button { width: 10px; height: 10px; padding: 0; border: 2px solid #fff; background: transparent; cursor: pointer; }
     .slide-dots button.on { background: #fff; }
@@ -630,7 +630,7 @@
     .news-card:hover .nc-img img { transform: scale(1.04); }
     .nc-txt { padding: 12px 14px 16px; }
     .nc-txt small { display: block; font-size: .75rem; font-weight: 600; color: var(--muted); }
-    .nc-txt b { font: 700 1.05rem/1.2 "Plus Jakarta Sans", sans-serif; text-transform: uppercase; }
+    .nc-txt b { font: 700 1.05rem/1.2 "Barlow", sans-serif; text-transform: uppercase; }
     .story-img { display: block; width: 100%; max-height: 60vh; object-fit: cover; }
     .story-txt { padding: 20px 24px 28px; color: #18181b; }
     .story-txt small { font-size: .8rem; font-weight: 600; color: #6b6b73; }
@@ -658,7 +658,7 @@
     /* Pause under a mouse only: on phones a tap leaves the strip "hovered" and it would stay stopped */
     @media (hover: hover) and (pointer: fine) { .sps-view:hover .sps-track { animation-play-state: paused; } }
     @keyframes sps-run { to { transform: translateX(-50%); } }
-    .sps-it { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 160px; height: 76px; padding: 10px 14px; background: #fff; border: 1px solid #e4e4e7; color: #18181b; text-decoration: none; font: 600 .8rem "Inter", sans-serif; text-align: center; transition: border-color .15s ease; }
+    .sps-it { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 160px; height: 76px; padding: 10px 14px; background: #fff; border: 1px solid #e4e4e7; color: #18181b; text-decoration: none; font: 600 .8rem "Barlow", sans-serif; text-align: center; transition: border-color .15s ease; }
     .sps-it img { max-width: 100%; max-height: 56px; object-fit: contain; }
     a.sps-it:hover { border-color: var(--brand); }
     @media (prefers-reduced-motion: reduce) {
@@ -670,9 +670,9 @@
       .sps-it img { max-height: 46px; }
     }
     .sp-become { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 28px; padding: 20px 22px; background: var(--ink); color: #fff; border-inline-start: 6px solid var(--brand); }
-    .sp-become b { font: 700 1.3rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; }
+    .sp-become b { font: 700 1.3rem "Barlow", sans-serif; text-transform: uppercase; }
     .sp-become p { color: #a1a1aa; font-size: .92rem; }
-    .sp-btn { padding: 12px 22px; background: var(--brand); color: #fff; text-decoration: none; font: 600 .95rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+    .sp-btn { padding: 12px 22px; background: var(--brand); color: #fff; text-decoration: none; font: 600 .95rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .08em; }
     .sp-btn:hover { background: #fff; color: var(--brand); }
     @media (max-width: 720px) {
       .slider { aspect-ratio: 4 / 3; }
@@ -687,7 +687,7 @@
     .m-play {
       display: flex; align-items: center; gap: 6px; padding: 6px 14px;
       border: 2px solid #c8102e; border-radius: 2px; cursor: pointer; background: #fff; color: #c8102e;
-      font: 600 .78rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .08em;
+      font: 600 .78rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .08em;
     }
     .m-play svg { width: 14px; height: 14px; }
     .m-hl { background: #c8102e; color: #fff; }
@@ -700,7 +700,7 @@
     .m-goals { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .m-goals button {
       padding: 4px 9px; border: 1px solid #e4e4e7; border-radius: 2px; cursor: pointer; background: #fff; color: #18181b;
-      font: 600 .74rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .04em;
+      font: 600 .74rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .04em;
     }
     .m-goals b { color: #c8102e; margin-inline-end: 3px; }
     .m-goals button:hover { border-color: #c8102e; }
@@ -726,7 +726,7 @@
     .reg-steps li::before {
       content: counter(step); position: absolute; inset-inline-start: 0; top: 0;
       width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
-      background: var(--brand); color: #fff; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700;
+      background: var(--brand); color: #fff; font-family: "Barlow", sans-serif; font-weight: 700;
     }
     .reg-steps b { display: block; }
     .reg-steps span { color: #a1a1aa; font-size: .88rem; }
@@ -739,7 +739,7 @@
     /* Live countdown: days / hours / mins / secs */
     .rd-clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
     .rd-unit { text-align: center; padding: 10px 4px 8px; background: rgba(255,255,255,.08); }
-    .rd-unit b { display: block; font-family: "Plus Jakarta Sans", sans-serif; font-size: clamp(1.6rem, 5vw, 2.1rem); font-weight: 700; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+    .rd-unit b { display: block; font-family: "Barlow", sans-serif; font-size: clamp(1.6rem, 5vw, 2.1rem); font-weight: 700; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
     .rd-unit span { display: block; margin-top: 4px; font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #a1a1aa; }
     .reg-deadline.soon .rd-unit { background: var(--brand); }
     /* Locked: the whole card follows the "closed" state */
@@ -784,7 +784,7 @@
 
     .reg-btn {
       width: 100%; margin-top: 24px; padding: 16px; border: 0; border-radius: 2px; cursor: pointer;
-      background: var(--brand); color: #fff; font: 600 1.05rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .08em;
+      background: var(--brand); color: #fff; font: 600 1.05rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .08em;
       transition: background .15s ease;
     }
     .reg-btn:hover { background: var(--brand-dark); }
@@ -805,7 +805,7 @@
     .rp-dot {
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
       width: 24px; height: 24px; border: 2px solid var(--border);
-      font: 700 .75rem "Plus Jakarta Sans", sans-serif; transition: background .2s ease, border-color .2s ease;
+      font: 700 .75rem "Barlow", sans-serif; transition: background .2s ease, border-color .2s ease;
     }
     .rp-count { font-weight: 400; font-size: .8rem; }
     .rp-step.done { color: var(--ok-text); }
@@ -825,7 +825,7 @@
     .sec-num {
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
       width: 38px; height: 38px;
-      background: var(--brand); color: #fff; font: 700 1.05rem "Plus Jakarta Sans", sans-serif;
+      background: var(--brand); color: #fff; font: 700 1.05rem "Barlow", sans-serif;
       transition: background .25s ease, color .25s ease;
     }
     .reg-sec.done .sec-num { background: #1f9d55; font-size: 0; }
@@ -860,7 +860,7 @@
     .rp-step.cur .rp-dot { border-color: var(--brand); background: var(--brand); color: #fff; }
     .wz-nav { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 10px; margin: 18px -32px -40px; padding: 14px 32px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
     .wz-of { flex: 1; text-align: center; font-size: .82rem; font-weight: 600; color: var(--muted); }
-    .wz-back, .wz-next { display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px; border-radius: 2px; cursor: pointer; font: 600 1rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+    .wz-back, .wz-next { display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px; border-radius: 2px; cursor: pointer; font: 600 1rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .08em; }
     .wz-back { border: 2px solid var(--border); background: transparent; color: var(--text); }
     .wz-back .ic { transform: scaleX(-1); }
     .wz-next { margin-inline-start: auto; border: 2px solid var(--brand); background: var(--brand); color: #fff; }
@@ -893,12 +893,12 @@
     .pc-badge {
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
       width: 34px; height: 34px; border-radius: 2px; background: var(--brand); color: #fff;
-      font: 700 .95rem "Plus Jakarta Sans", sans-serif; transition: background .2s ease;
+      font: 700 .95rem "Barlow", sans-serif; transition: background .2s ease;
     }
     .pc-badge .ic { font-size: 1.1rem; }
     .pcard.complete .pc-badge { background: #1f9d55; }
     .pc-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-    .pc-title b { font: 600 1rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .03em; }
+    .pc-title b { font: 600 1rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .03em; }
     .pc-title small { color: var(--muted); font-size: .8rem; }
     .pc-title small:empty { display: none; }
     .pc-state {
@@ -960,7 +960,7 @@
     .add-player {
       display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px;
       padding: 14px 16px; border-radius: 3px; border: 1.5px dashed var(--brand-text); cursor: pointer;
-      background: transparent; color: var(--brand-text); font: 600 .95rem "Plus Jakarta Sans", sans-serif; text-transform: uppercase; letter-spacing: .06em;
+      background: transparent; color: var(--brand-text); font: 600 .95rem "Barlow", sans-serif; text-transform: uppercase; letter-spacing: .06em;
       transition: background .15s ease;
     }
     .add-player .ic { font-size: 1.15rem; }
@@ -994,7 +994,7 @@
     .reg-done-icon { font-size: 3.4rem; color: var(--ok-text); }
     .reg-done h3 { font-size: 1.8rem; }
     .reg-done p { color: var(--muted); max-width: 340px; }
-    .reg-again { margin-top: 12px; background: none; border: 1.5px solid var(--brand); color: var(--brand-text); border-radius: 2px; padding: 10px 18px; font: 600 .9rem "Inter", sans-serif; cursor: pointer; }
+    .reg-again { margin-top: 12px; background: none; border: 1.5px solid var(--brand); color: var(--brand-text); border-radius: 2px; padding: 10px 18px; font: 600 .9rem "Barlow", sans-serif; cursor: pointer; }
     .reg-again:hover { background: var(--tint); }
 
     /* Contact: a red band with kit stripes along the top; number big, then three icon buttons */
@@ -1004,7 +1004,7 @@
       background: repeating-linear-gradient(-45deg, #fff 0 8px, transparent 8px 16px);
     }
     #contact .lead { color: rgba(255,255,255,.72); margin-bottom: 18px; }
-    .contact-num { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1; letter-spacing: .02em; margin-bottom: 28px; }
+    .contact-num { font-family: "Barlow", sans-serif; font-weight: 700; font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1; letter-spacing: .02em; margin-bottom: 28px; }
     .contact-btns { display: flex; flex-wrap: wrap; gap: 12px; }
     #contact .contact-btn {
       display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 2px;
@@ -1174,9 +1174,6 @@
 
     /* Sections fade up as they scroll into view (only when JS is running) */
     /* An animation (not a transition) so cards keep their own hover effects afterwards */
-    .js-reveal .reveal:not(.in) { opacity: 0; }
-    .js-reveal .reveal.in { animation: reveal-up .6s cubic-bezier(.2,.8,.2,1) var(--d, 0s) backwards; }
-    @keyframes reveal-up { from { opacity: 0; transform: translateY(24px); } }
     @media (prefers-reduced-motion: reduce) {
       .hero .tag, .h1-top, .h1-main, .h1-bottom, .hero-sub, .hero-btns { opacity: 1; animation: none; }
       .hero-photo, header.hero::before, header.hero::after, #contact::before, nav::after { animation: none; }
@@ -1204,14 +1201,14 @@
     }
     .ld-in { display: flex; flex-direction: column; align-items: center; gap: 18px; transition: transform .5s cubic-bezier(.5,0,.2,1); }
     .ld-crest { position: relative; width: 120px; height: 120px; display: grid; place-items: center; }
-    .ld-crest img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: ld-pop .6s cubic-bezier(.3,1.5,.5,1) backwards; }
+    .ld-crest img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: ld-pop .6s cubic-bezier(.2,.8,.2,1) backwards; }
     .ld-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(255,255,255,.18); border-top-color: #fff; border-right-color: #ffd34d; animation: ld-spin 1s linear infinite; }
     .ld-pitch { position: relative; width: 120px; height: 56px; }
     .ld-ball { position: absolute; left: 50%; top: 0; width: 28px; height: 28px; margin-left: -14px; color: #fff; stroke-width: 1.8; animation: ld-bounce .7s cubic-bezier(.5,0,.5,1) infinite alternate; }
     .ld-ball svg { width: 100%; height: 100%; animation: ld-roll 1.4s linear infinite; }
     .ld-shadow { position: absolute; left: 50%; bottom: 0; width: 30px; height: 6px; margin-left: -15px; border-radius: 50%; background: rgba(0,0,0,.35); animation: ld-shade .7s cubic-bezier(.5,0,.5,1) infinite alternate; }
-    .ld-name { font: 700 1.5rem/1 "Plus Jakarta Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
-    .ld-name small { display: block; margin-top: 6px; font: 600 .72rem "Inter", sans-serif; letter-spacing: .3em; color: rgba(255,255,255,.72); text-align: center; }
+    .ld-name { font: 700 1.5rem/1 "Barlow", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+    .ld-name small { display: block; margin-top: 6px; font: 600 .72rem "Barlow", sans-serif; letter-spacing: .3em; color: rgba(255,255,255,.72); text-align: center; }
     @keyframes ld-spin { to { transform: rotate(360deg); } }
     @keyframes ld-pop { from { opacity: 0; transform: scale(.6); } }
     @keyframes ld-bounce { from { transform: translateY(0) scaleY(1.05); } to { transform: translateY(26px) scaleY(.9); } }
@@ -1321,7 +1318,7 @@
     .logo-name { font-size: 1rem; letter-spacing: -.01em; }
     .logo-name small { color: var(--muted); letter-spacing: .02em; text-transform: none; font-size: .68rem; font-weight: 500; }
     nav ul { gap: 4px; }
-    nav ul a { padding: 8px 14px; border-radius: 99px; color: var(--muted); font: 600 .88rem "Inter", sans-serif; letter-spacing: 0; text-transform: none; }
+    nav ul a { padding: 8px 14px; border-radius: 99px; color: var(--muted); font: 600 .88rem "Barlow", sans-serif; letter-spacing: 0; text-transform: none; }
     nav ul a::after { display: none; }
     nav ul a:hover, nav ul a:focus-visible { color: var(--text); background: var(--tint); }
     .lang-switch { border-color: var(--border); border-radius: 99px; background: var(--tint); }
@@ -1340,7 +1337,7 @@
     .h1-top, .h1-main, .h1-bottom, :root[lang="dv"] .h1-main { display: inline; margin: 0; padding: 0; font: inherit; letter-spacing: inherit; }
     .hero-sub { max-width: none; font-size: 1rem; color: rgba(255, 255, 255, .82); }
     .hero-btns { gap: 10px; margin-top: 20px; }
-    .hero .btn { padding: 12px 22px; border: 0; border-radius: 99px; background: #fff; color: #18181b; font: 600 .92rem "Inter", sans-serif; letter-spacing: 0; }
+    .hero .btn { padding: 12px 22px; border: 0; border-radius: 99px; background: #fff; color: #18181b; font: 600 .92rem "Barlow", sans-serif; letter-spacing: 0; }
     .hero .btn:hover { background: #f4f4f5; color: #18181b; }
     .hero .btn.ghost { background: rgba(255, 255, 255, .16); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
     .hero .btn.ghost:hover { background: rgba(255, 255, 255, .26); color: #fff; }
@@ -1389,7 +1386,7 @@
 
     /* Pill buttons */
     .sp-btn, .gal-more, .m-play, .fx-watch, .lb-watch, .reg-btn, .reg-again, .wz-next, .wz-back { border-radius: 99px; letter-spacing: 0; }
-    .sp-btn, .gal-more { font: 600 .9rem "Inter", sans-serif; }
+    .sp-btn, .gal-more { font: 600 .9rem "Barlow", sans-serif; }
     .sp-become { background: #18181b; }
     .sp-become b { font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; }
 
@@ -1422,7 +1419,7 @@
     .reg-form input:not([type=checkbox]):not([type=file]), .reg-form select, .reg-form textarea { border-radius: 12px; }
     .reg-form label { letter-spacing: 0; text-transform: none; }
     .reg-form label a { color: var(--text); font-weight: 600; text-decoration: underline; }
-    .wz-back, .wz-next { border-radius: 99px; padding: 12px 22px; font: 600 .95rem "Inter", sans-serif; letter-spacing: 0; text-transform: none; }
+    .wz-back, .wz-next { border-radius: 99px; padding: 12px 22px; font: 600 .95rem "Barlow", sans-serif; letter-spacing: 0; text-transform: none; }
 
     /* Phones: the menu moves to a floating tab bar at the bottom */
     .tabbar { display: none; }
@@ -1497,15 +1494,15 @@
     /* ---------- Match Centre ---------- */
     .mc { padding: 20px 0 var(--sec); }
     .mc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-    section .mc-head h2 { margin: 0; text-align: start; font: 800 1.3rem/1.2 "Plus Jakarta Sans", sans-serif; letter-spacing: -.02em; }
+    section .mc-head h2 { margin: 0; text-align: start; font: 800 1.3rem/1.2 "Barlow", sans-serif; letter-spacing: -.02em; }
     :root[lang="dv"] section .mc-head h2 { font-family: "Faruma", "Noto Sans Thaana", sans-serif; font-weight: 400; line-height: 1.6; }
-    .mc-all { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; color: var(--red); font: 600 .9rem "Inter", sans-serif; text-decoration: none; }
+    .mc-all { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px; color: var(--red); font: 600 .9rem "Barlow", sans-serif; text-decoration: none; }
     .mc-all:hover { text-decoration: underline; }
     :root[dir="rtl"] .mc-all .ic, :root[dir="rtl"] .mc-go { transform: scaleX(-1); }
     .mc-grid { display: grid; gap: 12px; }
     @media (min-width: 720px) { .mc-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; } }
     .mc-card { position: relative; display: block; min-width: 0; padding: 16px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); text-decoration: none; }
-    .mc-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-height: 26px; margin-bottom: 14px; color: var(--muted); font: 600 .78rem/1.3 "Inter", sans-serif; }
+    .mc-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-height: 26px; margin-bottom: 14px; color: var(--muted); font: 600 .78rem/1.3 "Barlow", sans-serif; }
     .mc-meta { margin-inline-start: auto; text-align: end; }
     .mc-label { color: var(--ink); font-weight: 700; font-size: .82rem; }
     .mc-pill { padding: 3px 9px; border-radius: 99px; background: var(--ink); color: #fff; font-size: .7rem; font-weight: 700; letter-spacing: .02em; }
@@ -1514,35 +1511,35 @@
     .mc-t:active { transform: scale(.96); }
     .mc-t .fxl { width: 52px; height: 52px; border-color: var(--line); }
     .mc-t .fxl-i { background: var(--ink-2); font-size: .95rem; }
-    .mc-n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; font: 700 .9rem/1.25 "Plus Jakarta Sans", sans-serif; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    .mc-n { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; font: 700 .9rem/1.25 "Barlow", sans-serif; letter-spacing: -.01em; overflow-wrap: anywhere; }
     .mc-t.lose .mc-n { color: var(--muted); font-weight: 600; }
-    .mc-score { display: flex; align-items: center; gap: 6px; font: 800 2.6rem/1 "Plus Jakarta Sans", sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .mc-score { display: flex; align-items: center; gap: 6px; font: 800 2.6rem/1 "Barlow", sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
     .mc-score i { font-style: normal; font-weight: 600; font-size: .6em; color: #c4c4cc; }
-    .mc-vs { padding: 6px 10px; border-radius: 10px; background: var(--soft); color: var(--muted); font: 800 .85rem "Plus Jakarta Sans", sans-serif; letter-spacing: .06em; }
+    .mc-vs { padding: 6px 10px; border-radius: 10px; background: var(--soft); color: var(--muted); font: 800 .85rem "Barlow", sans-serif; letter-spacing: .06em; }
     .mc-ko { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 76px; padding: 9px 10px; border-radius: var(--r-sm); background: var(--soft); }
-    .mc-ko b { font: 800 1.45rem/1 "Plus Jakarta Sans", sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-    .mc-ko small { font: 600 .72rem/1.2 "Inter", sans-serif; color: var(--muted); white-space: nowrap; }
-    .mc-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font: 500 .82rem/1.35 "Inter", sans-serif; }
+    .mc-ko b { font: 800 1.45rem/1 "Barlow", sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .mc-ko small { font: 600 .72rem/1.2 "Barlow", sans-serif; color: var(--muted); white-space: nowrap; }
+    .mc-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font: 500 .82rem/1.35 "Barlow", sans-serif; }
     .mc-foot b { margin-inline-start: auto; color: var(--ink); font-weight: 700; }
     .mc-pens { justify-content: center; color: var(--ink); font-weight: 600; }
     /* Live: charcoal card, red LIVE label, the biggest score on the page */
     .mc-live { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: 0 12px 32px rgba(24, 24, 27, .22); }
     .mc-live .mc-top, .mc-live .mc-meta { color: rgba(255, 255, 255, .66); }
-    .mc-live .live-tag { padding: 5px 10px; border-radius: 99px; background: var(--red); font: 800 .72rem/1 "Inter", sans-serif; letter-spacing: .1em; }
+    .mc-live .live-tag { padding: 5px 10px; border-radius: 99px; background: var(--red); font: 800 .72rem/1 "Barlow", sans-serif; letter-spacing: .1em; }
     .mc-live .mc-state { color: #fff; font-weight: 700; }
     .mc-live .mc-score { font-size: 3.1rem; }
     .mc-live .mc-score i { color: rgba(255, 255, 255, .35); }
     .mc-live .fxl { border-color: transparent; box-shadow: 0 0 0 3px rgba(255, 255, 255, .12); }
     .mc-live .fxl-i { background: #3f3f46; }
     .mc-live .mc-vs { background: rgba(255, 255, 255, .1); color: #fff; }
-    .mc-watch { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 16px; border-radius: 99px; background: var(--red); color: #fff; font: 700 .92rem "Inter", sans-serif; text-decoration: none; transition: background .15s ease; }
+    .mc-watch { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 16px; border-radius: 99px; background: var(--red); color: #fff; font: 700 .92rem "Barlow", sans-serif; text-decoration: none; transition: background .15s ease; }
     .mc-watch:hover { background: #a90d27; }
     .mc-watch svg { width: 18px; height: 18px; }
     /* Nothing scheduled yet, and the registration card */
     .mc-soon, .mc-reg { display: flex; align-items: center; gap: 14px; }
     .mc-soon > span:last-child, .mc-reg > span:nth-child(2) { min-width: 0; }
     .mc-ic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: var(--r-sm); background: var(--soft); color: var(--ink); font-size: 1.3rem; }
-    .mc-soon b, .mc-reg b { display: block; font: 700 .98rem/1.3 "Plus Jakarta Sans", sans-serif; }
+    .mc-soon b, .mc-reg b { display: block; font: 700 .98rem/1.3 "Barlow", sans-serif; }
     .mc-soon small, .mc-reg small { display: block; margin-top: 2px; color: var(--muted); font-size: .84rem; line-height: 1.4; }
     .mc-reg { border-color: rgba(200, 16, 46, .22); background: #fff6f7; transition: transform .15s var(--ease); }
     .mc-reg:active { transform: scale(.985); }
@@ -1561,11 +1558,11 @@
 
     /* ---------- Fixtures: a card per day, a clear row per match ---------- */
     .fx-day { border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
-    .fx-day h3 { padding: 14px 16px 10px; color: var(--ink); font: 700 .88rem "Plus Jakarta Sans", sans-serif; letter-spacing: 0; border-bottom: 1px solid var(--line); }
+    .fx-day h3 { padding: 14px 16px 10px; color: var(--ink); font: 700 .88rem "Barlow", sans-serif; letter-spacing: 0; border-bottom: 1px solid var(--line); }
     .fx-m { padding: 14px 16px; }
     .fx-m + .fx-m { border-top: 1px solid var(--line); }
     .fx-time { color: var(--ink); font-weight: 800; }
-    .fx-m.played .fx-time { color: var(--muted); font: 700 .74rem "Inter", sans-serif; letter-spacing: .04em; }
+    .fx-m.played .fx-time { color: var(--muted); font: 700 .74rem "Barlow", sans-serif; letter-spacing: .04em; }
     .fx-score, .m-score, .tm-sc { background: var(--ink); border-radius: 10px; font-weight: 800; }
     .fx-score { min-width: 70px; font-size: 1.3rem; }
     .fx-m.live { background: #fff; box-shadow: inset 4px 0 0 var(--red); }
@@ -1586,12 +1583,12 @@
     .lg abbr { text-decoration: none; }
     .lg td { padding: 10px 6px; border-top: 1px solid var(--line); font-weight: 500; }
     .lg tbody tr:first-child td { border-top: 0; }
-    .lg .lg-pos { width: 34px; color: var(--muted); font: 700 .92rem "Plus Jakarta Sans", sans-serif; }
+    .lg .lg-pos { width: 34px; color: var(--muted); font: 700 .92rem "Barlow", sans-serif; }
     .lg tr.q .lg-pos { color: var(--red); box-shadow: inset 3px 0 0 var(--red); }
-    .lg .lg-pts { width: 46px; color: var(--ink); font: 800 1.08rem "Plus Jakarta Sans", sans-serif; }
-    .lg th.lg-pts { color: var(--ink); font: 800 .7rem "Inter", sans-serif; }
+    .lg .lg-pts { width: 46px; color: var(--ink); font: 800 1.08rem "Barlow", sans-serif; }
+    .lg th.lg-pts { color: var(--ink); font: 800 .7rem "Barlow", sans-serif; }
     .lg .tl { display: flex; align-items: center; gap: 10px; min-height: 44px; min-width: 0; text-align: start; }
-    .lg .tl b { font: 700 .95rem/1.25 "Plus Jakarta Sans", sans-serif; text-transform: none; letter-spacing: -.01em; white-space: normal; overflow-wrap: anywhere; }
+    .lg .tl b { font: 700 .95rem/1.25 "Barlow", sans-serif; text-transform: none; letter-spacing: -.01em; white-space: normal; overflow-wrap: anywhere; }
     .lg .lg-nm { min-width: 0; }
     .lg-foot { font-size: .78rem; }
     .lg-foot .lg-qk { border-radius: 2px; }
@@ -1620,7 +1617,7 @@
     .tm-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(16, 16, 20, .1); }
     .tm-card:active { transform: scale(.98); }
     .tm-card .fxl { width: 68px; height: 68px; box-shadow: 0 4px 14px rgba(0, 0, 0, .08); }
-    .tm-card b { font: 700 .95rem/1.25 "Plus Jakarta Sans", sans-serif; text-transform: none; overflow-wrap: anywhere; }
+    .tm-card b { font: 700 .95rem/1.25 "Barlow", sans-serif; text-transform: none; overflow-wrap: anywhere; }
     @media (max-width: 400px) { .tm-strip { grid-template-columns: 1fr 1fr; gap: 10px; } .tm-card { padding: 16px 8px 12px; } .tm-card .fxl { width: 58px; height: 58px; } }
     .poster { border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
     .poster-cap { padding: 14px 16px 16px; }
@@ -1670,7 +1667,7 @@
         -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
       .tabbar [hidden] { display: none !important; }
       .tabbar a, .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; padding: 4px 2px;
-        border: 0; border-radius: var(--r-sm); background: none; color: #71717a; font: 600 .68rem/1.2 "Inter", sans-serif; text-decoration: none; cursor: pointer; transition: color .15s ease; }
+        border: 0; border-radius: var(--r-sm); background: none; color: #71717a; font: 600 .68rem/1.2 "Barlow", sans-serif; text-decoration: none; cursor: pointer; transition: color .15s ease; }
       .tabbar .ic { font-size: 1.4rem; stroke-width: 1.9; transition: transform .2s var(--ease); }
       .tabbar a:active .ic, .tabbar button:active .ic { transform: scale(.88); }
       .tabbar a.on, .tabbar button.on { background: none; color: var(--red); }
@@ -1698,31 +1695,31 @@
     html:has(.more-sheet[open]) { overflow: hidden; }
     .ms-grab { width: 40px; height: 5px; margin: 6px auto 8px; border-radius: 99px; background: #d4d4d8; }
     .ms-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-    .ms-head h2 { margin: 0; font: 800 1.25rem "Plus Jakarta Sans", sans-serif; text-align: start; text-transform: none; }
+    .ms-head h2 { margin: 0; font: 800 1.25rem "Barlow", sans-serif; text-align: start; text-transform: none; }
     :root[lang="dv"] .ms-head h2 { font-family: "Faruma", "Noto Sans Thaana", sans-serif; font-weight: 400; }
     .ms-close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--soft); color: var(--ink); font-size: 1.15rem; cursor: pointer; }
     .ms-club { display: flex; align-items: center; gap: 12px; min-height: 60px; margin-bottom: 10px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
     .ms-club:active { background: var(--soft); }
     .ms-club img { width: 40px; height: 40px; border-radius: 50%; flex: none; }
     .ms-club span { flex: 1; min-width: 0; }
-    .ms-club b { display: block; font: 700 .95rem/1.3 "Plus Jakarta Sans", sans-serif; }
-    .ms-club small { display: block; color: var(--muted); font: 500 .8rem/1.3 "Inter", sans-serif; }
+    .ms-club b { display: block; font: 700 .95rem/1.3 "Barlow", sans-serif; }
+    .ms-club small { display: block; color: var(--muted); font: 500 .8rem/1.3 "Barlow", sans-serif; }
     :root[lang="dv"] .ms-club b, :root[lang="dv"] .ms-club small { font-family: "Faruma", "Noto Sans Thaana", sans-serif; line-height: 1.6; }
     .ms-club .ic { color: var(--muted); }
     :root[dir="rtl"] .ms-club .ic { transform: scaleX(-1); }
     .ms-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .ms-grid a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 86px; padding: 10px 6px; border-radius: 16px; background: var(--soft); color: var(--ink); text-align: center; text-decoration: none; font: 600 .8rem/1.25 "Inter", sans-serif; transition: transform .15s var(--ease), background .15s ease; }
+    .ms-grid a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 86px; padding: 10px 6px; border-radius: 16px; background: var(--soft); color: var(--ink); text-align: center; text-decoration: none; font: 600 .8rem/1.25 "Barlow", sans-serif; transition: transform .15s var(--ease), background .15s ease; }
     .ms-grid a:active { transform: scale(.96); background: #ececee; }
     .ms-grid a[hidden] { display: none; }
     .ms-grid .ic { font-size: 1.45rem; color: var(--red); }
     :root[lang="dv"] .ms-grid a { font: .86rem/1.5 "Faruma", "Noto Sans Thaana", sans-serif; }
-    .ms-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px 0; border-top: 1px solid var(--line); font: 600 .9rem "Inter", sans-serif; }
+    .ms-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px 0; border-top: 1px solid var(--line); font: 600 .9rem "Barlow", sans-serif; }
     .ms-lang { display: flex; padding: 4px; border-radius: 99px; background: var(--soft); }
-    .ms-lang button { min-width: 44px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: none; color: var(--muted); cursor: pointer; font: 600 .88rem "Inter", sans-serif; }
+    .ms-lang button { min-width: 44px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: none; color: var(--muted); cursor: pointer; font: 600 .88rem "Barlow", sans-serif; }
     .ms-lang .ms-dv { font: 1rem "Faruma", "Noto Sans Thaana", sans-serif; }
     .ms-lang [aria-pressed="true"] { background: var(--ink); color: #fff; }
     .ms-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-    .ms-contact a { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 99px; text-decoration: none; font: 700 .9rem "Inter", sans-serif; }
+    .ms-contact a { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 99px; text-decoration: none; font: 700 .9rem "Barlow", sans-serif; }
     .ms-wa { background: var(--ink); color: #fff; }
     .ms-call { background: var(--soft); color: var(--ink); font-variant-numeric: tabular-nums; }
 
@@ -1731,9 +1728,9 @@
        season cards that name their champion; champions posters side by side on phones;
        the gallery in whole rows; sponsor logos on one grid; a full footer. */
     section .eyebrow, .champ-head .eyebrow { display: flex; justify-content: flex-start; align-items: center; gap: 6px; margin-bottom: 8px;
-      color: var(--red); font: 700 .72rem/1.3 "Inter", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+      color: var(--red); font: 700 .72rem/1.3 "Barlow", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
     :root[lang="dv"] section .eyebrow, :root[lang="dv"] .champ-head .eyebrow { font: .82rem/1.5 "Faruma", "Noto Sans Thaana", sans-serif; letter-spacing: 0; text-transform: none; }
-    section h2, .champ-head h2 { text-align: start; font: 800 clamp(1.55rem, 1.9vw + .9rem, 2.25rem)/1.15 "Plus Jakarta Sans", "Faruma", "Noto Sans Thaana", sans-serif; letter-spacing: -.025em; text-transform: none; }
+    section h2, .champ-head h2 { text-align: start; font: 800 clamp(1.55rem, 1.9vw + .9rem, 2.25rem)/1.15 "Barlow", "Faruma", "Noto Sans Thaana", sans-serif; letter-spacing: -.025em; text-transform: none; }
     :root[lang="dv"] section h2, :root[lang="dv"] .champ-head h2 { font-weight: 400; line-height: 1.55; letter-spacing: 0; }
     section .lead, .sec-head, .sec-head .lead { max-width: 60ch; margin-inline: 0; text-align: start; }
     section .mc-head h2 { font-size: clamp(1.3rem, 1.2vw + .9rem, 1.6rem); }
@@ -1747,24 +1744,24 @@
     /* Results and champions: a sub-heading per part, cards that say what they hold */
     .duo .sec-head { margin-bottom: var(--head); }
     .duo .sec-head h2 { margin-bottom: 0; font-size: clamp(1.55rem, 1.9vw + .9rem, 2.25rem); letter-spacing: -.025em; }
-    .duo-h { margin: 0 0 10px; color: var(--ink); font: 700 .95rem/1.3 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: 0; text-transform: none; }
+    .duo-h { margin: 0 0 10px; color: var(--ink); font: 700 .95rem/1.3 "Barlow", "Faruma", sans-serif; letter-spacing: 0; text-transform: none; }
     .duo-row { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 24px; }
     #results .res-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
     #history .res-list { grid-template-columns: 1fr; }
     .duo .res-year { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; height: auto; min-height: 136px; padding: 16px; color: var(--ink); text-align: start; }
-    .duo .res-year .res-big { color: var(--ink); font: 800 1.9rem/1 "Plus Jakarta Sans", sans-serif; letter-spacing: -.02em; }
-    .ry-champ { color: var(--muted); font: 600 .86rem/1.35 "Inter", "Faruma", sans-serif; }
-    .ry-go { display: inline-flex; align-items: center; gap: 4px; color: var(--red); font: 700 .8rem "Inter", "Faruma", sans-serif; }
+    .duo .res-year .res-big { color: var(--ink); font: 800 1.9rem/1 "Barlow", sans-serif; letter-spacing: -.02em; }
+    .ry-champ { color: var(--muted); font: 600 .86rem/1.35 "Barlow", "Faruma", sans-serif; }
+    .ry-go { display: inline-flex; align-items: center; gap: 4px; color: var(--red); font: 700 .8rem "Barlow", "Faruma", sans-serif; }
     .ry-go .ic { transition: transform .2s var(--ease); }
     .res-year:hover .ry-go .ic { transform: translateX(3px); }
     :root[dir="rtl"] .ry-go .ic { transform: scaleX(-1); }
     #history .pw-open .pw-icon { color: var(--red); font-size: 1.5rem; }
-    #history .pw-open .pw-years { font: 800 1.45rem/1.1 "Plus Jakarta Sans", sans-serif; }
+    #history .pw-open .pw-years { font: 800 1.45rem/1.1 "Barlow", sans-serif; }
 
     /* Gallery: whole rows (12 photos: 4 x 3) */
 
     /* Sponsors: one grid of equal tiles; the main sponsor wider */
-    .sp-level h3 { margin-bottom: 10px; color: var(--ink); font: 700 .95rem/1.3 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: 0; text-transform: none; }
+    .sp-level h3 { margin-bottom: 10px; color: var(--ink); font: 700 .95rem/1.3 "Barlow", "Faruma", sans-serif; letter-spacing: 0; text-transform: none; }
     .sp-logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
     .sp-logo { width: auto; height: 108px; border-radius: var(--r-sm); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
     a.sp-logo:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
@@ -1777,11 +1774,11 @@
     .sf-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) auto; grid-template-areas: "brand links social" "about links social"; grid-template-rows: auto 1fr; gap: 12px 48px; align-items: start; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
     .sf-brand { grid-area: brand; display: flex; align-items: center; gap: 12px; }
     .sf-brand img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
-    .sf-brand b { display: block; font: 800 1.05rem/1.2 "Plus Jakarta Sans", "Faruma", sans-serif; }
+    .sf-brand b { display: block; font: 800 1.05rem/1.2 "Barlow", "Faruma", sans-serif; }
     .sf-brand span { display: block; color: var(--muted); font-size: .82rem; }
     .sf-about { grid-area: about; max-width: 40ch; color: var(--muted); font-size: .9rem; line-height: 1.55; }
     .sf-links { grid-area: links; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
-    .sf-links a { display: flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font: 600 .92rem "Inter", "Faruma", sans-serif; transition: color .15s ease; }
+    .sf-links a { display: flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font: 600 .92rem "Barlow", "Faruma", sans-serif; transition: color .15s ease; }
     .sf-links a:hover { color: var(--red); }
     .sf-links a[hidden] { display: none; }
     .sf-social { grid-area: social; display: flex; gap: 10px; }
@@ -1837,7 +1834,7 @@
     .share-body { display: grid; gap: 14px; padding: 16px; }
     .share-body img { width: 100%; height: auto; border-radius: 14px; background: var(--soft); }
     .share-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .share-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 99px; font: 700 .9rem "Inter", "Faruma", sans-serif; text-decoration: none; text-align: center; }
+    .share-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 99px; font: 700 .9rem "Barlow", "Faruma", sans-serif; text-decoration: none; text-align: center; }
     .share-btn.dark { background: var(--ink); color: #fff; }
     .share-btn.wa { background: #f4f4f5; color: var(--ink); }
 
@@ -1846,7 +1843,7 @@
     .mc-mine-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px; border-radius: 99px; background: var(--red); color: #fff; font-weight: 700; font-size: .74rem; }
     .mc-mine-tag .ic { fill: currentColor; font-size: .85rem; }
     .mc-live.mc-mine { box-shadow: 0 0 0 2px var(--red), 0 12px 32px rgba(24, 24, 27, .22); }
-    .mc-scorers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; color: var(--muted); font: 500 .76rem/1.4 "Inter", sans-serif; text-align: center; }
+    .mc-scorers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; color: var(--muted); font: 500 .76rem/1.4 "Barlow", sans-serif; text-align: center; }
     .mc-live .mc-scorers { color: rgba(255, 255, 255, .72); }
     .fx-m.mine { box-shadow: inset 4px 0 0 var(--ink); }
     .fx-m.live.mine { box-shadow: inset 4px 0 0 var(--red); }
@@ -1855,7 +1852,7 @@
     .tm-card.mine { border-color: var(--ink); }
     .tm-star { position: absolute; top: 10px; inset-inline-start: 10px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; }
     .tm-star .ic { font-size: .8rem; fill: currentColor; }
-    .tm-follow { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-inline-start: auto; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 99px; background: transparent; color: #fff; cursor: pointer; font: 700 .82rem "Inter", "Faruma", sans-serif; transition: background .15s ease, transform .15s var(--ease); }
+    .tm-follow { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-inline-start: auto; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 99px; background: transparent; color: #fff; cursor: pointer; font: 700 .82rem "Barlow", "Faruma", sans-serif; transition: background .15s ease, transform .15s var(--ease); }
     .tm-follow:hover { background: rgba(255, 255, 255, .12); }
     .tm-follow:active { transform: scale(.96); }
     .tm-follow.on { background: var(--red); border-color: var(--red); }
@@ -1865,24 +1862,24 @@
     /* Knockout rounds: semi-finals, then the final with its champion */
     .ko { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; max-width: 900px; }
     .ko-col { display: grid; gap: 12px; align-content: center; }
-    .ko-col h3 { margin: 0; color: var(--muted); font: 700 .74rem/1.3 "Inter", "Faruma", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+    .ko-col h3 { margin: 0; color: var(--muted); font: 700 .74rem/1.3 "Barlow", "Faruma", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
     :root[lang="dv"] .ko-col h3 { letter-spacing: 0; text-transform: none; font-size: .85rem; }
     .ko-m { position: relative; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
     .ko-col:first-child:not(.ko-end) .ko-m::after { content: ""; position: absolute; top: 50%; inset-inline-end: -29px; width: 28px; border-top: 2px solid var(--line); }
     .ko-final { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), var(--shadow); }
-    .ko-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; color: var(--muted); font: 600 .74rem "Inter", "Faruma", sans-serif; }
+    .ko-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; color: var(--muted); font: 600 .74rem "Barlow", "Faruma", sans-serif; }
     .ko-ft { color: var(--ink); font-weight: 700; }
     .ko-t { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 2px 0; text-align: start; }
     .ko-t + .ko-t { border-top: 1px solid var(--line); }
     .ko-t .fxl { width: 30px; height: 30px; }
-    .ko-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 .92rem "Plus Jakarta Sans", sans-serif; }
-    .ko-s { min-width: 22px; text-align: end; font: 800 1.15rem "Plus Jakarta Sans", sans-serif; font-variant-numeric: tabular-nums; }
+    .ko-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 .92rem "Barlow", sans-serif; }
+    .ko-s { min-width: 22px; text-align: end; font: 800 1.15rem "Barlow", sans-serif; font-variant-numeric: tabular-nums; }
     .ko-t.lose .ko-n, .ko-t.lose .ko-s { color: var(--muted); font-weight: 600; }
     .ko-t.mine .ko-n::after { content: " ★"; color: var(--red); }
     .ko-tbd .ko-t { color: var(--muted); }
-    .ko-champ { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 14px; border-radius: var(--r); background: var(--ink); color: #fff; font: 600 .8rem "Inter", "Faruma", sans-serif; }
+    .ko-champ { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 14px; border-radius: var(--r); background: var(--ink); color: #fff; font: 600 .8rem "Barlow", "Faruma", sans-serif; }
     .ko-champ .ic { color: #fbbf24; font-size: 1.1rem; }
-    .ko-champ b { margin-inline-start: auto; font: 800 .95rem "Plus Jakarta Sans", sans-serif; }
+    .ko-champ b { margin-inline-start: auto; font: 800 .95rem "Barlow", sans-serif; }
 
     /* Top scorers: rank, player and team, goals */
     .sc-card { background: #fff; border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
@@ -1890,15 +1887,15 @@
     .sc-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); }
     .sc-list li:first-child { border-top: 0; }
     .sc-list li.mine { background: #fafafa; }
-    .sc-rank { color: var(--muted); font: 800 1rem "Plus Jakarta Sans", sans-serif; text-align: center; }
+    .sc-rank { color: var(--muted); font: 800 1rem "Barlow", sans-serif; text-align: center; }
     .sc-rank.top { color: var(--red); }
     .sc-who { display: grid; gap: 2px; min-width: 0; }
-    .sc-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 .98rem "Plus Jakarta Sans", sans-serif; }
-    .sc-who small { color: var(--muted); font: 600 .78rem "Inter", sans-serif; }
-    .sc-team { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: var(--muted); font: 600 .8rem "Inter", sans-serif; }
+    .sc-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 .98rem "Barlow", sans-serif; }
+    .sc-who small { color: var(--muted); font: 600 .78rem "Barlow", sans-serif; }
+    .sc-team { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: var(--muted); font: 600 .8rem "Barlow", sans-serif; }
     .sc-team .fxl { width: 22px; height: 22px; }
     .sc-goals { display: grid; justify-items: center; min-width: 52px; }
-    .sc-goals b { font: 800 1.5rem/1 "Plus Jakarta Sans", sans-serif; font-variant-numeric: tabular-nums; }
+    .sc-goals b { font: 800 1.5rem/1 "Barlow", sans-serif; font-variant-numeric: tabular-nums; }
     .sc-goals small { color: var(--muted); font-size: .7rem; }
     #knockout, #scorers { padding-top: 0; }
 
@@ -1910,7 +1907,7 @@
     }
 
     /* ---------- Goal timeline: home goals left, away right, the minute in the middle ---------- */
-    .mc-tl { display: grid; gap: 2px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font: 500 .8rem/1.35 "Inter", sans-serif; color: var(--ink); }
+    .mc-tl { display: grid; gap: 2px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font: 500 .8rem/1.35 "Barlow", sans-serif; color: var(--ink); }
     .mc-live .mc-tl { border-top-color: rgba(255, 255, 255, .14); color: #fff; }
     .tl-half { display: flex; justify-content: center; margin: 4px 0 2px; }
     .tl-half span { padding: 2px 10px; border-radius: 99px; background: var(--soft); color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .04em; }
@@ -1918,7 +1915,7 @@
     .tl-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: center; gap: 6px; min-height: 24px; }
     .tl-row > span:first-child { text-align: end; }
     .tl-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tl-min { justify-self: center; min-width: 34px; padding: 1px 6px; border-radius: 6px; background: var(--ink); color: #fff; font: 800 .72rem/1.5 "Plus Jakarta Sans", sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
+    .tl-min { justify-self: center; min-width: 34px; padding: 1px 6px; border-radius: 6px; background: var(--ink); color: #fff; font: 800 .72rem/1.5 "Barlow", sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
     .mc-live .tl-min { background: var(--red); }
 
     /* ---------- Cards and suspensions ---------- */
@@ -1927,7 +1924,7 @@
     .dc-list .sc-rank .cd { width: 14px; height: 19px; }
     .dc-miss { display: grid; justify-items: end; text-align: end; min-width: 0; }
     .dc-miss small { color: var(--muted); font-size: .72rem; }
-    .dc-miss b { font: 700 .88rem "Plus Jakarta Sans", sans-serif; white-space: nowrap; }
+    .dc-miss b { font: 700 .88rem "Barlow", sans-serif; white-space: nowrap; }
     .tm-ban { margin-inline-start: 6px; padding: 1px 7px; border-radius: 99px; background: #dc2626; color: #fff; font-style: normal; font-size: .68rem; font-weight: 700; }
     .tm-yc { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 6px; color: var(--muted); font-style: normal; font-size: .76rem; }
     #discipline { padding-top: 0; }
@@ -1940,10 +1937,10 @@
     .ga-cover.mosaic { display: grid; aspect-ratio: 16 / 10; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; }
     .ga-cover.mosaic img:first-child { grid-row: 1 / -1; }
     .ga-card:first-child .ga-cover:not(.mosaic) { aspect-ratio: 16 / 10; }
-    .ga-card b { display: block; margin-top: 10px; font: 700 1.0625rem/1.3 "Plus Jakarta Sans", "Faruma", sans-serif; overflow-wrap: anywhere; }
+    .ga-card b { display: block; margin-top: 10px; font: 700 1.0625rem/1.3 "Barlow", "Faruma", sans-serif; overflow-wrap: anywhere; }
     .ga-card:first-child b { font-size: 1.375rem; letter-spacing: -.01em; }
     :root[lang="dv"] .ga-card b { line-height: 1.6; letter-spacing: 0; }
-    .ga-card small { display: block; margin-top: 2px; color: var(--muted); font: 500 .8125rem/1.4 "Inter", "Faruma", sans-serif; }
+    .ga-card small { display: block; margin-top: 2px; color: var(--muted); font: 500 .8125rem/1.4 "Barlow", "Faruma", sans-serif; }
     .ga-card:hover b { text-decoration: underline; text-underline-offset: 3px; }
     .ga-card:active .ga-cover { opacity: .85; }
     .ga-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: var(--r-sm, 14px); }
@@ -1960,16 +1957,16 @@
     .ga-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
     .ga-scroll:focus { outline: none; }
     .ga-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--surface); border-bottom: 1px solid var(--border); }
-    .ga-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--tint); color: var(--text); font: 600 .9375rem "Inter", "Faruma", sans-serif; cursor: pointer; }
+    .ga-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--tint); color: var(--text); font: 600 .9375rem "Barlow", "Faruma", sans-serif; cursor: pointer; }
     .ga-bar button:hover { background: #e9e9ec; }
     .ga-bar button:active { background: #dedee2; }
     .ga-bar button:focus-visible, .ga-ph:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
     .ga-bar svg { width: 20px; height: 20px; flex: none; }
     :root[dir="rtl"] .ga-back svg { transform: scaleX(-1); }
     .ga-head { width: min(100% - 32px, 1100px); margin: 0 auto; padding: 24px 0 16px; }
-    .ga-head h2 { margin: 0; font: 800 clamp(1.625rem, 6.4vw, 2.25rem)/1.2 "Plus Jakarta Sans", "Faruma", sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .ga-head h2 { margin: 0; font: 800 clamp(1.625rem, 6.4vw, 2.25rem)/1.2 "Barlow", "Faruma", sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; }
     :root[lang="dv"] .ga-head h2 { line-height: 1.6; letter-spacing: 0; }
-    .ga-head p { margin: 6px 0 0; color: var(--muted); font: 500 .9375rem/1.4 "Inter", "Faruma", sans-serif; }
+    .ga-head p { margin: 6px 0 0; color: var(--muted); font: 500 .9375rem/1.4 "Barlow", "Faruma", sans-serif; }
     .ga-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; width: min(100%, 1100px); margin: 0 auto; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
     .ga-ph { position: relative; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; background: var(--tint); cursor: zoom-in; }
     .ga-ph img, .ga-ph video { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1987,7 +1984,7 @@
     @keyframes gv-in { from { opacity: 0; } }
     .gv::backdrop { background: #0a0a0c; }
     .gv-top { display: flex; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
-    .gv-count { flex: 1; color: rgba(255, 255, 255, .85); font: 600 .9375rem "Inter", "Faruma", sans-serif; text-align: center; }
+    .gv-count { flex: 1; color: rgba(255, 255, 255, .85); font: 600 .9375rem "Barlow", "Faruma", sans-serif; text-align: center; }
     .gv-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; }
     .gv-btn:hover { background: rgba(255, 255, 255, .22); }
     .gv-btn:active { background: rgba(255, 255, 255, .3); }
@@ -2003,10 +2000,14 @@
     .gv-nav { position: absolute; top: 50%; z-index: 2; translate: 0 -50%; width: 52px; height: 52px; background: rgba(0, 0, 0, .45); }
     .gv-prev { left: 16px; } .gv-next { right: 16px; }
     .gv-nav[hidden] { display: none; }
-    .gv-cap { min-height: 20px; margin: 0; padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); color: rgba(255, 255, 255, .85); font: 500 .9375rem/1.5 "Inter", "Faruma", sans-serif; text-align: center; }
+    .gv-cap { min-height: 20px; margin: 0; padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); color: rgba(255, 255, 255, .85); font: 500 .9375rem/1.5 "Barlow", "Faruma", sans-serif; text-align: center; }
     @media (hover: none) and (max-width: 759px) { .gv-nav { display: none; } }
     @media (prefers-reduced-motion: reduce) { .ga-album[open], .gv[open] { animation: none; } .gv-track.anim { transition: none; } }
 </style>
+  <link rel="preload" href="fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/MVWaheed.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="css/club.css">
+  <link rel="stylesheet" href="css/tournament.css">
 </head>
 <body>
   <!-- Loading screen, lifted by the script just below once the page has loaded -->
@@ -2169,7 +2170,6 @@
   <section class="duo" style="padding-top:0">
     <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><span data-i18n="arcEyebrow">Past tournaments</span></span>
       <h2 data-i18n="arcTitle">Results and champions</h2>
     </div>
     <div class="duo-row">
@@ -2197,7 +2197,6 @@
   <!-- TEAMS: a card per club from the fixtures and results; each opens that team's page (a popup with its own link, #team=Name) -->
   <section id="teams" hidden>
     <div class="wrap">
-      <span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span data-i18n="teamsEyebrow">Clubs</span></span>
       <h2 data-i18n="teamsTitle">Teams</h2>
       <p class="lead" data-i18n="teamsLead">Tap a team to see every match it has played, its record and its squad.</p>
       <div class="tm-strip" id="tm-strip"></div>
@@ -2248,7 +2247,6 @@
   <section id="about">
     <div class="wrap">
       <div class="sec-head">
-        <span data-i18n="aboutEyebrow" class="eyebrow">About</span>
         <h2 data-i18n="aboutTitle">The Tournament</h2>
         <p data-i18n="aboutLead" class="lead">A futsal tournament for veteran players, run every year by Young Players SC.</p>
       </div>
@@ -2266,14 +2264,12 @@
   <!-- NEWS, GALLERY, SPONSORS: filled in from the organiser portal; each stays hidden until it has something -->
   <section id="news" hidden>
     <div class="wrap">
-      <span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span data-i18n="newsEyebrow">Latest</span></span>
       <h2 data-i18n="newsTitle">News</h2>
       <div id="news-body"></div>
     </div>
   </section>
   <section id="gallery" hidden>
     <div class="wrap">
-      <span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span data-i18n="galEyebrow">Photos &amp; videos</span></span>
       <h2 data-i18n="galTitle">Gallery</h2>
       <div class="ga-albums" id="ga-albums"></div>
     </div>
@@ -2428,7 +2424,6 @@
                 <div class="rd-unit"><b id="cd-s">00</b><span data-i18n="cdSecs">Secs</span></div>
               </div>
             </div>
-            <span data-i18n="regEyebrow" class="eyebrow">Next edition</span>
             <h2 data-i18n="regTitle">Register Your Team</h2>
             <p data-i18n="regIntro">Fill in your team and players, then send everything straight to the organisers on WhatsApp.</p>
             <ol class="reg-steps">
@@ -2589,7 +2584,7 @@
           <span class="reg-done-icon"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg></span>
           <!-- Shown when registrations go to WhatsApp -->
           <div class="done-part" id="done-wa">
-            <h3 data-i18n="doneTitle">Almost done!</h3>
+            <h3 data-i18n="doneTitle">Almost done</h3>
             <ol class="done-steps">
               <li data-i18n="doneStep1" class="done">Team details opened in WhatsApp. Press <b>Send</b>.</li>
               <li data-i18n="doneStep2">Send everyone's passport-size and ID card photos to the same chat.</li>
@@ -2599,7 +2594,7 @@
           </div>
           <!-- Shown when registrations are saved to the database -->
           <div class="done-part" id="done-server" hidden>
-            <h3 data-i18n="doneServerTitle">Registration received!</h3>
+            <h3 data-i18n="doneServerTitle">Registration received</h3>
             <p data-i18n="doneServerText">The organisers have your team details and photos, and will contact you to confirm your place.</p>
           </div>
           <button data-i18n="again" class="reg-again" type="button" id="reg-again">Register another team</button>
@@ -2623,7 +2618,6 @@
 
   <section id="sponsors" hidden>
     <div class="wrap">
-      <span class="eyebrow"><span data-i18n="spEyebrow">Thank you</span></span>
       <h2 data-i18n="spTitle">Our Sponsors</h2>
       <div id="sp-body"></div>
       <div class="sp-become">
@@ -2840,7 +2834,7 @@
       errAgree: "ކުރިއަށް ދިޔުމަށް ކަށަވަރުކުރައްވާ",
       submit: "ވަޓްސްއަޕްގައި ރަޖިސްޓްރޭޝަން ފޮނުއްވާ",
       submitNote: "ތިޔަ މަޢުލޫމާތު ފުރިފައި ވަޓްސްއަޕް ހުޅުވޭނެ.",
-      doneTitle: "ގާތްގަނޑަކަށް ނިމުނީ!",
+      doneTitle: "ގާތްގަނޑަކަށް ނިމުނީ",
       doneStep1: "ޓީމުގެ މަޢުލޫމާތު ވަޓްސްއަޕްގައި ހުޅުވިއްޖެ. <b>Send</b> އަށް ފިއްތަވާ.",
       doneStep2: "ހުރިހާ މީހުންގެ ޕާސްޕޯޓް ސައިޒުގެ ފޮޓޯއާއި އައިޑީ ކާޑުގެ ފޮޓޯ ހަމަ އެ ޗެޓަށް ފޮނުއްވާ.",
       shareIds: "ފޮޓޯތައް ފޮނުއްވާ",
@@ -2856,7 +2850,7 @@
       step2Server: "<b>ފޮނުއްވާ</b><span>ހުރިހާ މަޢުލޫމާތެއް ސީދާ ރާވާ ފަރާތަށް</span>",
       regError: "މާފުކުރައްވާ، ރަޖިސްޓްރޭޝަން ނުފޮނުވުނު. އިންޓަރނެޓް ބައްލަވާފައި އަލުން މަސައްކަތް ކުރައްވާ، ނުވަތަ ވަޓްސްއަޕްގައި ފޮނުއްވާ.",
       regErrorLink: "ވަޓްސްއަޕްގައި ފޮނުއްވާ",
-      doneServerTitle: "ރަޖިސްޓްރޭޝަން ލިބިއްޖެ!",
+      doneServerTitle: "ރަޖިސްޓްރޭޝަން ލިބިއްޖެ",
       doneServerText: "ތިޔަ ޓީމުގެ މަޢުލޫމާތާއި ފޮޓޯތައް ރާވާ ފަރާތަށް ލިބިއްޖެ. ތަން ކަށަވަރުކުރުމަށް ގުޅުއްވާނެ.",
       closedTitle: "ރަޖިސްޓްރޭޝަން ބަންދު",
       closedText: "މިހާރު ރަޖިސްޓްރޭޝަން ހުޅުވިފައެއް ނެތް. ދެން އޮތް މުބާރާތާ ބެހޭ ޚަބަރަށް ވަޓްސްއަޕްގައި ރާވާ ފަރާތާ ގުޅުއްވާ.",
@@ -4726,7 +4720,7 @@
       im.src = src;
     });
     async function matchImage(m, year) {
-      await Promise.all(["800 200px 'Plus Jakarta Sans'", "700 44px 'Plus Jakarta Sans'", "600 30px Inter"].map(f => document.fonts.load(f).catch(() => {})));
+      await Promise.all(["800 200px 'Barlow'", "700 44px 'Barlow'", "600 30px Barlow"].map(f => document.fonts.load(f).catch(() => {})));
       const W = 1080, H = 1350, c = document.createElement("canvas");
       c.width = W; c.height = H;
       const g = c.getContext("2d");
@@ -4738,7 +4732,7 @@
       const circle = (img, x, y, r, fallback) => {
         g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.closePath(); g.fillStyle = "#fff"; g.fill(); g.clip();
         if (img) { const k = Math.min((r * 2) / img.width, (r * 2) / img.height), w = img.width * k, h = img.height * k; g.drawImage(img, x - w / 2, y - h / 2, w, h); }
-        else if (fallback) { g.fillStyle = "#3f3f46"; g.fillRect(x - r, y - r, r * 2, r * 2); g.fillStyle = "#fff"; g.font = `800 ${Math.round(r * .7)}px 'Plus Jakarta Sans', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(fallback, x, y + 4); }
+        else if (fallback) { g.fillStyle = "#3f3f46"; g.fillRect(x - r, y - r, r * 2, r * 2); g.fillStyle = "#fff"; g.font = `800 ${Math.round(r * .7)}px 'Barlow', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(fallback, x, y + 4); }
         g.restore();
       };
       const lines = (text, x, y, maxW, lh, max) => {
@@ -4752,12 +4746,12 @@
       // Header: the emblem, the tournament, the season and stage
       circle(emblem, 112, 112, 56);
       g.textAlign = "left"; g.textBaseline = "middle";
-      g.fillStyle = "#fff"; g.font = "800 46px 'Plus Jakarta Sans', sans-serif"; g.fillText("YP Veterans Futsal", 190, 96);
-      g.fillStyle = "#a1a1aa"; g.font = "600 30px Inter, 'Faruma', sans-serif"; g.fillText(`${year} · ${m.stage ? t(STAGE_KEYS[m.stage]) : m.no ? t("resMatch", m.no) : t("resDay", m.day)}`, 190, 142);
+      g.fillStyle = "#fff"; g.font = "800 46px 'Barlow', sans-serif"; g.fillText("YP Veterans Futsal", 190, 96);
+      g.fillStyle = "#a1a1aa"; g.font = "600 30px Barlow, 'Faruma', sans-serif"; g.fillText(`${year} · ${m.stage ? t(STAGE_KEYS[m.stage]) : m.no ? t("resMatch", m.no) : t("resDay", m.day)}`, 190, 142);
       // Status
       const live = !m.score;
       const label = live ? `● ${t("fxLive")}${m.live && m.live !== "2h" ? " · " + t(m.live === "ht" ? "fxHt" : "mc1h") : m.live ? " · " + t("mc2h") : ""}` : t("mcFt").toUpperCase();
-      g.font = "800 30px Inter, 'Faruma', sans-serif"; g.textAlign = "center";
+      g.font = "800 30px Barlow, 'Faruma', sans-serif"; g.textAlign = "center";
       const pw = g.measureText(label).width + 56;
       g.fillStyle = live ? "#c8102e" : "#ffffff"; g.beginPath(); if (g.roundRect) g.roundRect(540 - pw / 2, 300, pw, 60, 30); else g.rect(540 - pw / 2, 300, pw, 60); g.fill();
       g.fillStyle = live ? "#fff" : "#18181b"; g.fillText(label, 540, 331);
@@ -4767,13 +4761,13 @@
       circle(hl, 215, 610, 112, ini(m.home)); circle(al, 865, 610, 112, ini(m.away));
       const [pa, pb] = m.score && m.score[0] === m.score[1] && m.pens ? m.pens : sc;
       g.textBaseline = "alphabetic";
-      g.font = "800 46px 'Plus Jakarta Sans', sans-serif";
+      g.font = "800 46px 'Barlow', sans-serif";
       g.fillStyle = !m.score || pa >= pb ? "#fff" : "#a1a1aa"; const hn = lines(m.home, 215, 820, 360, 54, 2);
       g.fillStyle = !m.score || pb >= pa ? "#fff" : "#a1a1aa"; const an = lines(m.away, 865, 820, 360, 54, 2);
-      g.fillStyle = "#fff"; g.font = "800 168px 'Plus Jakarta Sans', sans-serif"; g.fillText(`${sc[0]}–${sc[1]}`, 540, 668);
-      if (m.pens) { g.fillStyle = "#e4e4e7"; g.font = "700 32px Inter, 'Faruma', sans-serif"; g.fillText(t("resPens", m.pens[0] + "–" + m.pens[1]), 540, 740); }
+      g.fillStyle = "#fff"; g.font = "800 168px 'Barlow', sans-serif"; g.fillText(`${sc[0]}–${sc[1]}`, 540, 668);
+      if (m.pens) { g.fillStyle = "#e4e4e7"; g.font = "700 32px Barlow, 'Faruma', sans-serif"; g.fillText(t("resPens", m.pens[0] + "–" + m.pens[1]), 540, 740); }
       // Scorers under each team
-      g.font = "600 32px Inter, 'Faruma', sans-serif"; g.fillStyle = "#d4d4d8";
+      g.font = "600 32px Barlow, 'Faruma', sans-serif"; g.fillStyle = "#d4d4d8";
       const timed = (m.scorers || []).some(x => x && x.min);
       [["h", 215, hn], ["a", 865, an]].forEach(([side, x, n]) => {
         const lines2 = timed
@@ -4785,7 +4779,7 @@
       });
       // Footer
       g.fillStyle = "#c8102e"; g.fillRect(0, H - 120, W, 120);
-      g.fillStyle = "#fff"; g.font = "800 44px 'Plus Jakarta Sans', sans-serif"; g.textBaseline = "middle"; g.fillText(location.hostname.replace(/^www\./, "") + "/veterans", 540, H - 60);
+      g.fillStyle = "#fff"; g.font = "800 44px 'Barlow', sans-serif"; g.textBaseline = "middle"; g.fillText(location.hostname.replace(/^www\./, "") + "/veterans", 540, H - 60);
       return new Promise(r => c.toBlob(r, "image/png"));
     }
     async function shareMatch(btn) {
@@ -5424,37 +5418,6 @@
         y0 = null;
       });
     })();
-
-    // ---------- Scroll animations ----------
-    if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.documentElement.classList.add("js-reveal");
-      const groups = [".champ-head", ".poster", ".gallery .photo", ".sec-head", ".stat", "#history h2", "#results h2", ".res-year", "#fixtures h2", ".fx-day", ".reg-info", "#contact h2", "#contact .lead", ".contact-num", ".contact-btn"];
-      groups.forEach(sel => document.querySelectorAll(sel).forEach((el, i) => {
-        el.classList.add("reveal");
-        el.style.setProperty("--d", (i % 4) * 0.1 + "s");
-      }));
-      // Count the stats up from zero
-      const countUp = el => {
-        const m = el.textContent.match(/^(\d+)(.*)$/);
-        if (!m || +m[1] > 100) return;
-        const end = +m[1], rest = m[2], t0 = performance.now();
-        const tick = now => {
-          const p = Math.min((now - t0) / 1200, 1);
-          el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + rest;
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        el.textContent = "0" + rest;
-        requestAnimationFrame(tick);
-      };
-      const io = new IntersectionObserver(entries => entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        e.target.classList.add("in");
-        const num = e.target.querySelector(".stat-num");
-        if (num) countUp(num);
-        io.unobserve(e.target);
-      }), { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
-      document.querySelectorAll(".reveal").forEach(el => io.observe(el));
-    }
 
     // ---------- Phones: typing ----------
     // While the keyboard is up the tab bar steps aside, so the form and its Next button keep the space

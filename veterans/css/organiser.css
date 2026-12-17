@@ -1,0 +1,41 @@
+:root {
+  --bg: var(--club-paper); --text: var(--club-ink); --brand: var(--club-red);
+  --border: var(--club-rule); --shadow: 0 2px 6px #11141908;
+}
+body.login-mode { background: white; }
+body.login-mode main.wrap { width: 100%; max-width: none; min-height: 100svh; }
+.login { padding: 0 12px; border: none; box-shadow: none; border-radius: 0; text-align: start; }
+.login-crest { margin: 0 0 20px; width: 62px; height: 62px; }
+.login h2, .ph h1 { font: 800 clamp(2.1rem, 4vw, 3rem)/1.1 var(--display); letter-spacing: 0; text-transform: uppercase; }
+.login .lead-txt { margin-block: 8px 32px; }
+.login label { margin-top: 20px; }
+.login input { border-radius: 6px; background: #fff; border-color: #ccd0d5; }
+.login input::placeholder { color: #707481; }
+.login input:focus { box-shadow: 0 0 0 3px #c8102e15; }
+.login .back-link { min-height: 44px; }
+.login .install-btn { margin-left: 12px; }
+.card, .qa-it, .d-live, .lv-goal, .sheet { border-radius: 10px; box-shadow: var(--shadow); }
+.btn, .primary-btn, .sc-save, .lv-ft, .nav-item, .side-btn, .bn, .seg, .seg-b,
+.d-find .search, .fx-search .search { border-radius: 6px; }
+.side-brand b { font: 800 1.4rem/1.1 var(--display); text-transform: uppercase; }
+.side-h { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; }
+.nav-item { min-height: 44px; }
+.nav-item.active, .bn.on { color: var(--brand); background: #fff0f2; }
+.nav-item.active .ic, .bn.on .ic { color: inherit; }
+.d-h h2, .sheet-h h2 { font-weight: 700; }
+.lv-score { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; }
+@media (min-width: 861px) {
+  body.login-mode main.wrap { padding-inline: 50% 0; position: relative; }
+  body.login-mode main.wrap::before {
+    content: ""; position: absolute; inset: 0 50% 0 0;
+    background: linear-gradient(0deg,#090d168c,transparent),url("../images/hero-trophy.jpg") center/cover;
+  }
+  .login { max-width: min(410px, 42vw); }
+}
+@media (max-width: 860px) {
+  .side { top: 0; margin: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; background: #fff; padding-top: calc(8px + env(safe-area-inset-top)); }
+  .bnav:not([hidden]) { border-radius: 0; left: 0; right: 0; bottom: 0; background: #fff; padding-bottom: calc(6px + env(safe-area-inset-bottom)); box-shadow: none; }
+  .login { padding-block: 28px; }
+}
+.rg-status { border-inline-start-width: 1px; }
+.team:not(.open):hover { transform: none; }

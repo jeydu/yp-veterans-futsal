@@ -1,0 +1,141 @@
+@font-face {
+  font-family: "MV Waheed";
+  src: local("MV Waheed"),url("../fonts/MVWaheed.otf") format("opentype");
+  font-display: swap;
+  unicode-range: U+0780-07BF, U+060C, U+061B, U+061F, U+FDF2;
+}
+:root {
+  --page: var(--club-paper); --ink: var(--club-ink); --text: var(--ink); --line: var(--club-rule);
+  --r: 10px; --r-sm: 7px; --shadow: 0 2px 4px #11182705;
+  --muted: #5e636e; --sec: clamp(44px, 5vw, 74px);
+}
+html { scroll-padding-top: 94px; }
+html.mc-away { scroll-padding-top: 134px; }
+.wrap, nav .wrap, header.hero .wrap {
+  width: min(var(--shell), 100% - 2 * var(--gutter)); padding-inline: 0; max-width: none;
+}
+nav {
+  top: 0; margin: 0; background: white; border: 0; border-radius: 0; border-bottom: 1px solid var(--line);
+  box-shadow: none; backdrop-filter: none; overflow: visible;
+}
+nav .wrap { height: 80px; justify-content: space-between; gap: 12px; }
+nav .logo { margin: 0; }
+nav .logo img { object-fit: contain; width: 46px; height: 46px; }
+.logo-name { font: 800 1.45rem/1 var(--display); text-transform: uppercase; }
+.logo-name small { font-size: .74rem; font-weight: 600; margin-top: 3px; }
+nav ul { align-items: center; }
+nav ul a {
+  display: flex; align-items: center; padding: 0 clamp(8px,1vw,18px); border: 0; min-height: 46px;
+  color: var(--ink); border-radius: 6px; background: none; font: 600 .94rem Barlow, sans-serif; cursor: pointer;
+}
+nav ul a:hover { color: var(--club-red); background: transparent; }
+nav ul a:focus-visible, .lang-switch:focus-visible, nav .logo:focus-visible { outline: 2px solid var(--club-red); }
+.lang-switch { background: transparent; border: none; padding: 0; }
+.lang-switch .ls-opt { height: 44px; min-width: 44px; justify-content: center; padding: 0 8px; font-size: .9rem; }
+:root:not([lang=dv]) .ls-opt[data-l=en], :root[lang=dv] .ls-opt[data-l=dv] { background: transparent; color: var(--red); }
+.lang-switch::before { content: ""; width: 1px; height: 18px; background: var(--line); align-self: center; order: 1; }
+.ls-dv { order: 2; }
+header.hero { margin: 0; min-height: 0; padding: clamp(48px,4.5vw,80px) 0; background: var(--ink); border-radius: 0; }
+.hero-photo { inset: 0 0 0 39%; background-position: center 18%; }
+:root[dir=rtl] .hero-photo { inset: 0 39% 0 0; }
+header.hero::before { background: linear-gradient(90deg,#101318 39%,#101318ca 47%,#10131822 69%,#10131855); }
+.hero .tag { width: fit-content; text-decoration: none; }
+.hero h1 { font: 800 clamp(3.4rem,5.8vw,6rem)/.96 var(--display); text-transform: uppercase; margin-block: 18px; }
+.hero .h1-top { display: block; }
+:root[lang=dv] .hero h1 { font: 400 clamp(2.8rem,4.7vw,4.8rem)/1.4 var(--display); margin-block: 12px; }
+:root[lang=dv] .hero h1 > span { font: inherit; }
+.hero-sub { font-size: 1.08rem; color: #e5e7ed; }
+.hero-btns { margin-top: 26px; }
+.hero .btn { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; background: var(--red); border-radius: 6px; color: white; }
+.hero .btn:hover { background: var(--brand-dark); color: white; }
+.hero .btn.ghost { background: transparent; border: 1px solid #ffffffa6; }
+.hero .btn.ghost:hover { background: #ffffff26; }
+.mc { padding-block: 36px var(--sec); }
+section h2, section .mc-head h2, .duo .sec-head h2, .champ-head h2, .reg-info h2 {
+  font: 800 clamp(2.25rem,3.2vw,3.45rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: -.01em;
+}
+:root[lang=dv] :is(section h2,section .mc-head h2,.duo .sec-head h2,.champ-head h2,.reg-info h2,.logo-name>span) { font-family: var(--display); line-height: 1.5; font-weight: 400; }
+.mc-head { margin-bottom: 20px; }
+.mc-card { padding: 22px; }
+.mc-card .mc-score { font: 800 3.1rem/1 "Barlow Condensed", sans-serif; }
+.mc-reg { background: #fff; border-color: var(--line); }
+.mc-reg:hover { border-color: var(--red); }
+.mc-soon b, .mc-reg b { font-size: 1.1rem; font-weight: 800; }
+.mc-ic { background: var(--club-paper); }
+.mc-reg .mc-ic { background: var(--red); }
+.duo-row { gap: 20px; }
+#history .pw-open { background: var(--ink); color: white; border-color: var(--ink); }
+#history .pw-open .pw-icon { color: #f7c967; }
+#history .pw-open .ry-champ { color: #e1e3e7; }
+.duo .res-year .res-big, #history .pw-open .pw-years { font: 800 2.4rem/1 "Barlow Condensed", sans-serif; }
+.duo .res-year { padding: 20px; }
+.duo .res-year:hover { border-color: var(--red); }
+#results .res-list { grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 16px; }
+.lg .lg-pts { font-weight: 800; }
+.lg tbody tr:hover { background: #f6f8fa; }
+.reg { border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.reg-info { background: #fff; }
+.reg-progress { top: 82px; border-radius: 0; border-bottom: 1px solid var(--line); }
+.reg input:not([type=checkbox]), .reg select, .reg-btn, .wz-nav button, .reg-submit, .sp-btn, .gal-more, .mc-watch { border-radius: 6px; }
+.reg .pcard, .stat, .ms-grid a, .ms-club, .poster, .sp-logo, .tm-card, .gal-item { border-radius: var(--r); }
+.stat-num { font: 800 clamp(2.5rem,4vw,4.5rem)/1 "Barlow Condensed",sans-serif; }
+footer.site-foot { background: var(--club-ink); --muted: #c5c9d1; --ink: white; --line: #ffffff30; color: white; }
+.sf-social a { background: #ffffff1a; }
+.sf-social a:hover { background: var(--red); }
+.sf-links a:hover { color: white; text-decoration: underline; }
+.sf-brand img, .sf-org img { background: white; }
+.tabbar a.on, .tabbar button.on { color: var(--red); background: #fff3f5; border-radius: 6px; }
+@media (min-width: 721px) and (max-width: 1050px) {
+  nav .wrap { width: calc(100% - 32px); gap: 6px; }
+  nav ul a { padding-inline: 6px; font-size: .82rem; }
+  nav .logo img { width: 38px; height: 38px; }
+  .logo-name { font-size: 1rem; }
+  .logo-name small { font-size: .62rem; }
+  .hero-photo { left: 34%; }
+  .hero h1 { font-size: 6.2vw; }
+  :root[lang=dv] .hero h1 { font-size: 4.8vw; }
+  .hero .btn { padding-inline: 14px; }
+  #results .res-list { grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); }
+}
+@media (max-width: 720px) {
+  html { scroll-padding-top: 76px; }
+  nav .wrap { min-height: 64px; height: auto; padding-block: 4px; }
+  nav .logo, .logo-name { min-width: 0; }
+  .logo-name { white-space: normal; overflow-wrap: anywhere; }
+  .mc-head { flex-wrap: wrap; gap: 4px 8px; }
+  :root[lang=dv] .hero, :root[lang=dv] section { overflow-wrap: anywhere; }
+  nav .logo img { width: 38px; height: 38px; }
+  .logo-name { font-size: 1.12rem; }
+  .logo-name small { font-size: .67rem; }
+  header.hero { padding: 34px 0; }
+  .hero-photo, :root[dir=rtl] .hero-photo { inset: 0; background-size: auto max(100%, 82vw); background-position: 0% 10%; }
+  :root[dir=rtl] .hero-photo { background-position: 100% 10%; }
+  header.hero::before { background: linear-gradient(90deg,#070a10ed,#070a1099 60%,#070a1022),linear-gradient(transparent,#070a1077); }
+  .hero .tag { font-size: .92rem; }
+  .hero h1 { font-size: clamp(2rem,9vw,3.6rem); margin: 13px 0; }
+  :root[lang=dv] .hero h1 { font-size: 7.6vw; }
+  .hero-sub { font-size: .92rem; }
+  .hero-btns { display: none; }
+  .mc { padding-top: 24px; }
+  .mc-head { margin-bottom: 12px; }
+  section h2, section .mc-head h2, .duo .sec-head h2, .champ-head h2, .reg-info h2 { font-size: 1.94rem; }
+  .mc-card, .duo .res-year { padding: 14px; }
+  .mc-soon b, .mc-reg b { font-size: .98rem; }
+  .mc-card .mc-score { font-size: 2.4rem; }
+  .duo .res-year .res-big, #history .pw-open .pw-years { font-size: 1.85rem; }
+  #results .res-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .reg-progress { top: 66px; }
+  html.mc-away .reg-progress { top: 106px; }
+}
+
+/* Season labels are information, so they read as plain text, not as a caps kicker. */
+section .eyebrow, .champ-head .eyebrow { color: var(--red); font: 600 .95rem/1.3 Barlow, sans-serif; letter-spacing: 0; text-transform: none; }
+/* Notes and errors sit in a tinted box; no coloured bar down one side. */
+.reg-deadline, .wz-r, .reg-error, .closed-msg, .sp-become { border-inline-start: 0; border-radius: var(--r-sm); }
+.fx-m.live, .fx-m.mine, .fx-m.live.mine { box-shadow: none; }
+.fx-m.mine { background: var(--club-paper); }
+/* Cards stay put on hover; the border or the photo answers instead. */
+.tm-card:hover, a.sp-logo:hover, #contact .contact-btn:hover { transform: none; }
+.tm-card:hover { border-color: var(--red); }
+.sps-label { font: 600 .95rem/1.3 Barlow, sans-serif; letter-spacing: 0; text-transform: none; }
+:root[lang=dv] .sps-label { font: .95rem/1.6 Faruma, sans-serif; }

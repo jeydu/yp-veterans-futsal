@@ -1,8 +1,8 @@
 // Organiser app: lets the dashboard open quickly and show a message when offline.
 // Only the page itself and its icons are kept; registrations and photos always come live from the server.
-const CACHE = "yp-organiser-v3";
+const CACHE = "yp-organiser-v4";
 // Paths are relative to this file, so the portal works from any folder (e.g. /veterans/)
-const SHELL = ["admin.html", "config.js", "teams.js", "league.js", "vendor/supabase-2.118.0.js", "images/yp-logo.jpg", "images/app/icon-192.png"]
+const SHELL = ["admin.html", "css/club.css", "css/organiser.css", "fonts/BarlowCondensed-ExtraBold.ttf", "config.js", "teams.js", "league.js", "vendor/supabase-2.118.0.js", "images/yp-logo.jpg", "images/app/icon-192.png"]
   .map(p => new URL(p, self.location).pathname);
 
 self.addEventListener("install", e => {
