@@ -2006,7 +2006,7 @@
   <link rel="preload" href="fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/MVWaheed.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="css/club.css">
-  <link rel="stylesheet" href="css/tournament.css">
+  <link rel="stylesheet" href="css/tournament.css?v=season-archive-1">
 </head>
 <body>
   <!-- Loading screen, lifted by the script just below once the page has loaded -->
@@ -4028,20 +4028,14 @@
                : `<span class="fxl fxl-i" aria-hidden="true">${escH(name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`;
     };
 
-    // Year, champion and totals: the face of a year card, and the top of the popup
+    // Keep season totals separate from the sticky close and share controls.
     function resSummary(r) {
       const goals = r.matches.reduce((sum, m) => sum + (m.score ? m.score[0] + m.score[1] : 0), 0);
       const played = r.matches.filter(m => m.score || m.won).length;
-      const champ = (lang === "dv" && r.champion.dv) || r.champion.en;
-      return `<span class="res-big">${r.year}</span>
-          <span class="res-champ">
-            <small><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>${t("resChampion")}</small>
-            <b>${champ ? escH(champ) : t("resTbd")}</b>
-          </span>
-          ${r.partial ? "" : `<span class="res-totals">
-            <span class="res-total"><b>${played}</b><span>${t("resMatches")}</span></span>
-            <span class="res-total"><b>${goals}</b><span>${t("resGoals")}</span></span>
-          </span>`}`;
+      return r.partial ? "" : `<div class="ss-summary">
+          <span class="res-total"><b>${played}</b><span>${t("resMatches")}</span></span>
+          <span class="res-total"><b>${goals}</b><span>${t("resGoals")}</span></span>
+        </div>`;
     }
 
     // TEST fixtures shown until the database is set up; after that the same matches come from
@@ -4324,10 +4318,10 @@
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
           </button>
           <button type="button" class="res-close" aria-label="${t("close")}"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
-          <span class="res-top-row">${resSummary(r)}</span>
         </div>
+        ${resSummary(r)}
         ${secs.length > 1 ? `<nav class="ss-nav" aria-label="${t("ssTitle", yr)}">${secs.map(([id, label]) => `<button type="button" data-go="${id}">${label}</button>`).join("")}</nav>` : ""}
-        ${secs.map(([id, label, html]) => `<section class="ss-sec" id="${id}"><h3 class="ss-h">${label}</h3>${html}</section>`).join("")}`;
+        ${secs.map(([id, label, html]) => `<section class="ss-sec" id="${id}" tabindex="-1"><h3 class="ss-h">${label}</h3>${html}</section>`).join("")}`;
     }
 
     // Whatever address the site is served at (ypveterans.com now, ypsportsclub.mv later)
@@ -4974,9 +4968,11 @@
     resPop.addEventListener("click", async e => {
       const go = e.target.closest("[data-go]");
       if (go) {
-        const top = resPop.querySelector(".res-top").offsetHeight + 10;
         const sec = document.getElementById(go.dataset.go);
-        resPop.scrollTo({ top: sec.getBoundingClientRect().top - resPop.querySelector(".res-card").getBoundingClientRect().top - top + 1,
+        if (!sec) return;
+        const headerHeight = resPop.querySelector(".res-top").offsetHeight;
+        sec.focus({ preventScroll: true });
+        resPop.scrollTo({ top: resPop.scrollTop + sec.getBoundingClientRect().top - resPop.getBoundingClientRect().top - headerHeight,
           behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         return;
       }
