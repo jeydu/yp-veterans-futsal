@@ -230,7 +230,7 @@
   <link rel="preload" href="veterans/fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="veterans/fonts/MVWaheed.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="veterans/css/club.css">
-  <link rel="stylesheet" href="veterans/css/home.css?v=club-edition-1">
+  <link rel="stylesheet" href="veterans/css/home.css?v=matchday-2">
 </head>
 <body>
   <header class="top">
@@ -239,7 +239,8 @@
         <img id="club-logo" src="veterans/images/yp-logo.jpg" alt="" width="40" height="40">
         <span><b data-t="club">Young Players SC</b><small data-t="place">Bodufolhudhoo, Maldives</small></span>
       </a>
-      <nav class="club-links" aria-label="Club">
+      <button type="button" class="menu" aria-controls="club-nav" aria-expanded="false" aria-label="Menu"><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M0 5h24M0 13h24"/></svg></button>
+      <nav id="club-nav" class="club-links" aria-label="Club">
         <a href="veterans/" data-t="navTournament">Tournament</a>
         <a href="#club-contact" data-t="contact">Get in touch</a>
       </nav>
@@ -255,7 +256,7 @@
       <div class="hero-in">
         <span class="eyebrow" data-t="place">Bodufolhudhoo, Maldives</span>
         <h1 data-t="clubLong">Young Players Sports Club</h1>
-        <a class="hero-link" href="veterans/" data-t="heroTournament">Explore the tournament</a>
+        <a class="hero-link" href="veterans/" data-t="heroTournament">Explore tournament</a>
       </div>
       <figure class="club-photo">
         <img src="veterans/images/club-team-2026.jpg" alt="Young Players SC players and supporters with the USC Futsal Cup 2026 trophy" width="1206" height="785" fetchpriority="high">
@@ -264,7 +265,7 @@
     </div>
 
     <section aria-labelledby="ev-h">
-      <h2 id="ev-h" data-t="events">Our tournaments</h2>
+      <h2 id="ev-h" data-t="events">Our tournament</h2>
       <a class="event" href="veterans/">
         <img id="vet-logo" src="veterans/images/veterans-logo-white.png" alt="" width="72" height="72">
         <span>
@@ -343,6 +344,17 @@
     };
     const EN = {};
     document.querySelectorAll("[data-t]").forEach(el => { EN[el.dataset.t] = el.textContent; });
+    const menu = document.querySelector(".menu");
+    function toggleNav(open) {
+      menu.setAttribute("aria-expanded", String(open));
+    }
+    document.addEventListener("click", e => toggleNav(menu.contains(e.target) && menu.getAttribute("aria-expanded") !== "true"));
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+        toggleNav(false);
+        menu.focus();
+      }
+    });
     function setLang(l) {
       const root = document.documentElement;
       root.lang = l; root.dir = l === "dv" ? "rtl" : "ltr";
