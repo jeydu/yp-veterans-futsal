@@ -230,7 +230,7 @@
   <link rel="preload" href="veterans/fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="veterans/fonts/MVWaheed.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="veterans/css/club.css">
-  <link rel="stylesheet" href="veterans/css/home.css">
+  <link rel="stylesheet" href="veterans/css/home.css?v=club-edition-1">
 </head>
 <body>
   <header class="top">
@@ -239,6 +239,10 @@
         <img id="club-logo" src="veterans/images/yp-logo.jpg" alt="" width="40" height="40">
         <span><b data-t="club">Young Players SC</b><small data-t="place">Bodufolhudhoo, Maldives</small></span>
       </a>
+      <nav class="club-links" aria-label="Club">
+        <a href="veterans/" data-t="navTournament">Tournament</a>
+        <a href="#club-contact" data-t="contact">Get in touch</a>
+      </nav>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-l="en" aria-pressed="true">EN</button>
         <button type="button" data-l="dv" aria-pressed="false">ދިވެހި</button>
@@ -251,8 +255,12 @@
       <div class="hero-in">
         <span class="eyebrow" data-t="place">Bodufolhudhoo, Maldives</span>
         <h1 data-t="clubLong">Young Players Sports Club</h1>
+        <a class="hero-link" href="veterans/" data-t="heroTournament">Explore the tournament</a>
       </div>
-      <img src="veterans/images/club-team-2026.jpg" alt="Young Players SC players and supporters with the USC Futsal Cup 2026 trophy" width="1206" height="785" fetchpriority="high">
+      <figure class="club-photo">
+        <img src="veterans/images/club-team-2026.jpg" alt="Young Players SC players and supporters with the USC Futsal Cup 2026 trophy" width="1206" height="785" fetchpriority="high">
+        <figcaption dir="ltr">USC Futsal Cup · 2026</figcaption>
+      </figure>
     </div>
 
     <section aria-labelledby="ev-h">
@@ -273,7 +281,7 @@
       <button type="button" class="nw-more" id="news-more" data-t="moreNews" hidden>More news</button>
     </section>
 
-    <section aria-labelledby="ct-h">
+    <section id="club-contact" aria-labelledby="ct-h">
       <h2 id="ct-h" data-t="contact">Get in touch</h2>
       <div class="contact">
         <a class="wa" href="https://wa.me/9609763551" target="_blank" rel="noopener">
@@ -316,6 +324,8 @@
         events: "އަހަރެމެންގެ މުބާރާތްތައް",
         vetName: "ވައި.ޕީ ވެޓެރަންސް ފުޓްސަލް މުބާރާތް",
         open: "ބައްލަވާ",
+        navTournament: "މުބާރާތް",
+        heroTournament: "މުބާރާތް ބައްލަވާ",
         contact: "ގުޅުއްވާ",
         fbSub: "ޚަބަރާއި ފޮޓޯ",
         privacy: "ޕްރައިވެސީ ޕޮލިސީ",

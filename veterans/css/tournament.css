@@ -292,3 +292,26 @@ section .eyebrow, .champ-head .eyebrow { color: var(--red); font: 600 .95rem/1.3
 @media (prefers-reduced-motion: reduce) {
   #res-pop.closing { animation-duration: .01s; }
 }
+
+/* Carry the club's editorial palette into the season archive, without changing results or controls. */
+#res-pop { --season-paper: #f8f5ef; --season-ink: #17181b; --season-red: #a80f28; }
+#res-pop #res-card { background: var(--season-paper); }
+#res-pop .res-top { background: var(--season-ink); color: #fff; border-bottom: 3px solid var(--season-red); }
+#res-pop .res-pop-title {
+  color: #fff; font: 800 1.75rem/1 var(--display); text-transform: uppercase;
+}
+:root[lang=dv] #res-pop .res-pop-title { font: 400 1.35rem/1.4 Faruma, sans-serif; text-transform: none; }
+#res-pop :is(.ss-share,.res-close) { color: #fff; background: transparent; border-color: #ffffff70; }
+#res-pop :is(.ss-share,.res-close):hover, #res-pop .ss-share.done { color: #fff; background: var(--season-red); border-color: var(--season-red); }
+#res-pop :is(.ss-share,.res-close):focus-visible { outline-color: #fff; }
+#res-pop .ss-summary { background: #eee8de; border-color: #ded4c7; }
+#res-pop .ss-summary .res-total b { color: var(--season-red); font: 800 1.5rem/1 var(--display); }
+#res-pop .ss-summary .res-total span { color: #464249; }
+#res-pop .ss-nav { background: var(--season-paper); border-color: #ded4c7; }
+#res-pop .ss-nav button { background: transparent; text-decoration-color: var(--season-red); text-decoration-thickness: 2px; }
+#res-pop .ss-h { display: flex; align-items: center; gap: 10px; font: 800 2rem/1 var(--display); text-transform: uppercase; }
+#res-pop .ss-h::before { content: ""; width: 4px; height: .8em; background: var(--season-red); flex: none; }
+:root[lang=dv] #res-pop .ss-h { font: 400 1.6rem/1.45 var(--display); text-transform: none; }
+#res-pop .ss-champ-txt b { color: var(--season-ink); }
+#res-pop .ss-sec + .ss-sec { border-color: #ded4c7; }
+#res-pop .ss-lg-wrap { background: #fff; }
