@@ -2120,7 +2120,7 @@
           <p class="hc-sub" data-i18n="heroSub">Experience on the court. Friendship off it.</p>
           <a class="hc-btn" href="#champions" data-i18n="btnChamps">Meet the Champions</a>
         </div>
-        <button type="button" class="hc-play" id="hc-play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+        <button type="button" class="hc-play" id="hc-play" hidden><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
         <div id="desk-spot"></div>
         <div class="hc-video" id="hc-video" hidden></div>
       </div>
@@ -4711,7 +4711,7 @@
       const full = document.getElementById("desk-full");
       full.hidden = !season;
       if (season) { full.textContent = tr("Whole " + season.year + " season", season.year + " ގެ މުޅި ސީޒަން"); full.onclick = () => openResults(season.year, full); }
-      const link = m => validReplayId(m.video) ? `<a class="ev-watch" href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener" data-replay="${m.video}" data-replay-title="${escH(m.home)} – ${escH(m.away)}" data-replay-live="${isOn(m)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>${isOn(m) ? t("fxWatchLive") : tr("Replay", "ރީޕްލޭ")}</a>` : "";
+      const link = m => validReplayId(m.video) ? `<a class="ev-watch" href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener" data-replay="${m.video}" data-replay-title="${escH(m.home)} – ${escH(m.away)}" data-replay-live="${isOn(m)}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>${isOn(m) ? t("fxWatchLive") : tr("Replay", "ރީޕްލޭ")}</a>` : "";
       const days = document.getElementById("desk-days"), board = document.getElementById("desk-board"), kp = document.getElementById("key-plays");
       days.hidden = board.hidden = !season;
       if (!season) { days.innerHTML = board.innerHTML = ""; kp.hidden = true; kp.innerHTML = ""; return; }
@@ -4759,9 +4759,9 @@
       kp.innerHTML = !kpClips.length ? "" : `<div class="desk-heading"><h2>${escH(tr("Key plays", "މުހިންމު ވަގުތުތައް"))}</h2></div>
         <div class="kp-grid">
           <div class="kp-main" id="kp-main"><button type="button" class="kp-poster" data-kp="0" aria-label="${escH(tr("Play", "ކުޅުވާ"))}: ${escH((kpClips[0].g.team || "") + " " + (kpClips[0].g.score || ""))}">
-            <img src="${thumb(kpClips[0].m.video, "hqdefault")}" alt="" loading="lazy"><span class="kp-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+            <img src="${thumb(kpClips[0].m.video, "hqdefault")}" alt="" width="480" height="270" loading="lazy"><span class="kp-btn"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
             <span class="kp-cap">${clipText(kpClips[0])}</span></button></div>
-          <ol class="kp-list">${kpClips.map((c, n) => `<li><button type="button" data-kp="${n}" class="${n === 0 ? "now" : ""}"><img src="${thumb(c.m.video, "mqdefault")}" alt="" loading="lazy"><span>${clipText(c)}</span></button></li>`).join("")}</ol>
+          <ol class="kp-list">${kpClips.map((c, n) => `<li><button type="button" data-kp="${n}" class="${n === 0 ? "now" : ""}"><img src="${thumb(c.m.video, "mqdefault")}" alt="" width="112" height="63" loading="lazy"><span>${clipText(c)}</span></button></li>`).join("")}</ol>
         </div>`;
     }
     // Key plays: a tap plays that goal in the big player
