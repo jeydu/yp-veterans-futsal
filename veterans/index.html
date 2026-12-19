@@ -2008,6 +2008,7 @@
   <link rel="stylesheet" href="css/club.css">
   <link rel="stylesheet" href="css/tournament.css?v=ads-1">
   <link rel="stylesheet" href="css/matchdesk.css?v=4">
+  <link rel="stylesheet" href="css/stream.css?v=3">
 </head>
 <body>
   <!-- Loading screen, lifted by the script just below once the page has loaded -->
@@ -2074,11 +2075,11 @@
     <div class="wrap">
       <a class="logo" href="#"><img src="images/veterans-logo.jpg" alt="YP Veterans Futsal Tournament"><span class="logo-name"><span data-i18n="h1Top">YP Veterans</span><small data-i18n="logoSub">Futsal Tournament</small></span></a>
       <ul>
-        <li><a data-i18n="navMatches" href="#matches" data-ml>Matches</a></li>
-        <li><a data-i18n="navTable" href="#table">Table</a></li>
-        <li><a data-i18n="navTeams" href="#teams">Teams</a></li>
+        <li><a data-i18n="navMatches" href="#matches" data-ml data-nav="matches">Matches</a></li>
+        <li><a data-i18n="navTable" href="#table" data-nav="table">Table</a></li>
+        <li><a data-i18n="navTeams" href="#teams" data-nav="teams">Teams</a></li>
         <li><a data-i18n="navChamps" href="#champions">Champions</a></li>
-        <li><a data-i18n="navRegister" href="#register">Register</a></li>
+        <li class="nav-cta"><a data-i18n="navRegister" href="#register">Register</a></li>
         <li><a data-i18n="navContact" href="#contact">Contact</a></li>
       </ul>
       <div class="nav-actions" dir="ltr">
@@ -2110,9 +2111,19 @@
   </header>
 
   <section class="desk" id="matchdesk" aria-label="Match Centre">
+    <div class="ticker" id="ticker" hidden><div class="wrap ticker-in" id="ticker-in" role="list"></div></div>
     <div class="wrap desk-shell">
-      <div class="desk-mast" id="top"><div><p data-i18n="tag">Organised by Young Players SC</p><h1><span data-i18n="h1Top">YP Veterans</span> <span data-i18n="logoSub">Futsal Tournament</span></h1></div><a href="#champions" data-i18n="btnChamps">Meet the Champions</a></div>
-      <div id="desk-spot"></div>
+      <div class="hero-card" id="hero-card">
+        <div class="hc-body" id="top">
+          <span class="hc-pill"><span data-i18n="tag" id="hc-tag">Organised by Young Players SC</span><span id="hc-live" hidden></span></span>
+          <h1 class="hc-title"><span data-i18n="h1Top">YP Veterans</span> <span data-i18n="logoSub">Futsal Tournament</span></h1>
+          <p class="hc-sub" data-i18n="heroSub">Experience on the court. Friendship off it.</p>
+          <a class="hc-btn" href="#champions" data-i18n="btnChamps">Meet the Champions</a>
+        </div>
+        <button type="button" class="hc-play" id="hc-play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+        <div id="desk-spot"></div>
+        <div class="hc-video" id="hc-video" hidden></div>
+      </div>
       <div class="desk-layout" id="desk-layout">
         <div class="desk-main">
           <div class="desk-heading"><h2 data-i18n="navMatches">Matches</h2><button type="button" class="desk-full" id="desk-full" hidden></button></div>
@@ -2120,6 +2131,7 @@
           <p class="desk-pick" id="desk-pick" hidden></p>
           <div id="desk-days" class="desk-days" role="group"></div>
           <div class="desk-board" aria-live="polite" id="desk-board"></div>
+          <div class="kp" id="key-plays" hidden></div>
         </div>
         <aside id="desk-archive" class="desk-side"></aside>
       </div>
@@ -4616,8 +4628,9 @@
 
     // Matches day by day, one season at a time, picked with the season buttons (2027 · 2026 · 2025).
     // The current season is picked by itself once it has matches (and isn't switched off in the portal);
-    // a finished season shows only after its button is tapped. The match to watch sits on top for the current season.
-    let deskYear = null, deskDay = null, deskKey = "";
+    // a finished season shows only after its button is tapped. The score strip, the score card in the hero
+    // and its play button follow the current season only.
+    let deskYear = null, deskDay = null, deskKey = "", heroSpot = null, kpClips = [];
     function renderDesk(force = false) {
       const layout = document.getElementById("desk-layout"), spotBox = document.getElementById("desk-spot");
       const ready = fromDatabase || !USE_SERVER;
@@ -4628,25 +4641,60 @@
       const season = seasons.find(r => r.year === deskYear) || null;
       if (!season) deskYear = null;
       layout.hidden = !seasons.length;
-      const live = !!season && season === cur;
-      spotBox.hidden = !live;
-      if (!seasons.length) { deskKey = ""; return; }
       const dv = lang === "dv", tr = (en, thaana) => dv ? thaana : en;
+      const curMatches = cur ? cur.matches.map(m => ({ ...m, year: cur.year })) : [];
       const matches = season ? season.matches.map(m => ({ ...m, year: season.year })) : [];
-      const status = m => isLive(m) || m.live ? t("fxLive") : m.score || m.won ? t("mcFt") : tr("Fixture", "ޖަދުވަލު");
-      const schedule = m => Number.isFinite(Date.parse(m.kickoff)) ? mcFmt(m.kickoff, { hour: "2-digit", minute: "2-digit", hour12: false }) : "VS";
+      const isOn = m => isLive(m) || !!m.live;
+      const kick = m => Number.isFinite(Date.parse(m.kickoff)) ? Date.parse(m.kickoff) : null;
+      const status = m => isOn(m) ? t("fxLive") : m.score || m.won ? t("mcFt") : kick(m) ? mcFmt(m.kickoff, { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : tr("Fixture", "ޖަދުވަލު");
+      const schedule = m => kick(m) ? mcFmt(m.kickoff, { hour: "2-digit", minute: "2-digit", hour12: false }) : "VS";
+      const score = m => { const sc = m.liveScore || m.score; return sc ? sc.join("–") : schedule(m); };
+      const where = m => m.stage && STAGE_KEYS[m.stage] ? t(STAGE_KEYS[m.stage]) : m.no ? t("resMatch", m.no) : t("resDay", m.day);
+      // The match to watch: one being played, else the next kick-off, else the latest result (current season only)
+      const spot = curMatches.find(isOn)
+        || curMatches.filter(m => !m.score && !m.won && kick(m) > Date.now()).sort((a, b) => kick(a) - kick(b))[0]
+        || curMatches.filter(m => m.score || m.won).sort((a, b) => b.day - a.day || (b.no || 0) - (a.no || 0))[0] || null;
       const dayList = [...new Set(matches.map(m => m.day))].sort((a, b) => a - b);
-      // The match to watch (current season only): one being played, else the next kick-off, else the latest result
-      const spot = !live ? null : matches.find(m => isLive(m) || m.live)
-        || matches.filter(m => !m.score && !m.won && Date.parse(m.kickoff) > Date.now()).sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff))[0]
-        || matches.filter(m => m.score || m.won).sort((a, b) => b.day - a.day || (b.no || 0) - (a.no || 0))[0];
       const day = dayList.includes(deskDay) ? deskDay
-        : dayList.find(d => matches.some(m => m.day === d && (isLive(m) || m.live)))
+        : dayList.find(d => matches.some(m => m.day === d && isOn(m)))
         || dayList.find(d => matches.some(m => m.day === d && !m.score && !m.won))
         || dayList[dayList.length - 1];
-      const key = JSON.stringify([lang, seasons.map(r => r.year), season, day, spot, window.YP_TEAMS]);
+      const key = JSON.stringify([lang, seasons.map(r => r.year), season, cur && cur.matches, day, window.YP_TEAMS]);
       if (deskKey === key && !force) return;
       deskKey = key;
+      const crest = name => `<span class="desk-crest">${teamLogo(name)}</span>`;
+
+      // Score strip: the current season's matches, the one being played first
+      const tk = document.getElementById("ticker");
+      const strip = [...curMatches.filter(isOn),
+        ...curMatches.filter(m => !isOn(m) && !m.score && !m.won).sort((a, b) => (kick(a) || Infinity) - (kick(b) || Infinity) || a.day - b.day || (a.no || 0) - (b.no || 0)),
+        ...curMatches.filter(m => !isOn(m) && (m.score || m.won)).sort((a, b) => b.day - a.day || (b.no || 0) - (a.no || 0))].slice(0, 14);
+      tk.hidden = !strip.length;
+      document.getElementById("ticker-in").innerHTML = strip.map(m => `<button type="button" class="tk${isOn(m) ? " on" : ""}" role="listitem" dir="ltr" data-tkday="${m.day}" aria-label="${escH(m.home + " " + score(m) + " " + m.away + ", " + status(m))}">
+          ${crest(m.home)}<span class="tk-s"><b dir="ltr">${escH(score(m))}</b><small>${escH(status(m))}</small></span>${crest(m.away)}</button>`).join("");
+      document.querySelectorAll("#ticker-in [data-tkday]").forEach(b => b.onclick = () => {
+        deskYear = cur.year; deskDay = +b.dataset.tkday; renderDesk(true);
+        document.getElementById("desk-layout").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      });
+
+      // Hero: a live badge and the match in the pill, the floating score card, and the play button
+      heroSpot = spot;
+      const liveNow = spot && isOn(spot);
+      document.getElementById("hc-tag").hidden = !!spot;
+      const pill = document.getElementById("hc-live");
+      pill.hidden = !spot;
+      pill.innerHTML = spot ? `${liveNow ? `<i class="hc-dot"></i>${escH(t("fxLive"))}` : escH(!spot.score && !spot.won ? tr("Next match", "ދެން އޮތް މެޗު") : tr("Latest result", "އެންމެ ފަހުގެ ނަތީޖާ"))} · <bdi>${escH(spot.home)}</bdi> v <bdi>${escH(spot.away)}</bdi>` : "";
+      document.getElementById("hero-card").classList.toggle("is-live", !!liveNow);
+      spotBox.hidden = !spot;
+      spotBox.innerHTML = spot ? `<div class="hc-score">
+          <small>${escH(spot.year + " · " + where(spot))}</small>
+          <div class="hc-score-row" dir="ltr">${crest(spot.home)}<b>${escH(score(spot))}</b>${crest(spot.away)}</div>
+          <div class="hc-score-names" dir="ltr"><span>${escH(spot.home)}</span><span class="hc-state${liveNow ? " on" : ""}">${escH(status(spot))}</span><span>${escH(spot.away)}</span></div>
+        </div>` : "";
+      const play = document.getElementById("hc-play");
+      play.hidden = !(spot && validReplayId(spot.video));
+      play.setAttribute("aria-label", liveNow ? t("fxWatchLive") : tr("Watch the replay", "ރީޕްލޭ ބައްލަވާ"));
+
       // Season buttons
       const sw = document.getElementById("desk-seasons");
       sw.setAttribute("aria-label", tr("Seasons", "ސީޒަންތައް"));
@@ -4658,25 +4706,20 @@
         if (on) on.focus({ preventScroll: true });
       });
       const pick = document.getElementById("desk-pick");
-      pick.hidden = !!season;
+      pick.hidden = !!season || !seasons.length;
       pick.textContent = tr("Tap a season to see its matches.", "މެޗުތައް ބައްލަވަން ސީޒަނެއް ފިތާލައްވާ.");
       const full = document.getElementById("desk-full");
-      full.hidden = !season || !RESULTS.some(r => r.year === (season && season.year) && r.matches.length);
+      full.hidden = !season;
       if (season) { full.textContent = tr("Whole " + season.year + " season", season.year + " ގެ މުޅި ސީޒަން"); full.onclick = () => openResults(season.year, full); }
-      const team = name => `<span class="desk-team"><span class="desk-crest">${teamLogo(name)}</span><span dir="auto">${escH(name)}</span></span>`;
-      const score = m => { const sc = m.liveScore || m.score; return sc ? sc.join("–") : schedule(m); };
-      const link = m => validReplayId(m.video) ? `<a href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener" data-replay="${m.video}" data-replay-title="${escH(m.home)} – ${escH(m.away)}" data-replay-live="${isLive(m) || !!m.live}">${isLive(m) || m.live ? t("fxWatchLive") : tr("Replay", "ރީޕްލޭ")}</a>` : "";
-      spotBox.innerHTML = spot ? `<div class="desk-spot">
-        <div class="desk-spot-head"><span class="desk-flag">${isLive(spot) || spot.live ? t("fxLive") : !spot.score && !spot.won ? tr("Next match", "ދެން އޮތް މެޗު") : tr("Latest result", "އެންމެ ފަހުގެ ނަތީޖާ")}</span><span>${escH(spot.year)} · ${escH(spot.stage && STAGE_KEYS[spot.stage] ? t(STAGE_KEYS[spot.stage]) : t("resDay", spot.day))}</span></div>
-        <div class="desk-spot-teams" dir="ltr">${team(spot.home)}<div class="desk-big"><b>${escH(score(spot))}</b><small>${escH(status(spot))}</small></div>${team(spot.away)}</div>
-        <div class="desk-spot-foot"><span>${escH(Number.isFinite(Date.parse(spot.kickoff)) ? kickoffText(spot.kickoff) : t("resDay", spot.day))}</span>${link(spot)}</div>
-      </div>` : "";
-      const days = document.getElementById("desk-days"), board = document.getElementById("desk-board");
+      const link = m => validReplayId(m.video) ? `<a class="ev-watch" href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener" data-replay="${m.video}" data-replay-title="${escH(m.home)} – ${escH(m.away)}" data-replay-live="${isOn(m)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>${isOn(m) ? t("fxWatchLive") : tr("Replay", "ރީޕްލޭ")}</a>` : "";
+      const days = document.getElementById("desk-days"), board = document.getElementById("desk-board"), kp = document.getElementById("key-plays");
       days.hidden = board.hidden = !season;
-      if (!season) { days.innerHTML = board.innerHTML = ""; return; }
+      if (!season) { days.innerHTML = board.innerHTML = ""; kp.hidden = true; kp.innerHTML = ""; return; }
+
+      // Match days
       days.setAttribute("aria-label", tr("Match days", "މެޗުގެ ދުވަސްތައް"));
       days.innerHTML = dayList.map(d => {
-        const ms = matches.filter(m => m.day === d), dated = ms.find(m => Number.isFinite(Date.parse(m.kickoff)));
+        const ms = matches.filter(m => m.day === d), dated = ms.find(kick);
         const label = dated ? mcFmt(dated.kickoff, { day: "numeric", month: "short" })
           : ms.some(m => m.stage === "final") ? t("stageFinal")
           : ms.length + " " + tr(ms.length === 1 ? "match" : "matches", "މެޗު");
@@ -4688,14 +4731,63 @@
         if (a.left < d.left || a.right > d.right) days.scrollLeft += a.left < d.left ? a.left - d.left : a.right - d.right;
       }
       days.querySelectorAll("button").forEach(b => b.onclick = () => { deskDay = +b.dataset.deskday; renderDesk(true); days.querySelector('[aria-pressed="true"]').focus({ preventScroll: true }); });
+
+      // That day's matches as cards; the one being played (else the next, else the final) stands out
       const dayMatches = matches.filter(m => m.day === day);
-      board.innerHTML = `<div class="desk-board-head"><span>${escH(t("resDay", day))}</span><span>${dayMatches.length} ${tr(dayMatches.length === 1 ? "match" : "matches", "މެޗު")}</span></div>` + dayMatches.map(m => `<article class="desk-row">
-        <div class="desk-state"><b class="${isLive(m) || m.live ? "desk-on" : ""}">${escH(status(m))}</b><small>${escH(m.stage && STAGE_KEYS[m.stage] ? t(STAGE_KEYS[m.stage]) : m.no ? t("resMatch", m.no) : "")}</small></div>
-        <div class="desk-list-teams" dir="ltr">${team(m.home)}${team(m.away)}</div>
-        <div class="desk-row-tail"><b dir="ltr">${escH(score(m))}</b>${m.pens ? `<small dir="ltr">P ${m.pens.join("–")}</small>` : ""}${link(m)}</div>
-      </article>`).join("");
-      document.getElementById("desk-archive").hidden = true;
+      const hot = dayMatches.find(isOn) || dayMatches.find(m => !m.score && !m.won) || dayMatches.find(m => m.stage === "final");
+      board.innerHTML = `<p class="ev-day">${escH(t("resDay", day))} · ${dayMatches.length} ${tr(dayMatches.length === 1 ? "match" : "matches", "މެޗު")}</p>
+        <div class="ev-row">${dayMatches.map(m => {
+          const [a, b] = m.score ? (m.score[0] === m.score[1] && m.pens ? m.pens : m.score) : [0, 0];
+          return `<article class="ev-card${m === hot ? " hot" : ""}">
+            <div class="ev-top"><span>${escH(where(m))}</span><span class="ev-pill${isOn(m) ? " on" : ""}">${escH(status(m))}</span></div>
+            <div class="ev-mid" dir="ltr">
+              <button type="button" class="ev-team tl${m.score && a > b ? " win" : ""}" data-team="${escH(m.home)}">${crest(m.home)}<span>${escH(m.home)}</span></button>
+              <span class="ev-score"><b>${escH(score(m))}</b>${m.pens ? `<small>${escH(t("resPens", m.pens.join("–")))}</small>` : ""}</span>
+              <button type="button" class="ev-team tl${m.score && b > a ? " win" : ""}" data-team="${escH(m.away)}">${crest(m.away)}<span>${escH(m.away)}</span></button>
+            </div>
+            ${link(m) ? `<div class="ev-foot">${link(m)}</div>` : ""}
+          </article>`; }).join("")}</div>`;
+
+      // Key plays: the season's goal clips, newest first, one big player and a list beside it
+      kpClips = matches.filter(m => validReplayId(m.video) && (m.goals || []).length)
+        .sort((a, b) => b.day - a.day || (b.no || 0) - (a.no || 0))
+        .flatMap(m => m.goals.slice().reverse().map(g => ({ m, g })))
+        .filter(c => Number.isFinite(c.g.t)).slice(0, 8);
+      kp.hidden = !kpClips.length;
+      const clipText = c => `<b>${escH(tr("Goal", "ގޯލް"))} · ${escH(c.g.team || "")}</b><small><span dir="ltr">${escH(c.g.score || "")}</span> · <bdi>${escH(c.m.home)}</bdi> v <bdi>${escH(c.m.away)}</bdi></small>`;
+      const thumb = (id, size) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
+      kp.innerHTML = !kpClips.length ? "" : `<div class="desk-heading"><h2>${escH(tr("Key plays", "މުހިންމު ވަގުތުތައް"))}</h2></div>
+        <div class="kp-grid">
+          <div class="kp-main" id="kp-main"><button type="button" class="kp-poster" data-kp="0" aria-label="${escH(tr("Play", "ކުޅުވާ"))}: ${escH((kpClips[0].g.team || "") + " " + (kpClips[0].g.score || ""))}">
+            <img src="${thumb(kpClips[0].m.video, "hqdefault")}" alt="" loading="lazy"><span class="kp-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+            <span class="kp-cap">${clipText(kpClips[0])}</span></button></div>
+          <ol class="kp-list">${kpClips.map((c, n) => `<li><button type="button" data-kp="${n}" class="${n === 0 ? "now" : ""}"><img src="${thumb(c.m.video, "mqdefault")}" alt="" loading="lazy"><span>${clipText(c)}</span></button></li>`).join("")}</ol>
+        </div>`;
     }
+    // Key plays: a tap plays that goal in the big player
+    document.getElementById("key-plays").addEventListener("click", e => {
+      const b = e.target.closest("[data-kp]");
+      if (!b) return;
+      const c = kpClips[+b.dataset.kp];
+      if (!c) return;
+      const start = Math.max(0, c.g.s ?? c.g.t - CLIP_BEFORE);
+      document.getElementById("kp-main").replaceChildren(replayFrame(c.m.video, (c.g.team || "") + " " + (c.g.score || ""), { startSeconds: start, endSeconds: c.g.t + CLIP_AFTER }));
+      document.querySelectorAll(".kp-list button").forEach(x => x.classList.toggle("now", x.dataset.kp === b.dataset.kp));
+    });
+    // Hero play button: the live stream (or the latest match) plays right in the hero card
+    document.getElementById("hc-play").addEventListener("click", () => {
+      const m = heroSpot;
+      if (!m || !validReplayId(m.video)) return;
+      const card = document.getElementById("hero-card"), box = document.getElementById("hc-video");
+      const live = isLive(m) || !!m.live;
+      box.innerHTML = `<div class="hc-frame"></div><div class="hc-cap">${live ? `<span class="hc-badge"><i class="hc-dot"></i>${escH(t("fxLive"))}</span>` : ""}<b><bdi>${escH(m.home)}</bdi> v <bdi>${escH(m.away)}</bdi></b>
+        <button type="button" class="hc-close" aria-label="${escH(t("close"))}"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>`;
+      box.querySelector(".hc-frame").append(replayFrame(m.video, m.home + " – " + m.away));
+      box.hidden = false;
+      card.classList.add("playing");
+      box.querySelector(".hc-close").onclick = () => { box.hidden = true; box.innerHTML = ""; card.classList.remove("playing"); document.getElementById("hc-play").focus({ preventScroll: true }); };
+      box.querySelector(".hc-close").focus({ preventScroll: true });
+    });
 
     let mcLast = "";
     function renderMatchCentre() {
@@ -5621,12 +5713,16 @@
 
     // ---------- Phone tab bar: highlights the part of the page on screen ----------
     const tabs = [...document.querySelectorAll("#tabbar [data-sec]")];
-    const setTab = k => tabs.forEach(a => { a.classList.toggle("on", a.dataset.sec === k); a.toggleAttribute("aria-current", a.dataset.sec === k && a.tagName === "A"); });
+    const navLinks = [...document.querySelectorAll("nav ul a[data-nav]")];
+    const setTab = k => {
+      tabs.forEach(a => { a.classList.toggle("on", a.dataset.sec === k); a.toggleAttribute("aria-current", a.dataset.sec === k && a.tagName === "A"); });
+      navLinks.forEach(a => a.classList.toggle("on", a.dataset.nav === k));
+    };
     if ("IntersectionObserver" in window) {
       // At the very top of the page it is always Home, however short the part above the next section is
       const seen = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting && !moreSheet.open) setTab(scrollY < 80 ? "top" : e.target.dataset.tab); }), { rootMargin: "-45% 0px -50% 0px" });
       addEventListener("scroll", () => { if (scrollY < 80 && !moreSheet.open) setTab("top"); }, { passive: true });
-      [["top", ".desk-mast"], ["top", "#desk-spot"], ["matches", "#desk-layout"], ["top", "#matches"], ["matches", "#fixtures"], ["table", "#table"], ["table", "#knockout"], ["table", "#scorers"], ["table", "#discipline"], ["matches", ".duo"], ["teams", "#teams"],
+      [["top", "#hero-card"], ["top", "#ticker"], ["matches", "#desk-layout"], ["top", "#matches"], ["matches", "#fixtures"], ["table", "#table"], ["table", "#knockout"], ["table", "#scorers"], ["table", "#discipline"], ["matches", ".duo"], ["teams", "#teams"],
        ["more", "#sp-strip"], ["more", "#champions"], ["more", "#about"], ["more", "#news"], ["more", "#gallery"], ["more", "#register"], ["more", "#sponsors"], ["more", "#contact"], ["more", "footer.site-foot"]].forEach(([k, sel]) => {
         const el = document.querySelector(sel);
         if (el) { el.dataset.tab = k; seen.observe(el); }

@@ -1,0 +1,77 @@
+/* Club homepage in the same streaming look as the tournament: near-black, club red, a rounded hero card
+   with the team photo, condensed headings, rounded buttons. Loaded after home.css. */
+:root { --s-bg: #0a0b0d; --s-panel: #14161a; --s-panel2: #1c1f25; --s-line: #2a2e36; --s-text: #f4f5f6; --s-muted: #a7aeb8;
+  --s-red: #d4122f; --s-red-hi: #e8213f; --s-red-text: #ff7a8e; --s-radius: 18px;
+  --page: var(--s-bg); --ink: var(--s-text); --line: var(--s-line); --red: var(--s-red-hi); background: var(--s-bg); color-scheme: dark; }
+body { background: var(--s-bg); color: var(--s-text); }
+
+/* Header: dark bar, rounded menu buttons, Tournament as the red call to action */
+.top { background: rgba(10, 11, 13, .92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--s-line); }
+.brand, .brand b { color: var(--s-text); }
+.club-links { gap: 6px; align-items: center; }
+.club-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; color: var(--s-text); }
+.club-links a:hover { background: var(--s-panel2); color: var(--s-text); }
+.club-links a[href="veterans/"] { background: var(--s-red); color: #fff; }
+.club-links a[href="veterans/"]:hover { background: var(--s-red-hi); }
+.lang button { color: var(--s-muted); }
+.lang button[aria-pressed=true] { color: var(--s-red-text); }
+.lang button + button { border-color: var(--s-line); }
+.menu { color: var(--s-text); }
+
+/* Hero card: the team photo fills a rounded card, the title sits over it, the cup name floats in a glass card */
+main.wrap > .hero { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: end;
+  width: calc(100% - 2 * var(--edge)); margin: 16px auto 0; min-height: clamp(420px, 44vw, 600px); border-radius: var(--s-radius); background: #000; }
+.hero .club-photo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; aspect-ratio: auto; }
+.hero .club-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.hero .club-photo::after { background: linear-gradient(90deg, rgba(8, 9, 11, .92) 0%, rgba(8, 9, 11, .6) 38%, rgba(8, 9, 11, .05) 70%), linear-gradient(0deg, rgba(8, 9, 11, .75), transparent 45%); }
+:root[dir=rtl] .hero .club-photo::after { transform: scaleX(-1); }
+.hero .hero-in { min-height: 0; padding: clamp(22px, 3.4vw, 48px); gap: 14px; }
+.hero .hero-in .eyebrow { display: inline-flex; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #fff; font: 600 .85rem/1.3 Barlow, Faruma, sans-serif; letter-spacing: 0; text-transform: none; }
+.hero .hero-in .eyebrow::before { display: none; }
+.hero h1 { color: #fff; font: 800 clamp(2.8rem, 7.4vw, 6.4rem)/.92 var(--display); text-transform: uppercase; }
+.hero h1::after { display: none; }
+.hero-link { border-radius: 999px; background: var(--s-red); padding: 13px 22px; }
+.hero-link:hover { background: var(--s-red-hi); }
+.club-photo figcaption { right: auto; inset-inline-end: clamp(16px, 3vw, 36px); bottom: clamp(16px, 3vw, 36px); padding: 12px 16px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 14px;
+  background: rgba(12, 13, 16, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; letter-spacing: .04em; }
+
+/* Sections: condensed headings, dark cards */
+main.wrap > section { border-color: var(--s-line); }
+#ev-h, main.wrap > section > h2 { color: var(--s-text); font: 800 clamp(1.9rem, 4vw, 2.8rem)/1 var(--display); letter-spacing: 0; text-transform: uppercase; }
+#ev-h { margin-bottom: 14px; }
+#ev-h::before { display: none; }
+:root[lang=dv] :is(#ev-h, main.wrap > section > h2) { font: 400 clamp(1.5rem, 3.4vw, 2.2rem)/1.5 var(--display); text-transform: none; }
+.event, .event:hover { position: relative; align-items: center; gap: 18px; padding: 18px 22px; border: 1px solid var(--s-line); border-radius: var(--s-radius); background: var(--s-panel); color: var(--s-text); }
+.event:hover { border-color: #555c68; }
+.event > img { position: static; width: 72px; height: 72px; padding: 8px; border-radius: 14px; background: var(--s-panel2); object-fit: contain; order: -1; }
+.event b { font: 800 clamp(1.5rem, 3vw, 2.4rem)/1.05 var(--display); text-transform: uppercase; }
+.event .go { display: grid; place-items: center; width: 48px; min-height: 48px; margin: 0; margin-inline-start: auto; border-radius: 50%; background: var(--s-red); color: #fff; }
+.event:hover .go { background: var(--s-red-hi); }
+:root[lang=dv] .event b { font: 400 clamp(1.3rem, 2.6vw, 2rem)/1.5 var(--display); text-transform: none; }
+#club-contact { gap: 16px; flex-wrap: wrap; }
+.contact { gap: 10px; flex-wrap: wrap; }
+.contact a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1px solid var(--s-line); border-radius: 999px; background: var(--s-panel); color: var(--s-text); font-size: 1rem; }
+.contact a:hover { border-color: #555c68; color: var(--s-text); }
+footer { background: var(--s-bg); color: var(--s-muted); border-top: 1px solid var(--s-line); }
+footer a { color: var(--s-muted); }
+footer a:hover { color: var(--s-text); }
+
+@media (max-width: 760px) {
+  .club-links { background: var(--s-panel); box-shadow: 0 15px 30px rgba(0, 0, 0, .5); border-bottom: 1px solid var(--s-line); padding: 10px 5vw 16px; gap: 6px; }
+  .club-links a { justify-content: center; }
+  main.wrap > .hero { width: calc(100% - 10vw); margin-top: 10px; min-height: 0; }
+  .hero .club-photo { height: auto; aspect-ratio: 1206 / 785; bottom: auto; }
+  .hero .club-photo::after { background: linear-gradient(transparent 55%, #000 100%); }
+  .hero .hero-in { padding: calc(65vw - 40px) 18px 22px; gap: 12px; }
+  .hero h1 { font-size: clamp(2.4rem, 12.5vw, 3.6rem); }
+  .event, .event:hover { padding: 14px; gap: 14px; }
+  .event > img { width: 56px; height: 56px; }
+  .event b { font-size: clamp(1.25rem, 6.4vw, 1.8rem); }
+  .event .go { display: grid; width: 44px; min-height: 44px; }
+  .contact { justify-content: flex-start; }
+}
+.brand img { border-radius: 10px; }
+/* News on the dark page: light text (the story view keeps its light reading page) */
+main.wrap { --text: #f4f5f6; --text-2: #c4c9d0; --text-3: #a7aeb8; --control: #1c1f25; --control-hover: #24282f; --control-pressed: #2c3038; --surface-2: #14161a; }
+main.wrap .nw-more { color: var(--s-text); }
