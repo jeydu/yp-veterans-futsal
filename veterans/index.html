@@ -2007,7 +2007,7 @@
   <link rel="preload" href="fonts/MVWaheed.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="css/club.css">
   <link rel="stylesheet" href="css/tournament.css?v=ads-1">
-  <link rel="stylesheet" href="css/matchdesk.css?v=3">
+  <link rel="stylesheet" href="css/matchdesk.css?v=4">
 </head>
 <body>
   <!-- Loading screen, lifted by the script just below once the page has loaded -->
@@ -2115,7 +2115,9 @@
       <div id="desk-spot"></div>
       <div class="desk-layout" id="desk-layout">
         <div class="desk-main">
-          <div class="desk-heading"><h2 data-i18n="navMatches">Matches</h2><label class="desk-sel"><span id="desk-year-label">Season</span><select id="desk-year" aria-labelledby="desk-year-label"></select></label></div>
+          <div class="desk-heading"><h2 data-i18n="navMatches">Matches</h2><button type="button" class="desk-full" id="desk-full" hidden></button></div>
+          <div id="desk-seasons" class="desk-seasons" role="group"></div>
+          <p class="desk-pick" id="desk-pick" hidden></p>
           <div id="desk-days" class="desk-days" role="group"></div>
           <div class="desk-board" aria-live="polite" id="desk-board"></div>
         </div>
@@ -4612,33 +4614,55 @@
     const mcTeam = (name, cls = "") => `<button type="button" class="mc-t tl${cls}" data-team="${escH(name)}">${teamLogo(name)}<span class="mc-n">${escH(name)}</span></button>`;
     const mcScore = (a, b) => `<span class="mc-score" dir="ltr"><b>${a}</b><i aria-hidden="true">–</i><b>${b}</b></span>`;
 
-    // Matches of the current season, day by day, with the match to watch on top. Finished seasons are not
-    // shown here: they open from Results and champions. Until the current season has matches this stays hidden
-    // and the Match Centre below says what is coming.
-    let deskDay = null, deskKey = "";
+    // Matches day by day, one season at a time, picked with the season buttons (2027 · 2026 · 2025).
+    // The current season is picked by itself once it has matches (and isn't switched off in the portal);
+    // a finished season shows only after its button is tapped. The match to watch sits on top for the current season.
+    let deskYear = null, deskDay = null, deskKey = "";
     function renderDesk(force = false) {
       const layout = document.getElementById("desk-layout"), spotBox = document.getElementById("desk-spot");
-      const season = fromDatabase || !USE_SERVER ? RESULTS.find(r => r.year === focusYear()) : null;
-      const has = !!(season && season.matches.length);
-      layout.hidden = !has;
-      spotBox.hidden = !has;
-      if (!has) { deskKey = ""; return; }
+      const ready = fromDatabase || !USE_SERVER;
+      const off = r => r.year === focusYear() && !!(r.league || {}).hidden;
+      const seasons = ready ? RESULTS.filter(r => r.matches.length && !off(r)).slice().sort((a, b) => b.year - a.year) : [];
+      const cur = seasons.find(r => r.year === focusYear()) || null;
+      if (deskYear === null && cur) deskYear = cur.year;
+      const season = seasons.find(r => r.year === deskYear) || null;
+      if (!season) deskYear = null;
+      layout.hidden = !seasons.length;
+      const live = !!season && season === cur;
+      spotBox.hidden = !live;
+      if (!seasons.length) { deskKey = ""; return; }
       const dv = lang === "dv", tr = (en, thaana) => dv ? thaana : en;
-      const matches = season.matches.map(m => ({ ...m, year: season.year }));
+      const matches = season ? season.matches.map(m => ({ ...m, year: season.year })) : [];
       const status = m => isLive(m) || m.live ? t("fxLive") : m.score || m.won ? t("mcFt") : tr("Fixture", "ޖަދުވަލު");
       const schedule = m => Number.isFinite(Date.parse(m.kickoff)) ? mcFmt(m.kickoff, { hour: "2-digit", minute: "2-digit", hour12: false }) : "VS";
       const dayList = [...new Set(matches.map(m => m.day))].sort((a, b) => a - b);
-      // The match to watch: one being played, else the next kick-off, else the latest result
-      const spot = matches.find(m => isLive(m) || m.live)
+      // The match to watch (current season only): one being played, else the next kick-off, else the latest result
+      const spot = !live ? null : matches.find(m => isLive(m) || m.live)
         || matches.filter(m => !m.score && !m.won && Date.parse(m.kickoff) > Date.now()).sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff))[0]
         || matches.filter(m => m.score || m.won).sort((a, b) => b.day - a.day || (b.no || 0) - (a.no || 0))[0];
       const day = dayList.includes(deskDay) ? deskDay
         : dayList.find(d => matches.some(m => m.day === d && (isLive(m) || m.live)))
         || dayList.find(d => matches.some(m => m.day === d && !m.score && !m.won))
         || dayList[dayList.length - 1];
-      const key = JSON.stringify([lang, season, day, spot, window.YP_TEAMS]);
+      const key = JSON.stringify([lang, seasons.map(r => r.year), season, day, spot, window.YP_TEAMS]);
       if (deskKey === key && !force) return;
       deskKey = key;
+      // Season buttons
+      const sw = document.getElementById("desk-seasons");
+      sw.setAttribute("aria-label", tr("Seasons", "ސީޒަންތައް"));
+      sw.innerHTML = seasons.map(r => `<button type="button" data-deskyear="${r.year}" aria-pressed="${r === season}">${r.year}</button>`).join("");
+      sw.querySelectorAll("button").forEach(b => b.onclick = () => {
+        deskYear = +b.dataset.deskyear === deskYear && deskYear !== (cur && cur.year) ? (cur ? cur.year : null) : +b.dataset.deskyear;
+        deskDay = null; renderDesk(true);
+        const on = sw.querySelector('[aria-pressed="true"]') || sw.querySelector("button");
+        if (on) on.focus({ preventScroll: true });
+      });
+      const pick = document.getElementById("desk-pick");
+      pick.hidden = !!season;
+      pick.textContent = tr("Tap a season to see its matches.", "މެޗުތައް ބައްލަވަން ސީޒަނެއް ފިތާލައްވާ.");
+      const full = document.getElementById("desk-full");
+      full.hidden = !season || !RESULTS.some(r => r.year === (season && season.year) && r.matches.length);
+      if (season) { full.textContent = tr("Whole " + season.year + " season", season.year + " ގެ މުޅި ސީޒަން"); full.onclick = () => openResults(season.year, full); }
       const team = name => `<span class="desk-team"><span class="desk-crest">${teamLogo(name)}</span><span dir="auto">${escH(name)}</span></span>`;
       const score = m => { const sc = m.liveScore || m.score; return sc ? sc.join("–") : schedule(m); };
       const link = m => validReplayId(m.video) ? `<a href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener" data-replay="${m.video}" data-replay-title="${escH(m.home)} – ${escH(m.away)}" data-replay-live="${isLive(m) || !!m.live}">${isLive(m) || m.live ? t("fxWatchLive") : tr("Replay", "ރީޕްލޭ")}</a>` : "";
@@ -4647,13 +4671,10 @@
         <div class="desk-spot-teams" dir="ltr">${team(spot.home)}<div class="desk-big"><b>${escH(score(spot))}</b><small>${escH(status(spot))}</small></div>${team(spot.away)}</div>
         <div class="desk-spot-foot"><span>${escH(Number.isFinite(Date.parse(spot.kickoff)) ? kickoffText(spot.kickoff) : t("resDay", spot.day))}</span>${link(spot)}</div>
       </div>` : "";
-      document.getElementById("desk-year-label").textContent = tr("Season", "ސީޒަން");
-      const year = document.getElementById("desk-year");
-      year.innerHTML = `<option value="${season.year}">${season.year}</option>`;
-      year.closest(".desk-sel").hidden = true;
-      const days = document.getElementById("desk-days");
+      const days = document.getElementById("desk-days"), board = document.getElementById("desk-board");
+      days.hidden = board.hidden = !season;
+      if (!season) { days.innerHTML = board.innerHTML = ""; return; }
       days.setAttribute("aria-label", tr("Match days", "މެޗުގެ ދުވަސްތައް"));
-      const previousScroll = days.scrollLeft;
       days.innerHTML = dayList.map(d => {
         const ms = matches.filter(m => m.day === d), dated = ms.find(m => Number.isFinite(Date.parse(m.kickoff)));
         const label = dated ? mcFmt(dated.kickoff, { day: "numeric", month: "short" })
@@ -4661,7 +4682,6 @@
           : ms.length + " " + tr(ms.length === 1 ? "match" : "matches", "މެޗު");
         return `<button type="button" data-deskday="${Number(d)}" aria-pressed="${d === day}" aria-label="${escH(t("resDay", d))}"><small>${tr("Day", "ދުވަސް")} ${Number(d)}</small><b>${escH(label)}</b></button>`;
       }).join("");
-      days.scrollLeft = previousScroll;
       const active = days.querySelector('[aria-pressed="true"]');
       if (active) {
         const a = active.getBoundingClientRect(), d = days.getBoundingClientRect();
@@ -4669,12 +4689,11 @@
       }
       days.querySelectorAll("button").forEach(b => b.onclick = () => { deskDay = +b.dataset.deskday; renderDesk(true); days.querySelector('[aria-pressed="true"]').focus({ preventScroll: true }); });
       const dayMatches = matches.filter(m => m.day === day);
-      document.getElementById("desk-board").innerHTML = `<div class="desk-board-head"><span>${escH(t("resDay", day))}</span><span>${dayMatches.length} ${tr(dayMatches.length === 1 ? "match" : "matches", "މެޗު")}</span></div>` + dayMatches.map(m => `<article class="desk-row">
+      board.innerHTML = `<div class="desk-board-head"><span>${escH(t("resDay", day))}</span><span>${dayMatches.length} ${tr(dayMatches.length === 1 ? "match" : "matches", "މެޗު")}</span></div>` + dayMatches.map(m => `<article class="desk-row">
         <div class="desk-state"><b class="${isLive(m) || m.live ? "desk-on" : ""}">${escH(status(m))}</b><small>${escH(m.stage && STAGE_KEYS[m.stage] ? t(STAGE_KEYS[m.stage]) : m.no ? t("resMatch", m.no) : "")}</small></div>
         <div class="desk-list-teams" dir="ltr">${team(m.home)}${team(m.away)}</div>
         <div class="desk-row-tail"><b dir="ltr">${escH(score(m))}</b>${m.pens ? `<small dir="ltr">P ${m.pens.join("–")}</small>` : ""}${link(m)}</div>
       </article>`).join("");
-      // Past seasons have their own place (Results and champions), so the side column stays empty
       document.getElementById("desk-archive").hidden = true;
     }
 

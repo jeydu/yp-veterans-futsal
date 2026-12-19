@@ -166,3 +166,13 @@ body #res-pop .ss-king small {color:#ff9db1}
 /* One column: past seasons live in Results and champions, not beside the current season's matches */
 .desk-layout {grid-template-columns:minmax(0,1fr)}
 .desk-layout[hidden],#desk-spot[hidden],.desk-sel[hidden],.desk-side[hidden] {display:none}
+
+/* Season buttons above the match days; a finished season shows only after its button is tapped */
+.desk-seasons {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.desk-seasons button {min-width:76px;min-height:44px;padding:0 16px;border:1px solid var(--d-line);border-radius:8px;background:var(--d-panel);color:var(--d-text);font:800 1.05rem/1 "Barlow",sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.desk-seasons [aria-pressed=true] {background:#b7193d;border-color:#f05e79;color:#fff}
+.desk-pick {margin:10px 0 0;color:var(--d-muted)}
+.desk-full {min-height:44px;padding:0 4px;border:0;background:none;color:#ff8a9a;font:700 .95rem Barlow,Faruma,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;white-space:nowrap}
+.desk-full[hidden],.desk-pick[hidden],.desk-days[hidden],.desk-board[hidden] {display:none}
+:root[lang=dv] .desk-full {font-family:Faruma,sans-serif}
+.desk .desk-full {color:#ff8a9a}
