@@ -178,3 +178,16 @@ body :is(.res-year, .mc-card):hover { border-color: #555c68; }
 @media (prefers-reduced-motion: no-preference) {
   .hc-play, .tk, .ev-card, .kp-list button { transition: background-color .15s ease, border-color .15s ease; }
 }
+
+/* The picked match card (its goals are in Key plays) has a white ring */
+.ev-card[data-evi] { cursor: pointer; }
+.ev-card.sel { box-shadow: 0 0 0 2px #fff; }
+.ev-foot { flex-wrap: wrap; gap: 8px; }
+.ev-goals { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--s-panel2); color: var(--s-text);
+  font: 700 .85rem/1 Barlow, Faruma, sans-serif; cursor: pointer; }
+.ev-goals[aria-pressed=true] { background: #fff; color: var(--s-red); }
+.ev-card.hot .ev-goals { background: rgba(0, 0, 0, .28); color: #fff; }
+.ev-card.hot .ev-goals[aria-pressed=true] { background: #fff; color: var(--s-red); }
+.kp-for { margin: 6px 0 0; color: var(--s-muted); font-weight: 600; }
+.kp-none { margin: 14px 0 0; padding: 18px; border: 1px dashed var(--s-line); border-radius: var(--s-radius); color: var(--s-muted); }
+.ev-card { align-content: start; }

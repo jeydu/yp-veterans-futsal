@@ -2008,7 +2008,7 @@
   <link rel="stylesheet" href="css/club.css">
   <link rel="stylesheet" href="css/tournament.css?v=ads-1">
   <link rel="stylesheet" href="css/matchdesk.css?v=4">
-  <link rel="stylesheet" href="css/stream.css?v=3">
+  <link rel="stylesheet" href="css/stream.css?v=5">
 </head>
 <body>
   <!-- Loading screen, lifted by the script just below once the page has loaded -->
@@ -4630,7 +4630,7 @@
     // The current season is picked by itself once it has matches (and isn't switched off in the portal);
     // a finished season shows only after its button is tapped. The score strip, the score card in the hero
     // and its play button follow the current season only.
-    let deskYear = null, deskDay = null, deskKey = "", heroSpot = null, kpClips = [];
+    let deskYear = null, deskDay = null, deskKey = "", heroSpot = null, kpClips = [], deskSel = null, deskDayMatches = [];
     function renderDesk(force = false) {
       const layout = document.getElementById("desk-layout"), spotBox = document.getElementById("desk-spot");
       const ready = fromDatabase || !USE_SERVER;
@@ -4732,38 +4732,66 @@
       }
       days.querySelectorAll("button").forEach(b => b.onclick = () => { deskDay = +b.dataset.deskday; renderDesk(true); days.querySelector('[aria-pressed="true"]').focus({ preventScroll: true }); });
 
-      // That day's matches as cards; the one being played (else the next, else the final) stands out
-      const dayMatches = matches.filter(m => m.day === day);
+      // That day's matches as cards; the one being played (else the next, else the final) stands out.
+      // One card is picked (a tap picks another): Key plays shows that match's goals.
+      const dayMatches = deskDayMatches = matches.filter(m => m.day === day);
       const hot = dayMatches.find(isOn) || dayMatches.find(m => !m.score && !m.won) || dayMatches.find(m => m.stage === "final");
+      const clipsOf = m => validReplayId(m.video) ? (m.goals || []).filter(g => Number.isFinite(g.t)) : [];
+      const picked = deskSel && deskSel.year === season.year && deskSel.day === day && dayMatches[deskSel.i] ? deskSel.i
+        : [dayMatches.indexOf(hot), ...dayMatches.map((m, n) => n)].find(n => n >= 0 && clipsOf(dayMatches[n]).length) ?? Math.max(0, dayMatches.indexOf(hot));
+      deskSel = { year: season.year, day, i: picked };
       board.innerHTML = `<p class="ev-day">${escH(t("resDay", day))} · ${dayMatches.length} ${tr(dayMatches.length === 1 ? "match" : "matches", "މެޗު")}</p>
-        <div class="ev-row">${dayMatches.map(m => {
+        <div class="ev-row">${dayMatches.map((m, n) => {
           const [a, b] = m.score ? (m.score[0] === m.score[1] && m.pens ? m.pens : m.score) : [0, 0];
-          return `<article class="ev-card${m === hot ? " hot" : ""}">
+          const goals = clipsOf(m).length;
+          return `<article class="ev-card${m === hot ? " hot" : ""}${n === picked ? " sel" : ""}" data-evi="${n}">
             <div class="ev-top"><span>${escH(where(m))}</span><span class="ev-pill${isOn(m) ? " on" : ""}">${escH(status(m))}</span></div>
             <div class="ev-mid" dir="ltr">
               <button type="button" class="ev-team tl${m.score && a > b ? " win" : ""}" data-team="${escH(m.home)}">${crest(m.home)}<span>${escH(m.home)}</span></button>
               <span class="ev-score"><b>${escH(score(m))}</b>${m.pens ? `<small>${escH(t("resPens", m.pens.join("–")))}</small>` : ""}</span>
               <button type="button" class="ev-team tl${m.score && b > a ? " win" : ""}" data-team="${escH(m.away)}">${crest(m.away)}<span>${escH(m.away)}</span></button>
             </div>
-            ${link(m) ? `<div class="ev-foot">${link(m)}</div>` : ""}
+            ${link(m) || goals ? `<div class="ev-foot">${goals ? `<button type="button" class="ev-goals" data-evgoals="${n}" aria-pressed="${n === picked}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="currentColor"/></svg>${escH(tr("Goals", "ގޯލް"))} · ${goals}</button>` : ""}${link(m)}</div>` : ""}
           </article>`; }).join("")}</div>`;
 
-      // Key plays: the season's goal clips, newest first, one big player and a list beside it
-      kpClips = matches.filter(m => validReplayId(m.video) && (m.goals || []).length)
-        .sort((a, b) => b.day - a.day || (b.no || 0) - (a.no || 0))
-        .flatMap(m => m.goals.slice().reverse().map(g => ({ m, g })))
-        .filter(c => Number.isFinite(c.g.t)).slice(0, 8);
-      kp.hidden = !kpClips.length;
-      const clipText = c => `<b>${escH(tr("Goal", "ގޯލް"))} · ${escH(c.g.team || "")}</b><small><span dir="ltr">${escH(c.g.score || "")}</span> · <bdi>${escH(c.m.home)}</bdi> v <bdi>${escH(c.m.away)}</bdi></small>`;
+      // On phones the cards scroll sideways: bring the picked one into view, without moving the page
+      const row = board.querySelector(".ev-row"), selCard = row && row.querySelector(".ev-card.sel");
+      if (selCard && row.scrollWidth > row.clientWidth + 1) {
+        const r = row.getBoundingClientRect(), c = selCard.getBoundingClientRect(), cs = getComputedStyle(row);
+        const rtl = cs.direction === "rtl";
+        const delta = rtl ? c.right - (r.right - parseFloat(cs.paddingRight)) : c.left - (r.left + parseFloat(cs.paddingLeft));
+        if (Math.abs(delta) > 1) row.scrollLeft += delta;
+      }
+
+      // Key plays: the picked match's goals in the order they were scored, one big player and a list beside it
+      const sel = dayMatches[picked];
+      kpClips = sel ? clipsOf(sel).map(g => ({ m: sel, g })) : [];
+      const dayHasClips = dayMatches.some(m => clipsOf(m).length);
+      kp.hidden = !kpClips.length && !dayHasClips;
+      const clipText = c => `<b>${escH(tr("Goal", "ގޯލް"))} · ${escH(c.g.team || "")}</b><small><span dir="ltr">${escH(c.g.score || "")}</span></small>`;
       const thumb = (id, size) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
-      kp.innerHTML = !kpClips.length ? "" : `<div class="desk-heading"><h2>${escH(tr("Key plays", "މުހިންމު ވަގުތުތައް"))}</h2></div>
-        <div class="kp-grid">
+      const head = `<div class="desk-heading"><h2>${escH(tr("Key plays", "މުހިންމު ވަގުތުތައް"))}</h2></div>
+        ${sel ? `<p class="kp-for"><bdi>${escH(sel.home)}</bdi> v <bdi>${escH(sel.away)}</bdi> · ${escH(where(sel))}</p>` : ""}`;
+      kp.innerHTML = kp.hidden ? "" : !kpClips.length ? head + `<p class="kp-none">${escH(tr("No goal clips for this match yet. Pick another match above.", "މި މެޗުގެ ގޯލުތަކުގެ ވީޑިއޯއެއް ނެތް. މަތީގައިވާ އެހެން މެޗެއް ހޮވައިލައްވާ."))}</p>`
+        : head + `<div class="kp-grid">
           <div class="kp-main" id="kp-main"><button type="button" class="kp-poster" data-kp="0" aria-label="${escH(tr("Play", "ކުޅުވާ"))}: ${escH((kpClips[0].g.team || "") + " " + (kpClips[0].g.score || ""))}">
-            <img src="${thumb(kpClips[0].m.video, "hqdefault")}" alt="" width="480" height="270" loading="lazy"><span class="kp-btn"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+            <img src="${thumb(sel.video, "hqdefault")}" alt="" width="480" height="270" loading="lazy"><span class="kp-btn"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
             <span class="kp-cap">${clipText(kpClips[0])}</span></button></div>
-          <ol class="kp-list">${kpClips.map((c, n) => `<li><button type="button" data-kp="${n}" class="${n === 0 ? "now" : ""}"><img src="${thumb(c.m.video, "mqdefault")}" alt="" width="112" height="63" loading="lazy"><span>${clipText(c)}</span></button></li>`).join("")}</ol>
+          <ol class="kp-list">${kpClips.map((c, n) => `<li><button type="button" data-kp="${n}" class="${n === 0 ? "now" : ""}"><img src="${thumb(sel.video, "mqdefault")}" alt="" width="112" height="63" loading="lazy"><span>${clipText(c)}</span></button></li>`).join("")}</ol>
         </div>`;
     }
+    // Picking a match card: its goals fill Key plays (the Goals button also scrolls there)
+    document.getElementById("desk-board").addEventListener("click", e => {
+      if (e.target.closest("a, [data-team]")) return;
+      const goalsBtn = e.target.closest("[data-evgoals]"), card = e.target.closest(".ev-card");
+      if (!card || !deskSel) return;
+      const i = +(goalsBtn ? goalsBtn.dataset.evgoals : card.dataset.evi);
+      if (i !== deskSel.i) { deskSel = { ...deskSel, i }; renderDesk(true); }
+      if (goalsBtn) {
+        const kp = document.getElementById("key-plays");
+        if (!kp.hidden) kp.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      }
+    });
     // Key plays: a tap plays that goal in the big player
     document.getElementById("key-plays").addEventListener("click", e => {
       const b = e.target.closest("[data-kp]");
