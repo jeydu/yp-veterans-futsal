@@ -2007,7 +2007,7 @@
   <link rel="preload" href="fonts/MVWaheed.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="css/club.css">
   <link rel="stylesheet" href="css/tournament.css?v=club-edition-1">
-  <link rel="stylesheet" href="css/matchdesk.css?v=1">
+  <link rel="stylesheet" href="css/matchdesk.css?v=2">
 </head>
 <body>
   <!-- Loading screen, lifted by the script just below once the page has loaded -->
@@ -2378,6 +2378,11 @@
   <!-- Popup with all the results of one year -->
   <dialog id="res-pop" class="res-pop" aria-labelledby="res-pop-title">
     <div class="res-card" id="res-card"></div>
+  </dialog>
+  <dialog id="replay-pop" class="desk-replay" aria-labelledby="replay-title">
+    <header><div><span id="replay-label">Match replay</span><h2 id="replay-title"></h2></div><button type="button" id="replay-close" autofocus aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+    <div class="replay-screen" id="replay-screen"></div>
+    <footer><a id="replay-external" target="_blank" rel="noopener">Open on YouTube</a></footer>
   </dialog>
   <dialog id="team-pop" class="res-pop" aria-labelledby="team-pop-name">
     <div class="res-card" id="team-card"></div>
@@ -4147,7 +4152,7 @@
                 ${m.score ? `<span class="fx-score">${m.score[0]} – ${m.score[1]}${m.pens ? `<small>${m.pens[0]}–${m.pens[1]} ${t("fxPens")}</small>` : ""}</span>` : m.liveScore ? `<span class="fx-score">${m.liveScore[0]} – ${m.liveScore[1]}</span>` : `<span class="fx-vs">VS</span>`}
                 <button type="button" class="fx-t tl${res(1)}" data-team="${escH(m.away)}">${teamLogo(m.away)}<span class="fx-n">${escH(m.away)}</span></button>
               </span>
-              <span class="fx-tag">${isLive(m) && m.video ? `<a class="fx-watch" href="https://www.youtube.com/watch?v=${escH(m.video)}" target="_blank" rel="noopener">${t("fxWatchLive")}</a>` : m.stage ? t(STAGE_KEYS[m.stage]) : m.no ? t("resMatch", m.no) : ""}${m.score || m.liveScore ? shareBtn(m, m.year) : ""}</span>
+              <span class="fx-tag">${isLive(m) && validReplayId(m.video) ? `<a class="fx-watch" href="https://www.youtube.com/watch?v=${escH(m.video)}" target="_blank" rel="noopener" data-replay="${escH(m.video)}" data-replay-title="${escH(m.home)} – ${escH(m.away)}" data-replay-live="true">${t("fxWatchLive")}</a>` : m.stage ? t(STAGE_KEYS[m.stage]) : m.no ? t("resMatch", m.no) : ""}${m.score || m.liveScore ? shareBtn(m, m.year) : ""}</span>
             </div>`; }).join("")}
         </div>`).join("");
     }
@@ -4262,11 +4267,11 @@
               <span class="m-scorebox"><span class="m-score${upcoming && !m.liveScore ? " vs" : ""}">${m.score ? `${m.score[0]} – ${m.score[1]}` : m.liveScore ? `${m.liveScore[0]} – ${m.liveScore[1]}` : upcoming ? "VS" : "?"}</span>${m.score ? pens : isLive(m) ? liveTag(m) : `<small class="m-pens">${upcoming ? (m.kickoff ? kickoffText(m.kickoff) : t("resUpcoming")) : t("resNoScore")}</small>`}</span>
               ${teamHtml(m.away, b, a)}
             </div>
-            ${m.video ? `<div class="m-actions">
-              ${m.goals && m.goals.length ? `<button type="button" class="m-play m-hl"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>${t("resHighlights")}</button>` : ""}
-              <button type="button" class="m-play m-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>${t("resWatch")}</button>
+            ${validReplayId(m.video) ? `<div class="m-actions">
+              ${m.goals && m.goals.length ? `<button type="button" class="m-play m-hl" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>${t("resHighlights")}</button>` : ""}
+              <button type="button" class="m-play m-watch" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>${t("resWatch")}</button>
             </div>
-            <div class="m-video" hidden><div class="m-player"></div>
+            <div class="m-video" hidden><div class="m-player"></div><p class="m-fallback" role="status" hidden></p><a class="m-out" href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener">${youtubeText("open")}</a>
               ${m.goals && m.goals.length ? `<ol class="m-goals">${m.goals.map((g, i) => `<li><button type="button" data-goal="${i}"><b dir="ltr">${escH(g.score)}</b> ${escH(g.team)}</button></li>`).join("")}</ol>` : ""}
             </div>` : ""}
           </div>`;
@@ -4575,7 +4580,7 @@
         bar.innerHTML = live.map(m => `<span class="lb-m">
             <span class="lb-dot"></span><b>${t(m.live === "ht" ? "fxHt" : "fxLive")}</b>
             <a class="lb-m" href="#fixtures"><b>${escH(m.home)}</b><span class="lb-sc" dir="ltr">${m.liveScore ? m.liveScore.join(" – ") : "v"}</span><b>${escH(m.away)}</b></a>
-            ${m.video ? `<a class="lb-watch" href="https://www.youtube.com/watch?v=${escH(m.video)}" target="_blank" rel="noopener">${t("fxWatchLive")}</a>` : ""}
+            ${validReplayId(m.video) ? `<a class="lb-watch" href="https://www.youtube.com/watch?v=${escH(m.video)}" target="_blank" rel="noopener" data-replay="${escH(m.video)}" data-replay-title="${escH(m.home)} – ${escH(m.away)}" data-replay-live="true">${t("fxWatchLive")}</a>` : ""}
           </span>`).join("");
       } else if (next) {
         const mins = Math.max(1, Math.ceil((Date.parse(next.kickoff) - Date.now()) / 60000));
@@ -4629,7 +4634,7 @@
       document.getElementById("desk-year-label").textContent = tr("Season","ސީޒަން");
       const team = name => `<span class="desk-team"><span class="desk-crest">${teamLogo(name)}</span><span dir="auto">${escH(name)}</span></span>`;
       const score = m => { const s = m.liveScore || m.score; return s ? s.join("–") : schedule(m); };
-      const link = m => /^[A-Za-z0-9_-]{11}$/.test(m.video || "") ? `<a href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener">${isLive(m)||m.live?t("fxWatchLive"):tr("Replay","ރީޕްލޭ")}</a>` : "";
+      const link = m => validReplayId(m.video) ? `<a href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener" data-replay="${m.video}" data-replay-title="${escH(m.home)} – ${escH(m.away)}" data-replay-live="${isLive(m)||!!m.live}">${isLive(m)||m.live?t("fxWatchLive"):tr("Replay","ރީޕްލޭ")}</a>` : "";
       document.getElementById("desk-spot").innerHTML = spot ? `<div class="desk-spot">
         <div class="desk-spot-head"><span class="desk-flag">${tr("SPOTLIGHT","ޚާއްސަ މެޗް")}</span><span>${escH(spot.year)} · ${escH(spot.stage && STAGE_KEYS[spot.stage] ? t(STAGE_KEYS[spot.stage]) : t("resDay",spot.day))}</span></div>
         <div class="desk-spot-teams" dir="ltr">${team(spot.home)}<div class="desk-big"><b>${escH(score(spot))}</b><small>${escH(status(spot))}</small></div>${team(spot.away)}</div>
@@ -4690,7 +4695,7 @@
           <div class="mc-top">${label || ""}<span class="live-tag"><i></i>${t("fxLive")}</span>${m.live ? `<span class="mc-state">${t(m.live === "ht" ? "fxHt" : m.live === "1h" ? "mc1h" : "mc2h")}</span>` : ""}<span class="mc-meta">${escH(mcMeta(m))}</span>${m.liveScore ? shareBtn(m, m.year) : ""}</div>
           <div class="mc-row" dir="ltr">${mcTeam(m.home)}${m.liveScore ? mcScore(m.liveScore[0], m.liveScore[1]) : `<span class="mc-vs">VS</span>`}${mcTeam(m.away)}</div>
           ${scorersRow(m)}
-          ${m.video ? `<a class="mc-watch" href="https://www.youtube.com/watch?v=${escH(m.video)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>${t("fxWatchLive")}</a>` : ""}
+          ${validReplayId(m.video) ? `<a class="mc-watch" href="https://www.youtube.com/watch?v=${escH(m.video)}" target="_blank" rel="noopener" data-replay="${escH(m.video)}" data-replay-title="${escH(m.home)} – ${escH(m.away)}" data-replay-live="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>${t("fxWatchLive")}</a>` : ""}
         </article>`;
       const nextCard = (m, label) => `
         <article class="mc-card mc-next">
@@ -4981,23 +4986,70 @@
     // Videos play from Ahoo Live's YouTube streams inside the popup (nothing is copied or re-uploaded).
     // Highlights play each goal back to back: from its clip start (or 35 s before the on-screen score changed) to 5 s after.
     const CLIP_BEFORE = 35, CLIP_AFTER = 5;
+    function validReplayId(id) { return typeof id === "string" && /^[A-Za-z0-9_-]{11}$/.test(id); }
+    function youtubeText(key) {
+      return (lang === "dv" ? {open:"YouTube ގައި ބައްލަވާ",replay:"މެޗުގެ ރީޕްލޭ",failure:"ވީޑިއޯއަށް YouTube ގައި ބައްލަވާ",close:"ބަންދުކުރައްވާ"} : {open:"Open on YouTube",replay:"Match replay",failure:"If the video won’t play here, open it on YouTube.",close:"Close replay"})[key];
+    }
+    function replayFrame(id, title, first = {}, api = false) {
+      const frame = document.createElement("iframe");
+      frame.title = title;
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      const args = new URLSearchParams({ autoplay:"1", rel:"0", playsinline:"1" });
+      if (api) { args.set("enablejsapi","1"); args.set("origin",location.origin); }
+      if (first.startSeconds) args.set("start",String(Math.floor(first.startSeconds)));
+      if (first.endSeconds) args.set("end",String(Math.ceil(first.endSeconds)));
+      frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?" + args;
+      return frame;
+    }
+    const replayDlg = document.getElementById("replay-pop");
+    let replayTrigger = null;
+    document.getElementById("replay-close").onclick = () => replayDlg.close();
+    replayDlg.addEventListener("close", () => {
+      document.getElementById("replay-screen").replaceChildren();
+      if (replayTrigger?.isConnected) replayTrigger.focus({preventScroll:true});
+      replayTrigger = null;
+    });
+    document.addEventListener("click", e => {
+      const link = e.target.closest("[data-replay]");
+      if (!link || !validReplayId(link.dataset.replay) || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const title = link.dataset.replayTitle;
+      replayTrigger = link;
+      document.getElementById("replay-title").textContent = title;
+      document.getElementById("replay-label").textContent = link.dataset.replayLive === "true" ? t("fxWatchLive") : youtubeText("replay");
+      document.getElementById("replay-close").setAttribute("aria-label",youtubeText("close"));
+      const external = document.getElementById("replay-external");
+      external.href = link.href; external.textContent = youtubeText("open");
+      document.getElementById("replay-screen").replaceChildren(replayFrame(link.dataset.replay,title));
+      replayDlg.showModal();
+    });
     let ytApi = null;
     function loadYouTube() {
+      if (window.YT?.Player) return Promise.resolve(true);
       ytApi = ytApi || new Promise(resolve => {
-        window.onYouTubeIframeAPIReady = resolve;
-        const s = document.createElement("script");
-        s.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(s);
+        const script = document.createElement("script");
+        const finish = ready => { clearTimeout(timer); if (!ready) { script.remove(); ytApi=null; } resolve(ready); };
+        const timer = setTimeout(() => finish(false), 4500);
+        window.onYouTubeIframeAPIReady = () => finish(!!window.YT?.Player);
+        script.src = "https://www.youtube.com/iframe_api";
+        script.onerror = () => finish(false);
+        document.head.appendChild(script);
       });
       return ytApi;
     }
-    let watching = null;   // { player, box, clips, i, loading }
+    let watching = null;
     function stopVideo() {
       if (!watching) return;
-      try { watching.player.destroy(); } catch (e) {}
-      watching.box.hidden = true;
-      watching.box.closest(".match").querySelectorAll(".m-play").forEach(b => b.classList.remove("on"));
+      const w = watching;
       watching = null;
+      try { w.player?.destroy(); } catch (e) {}
+      w.box.querySelector(".m-player").replaceChildren();
+      w.box.hidden = true;
+      w.box.closest(".match").querySelectorAll(".m-play").forEach(b => {
+        b.classList.remove("on"); b.setAttribute("aria-expanded","false");
+      });
     }
     // [after]: where the clip before it stopped. Two goals close together have overlapping clips; playing on,
     // the next clip carries on from there instead of jumping back and showing those seconds twice.
@@ -5008,37 +5060,45 @@
     }
     async function playMatch(el, highlights, from) {
       stopVideo();
-      const m = RESULTS.find(x => x.year === resOpen).matches[+el.dataset.m];
+      const m = RESULTS.find(x => x.year === resOpen)?.matches[+el.dataset.m];
+      if (!validReplayId(m?.video)) return;
       const box = el.querySelector(".m-video");
-      el.querySelector(highlights ? ".m-hl" : ".m-watch").classList.add("on");
+      const button = el.querySelector(highlights ? ".m-hl" : ".m-watch");
+      button?.classList.add("on"); button?.setAttribute("aria-expanded","true");
       box.hidden = false;
-      const slot = document.createElement("div");
-      box.querySelector(".m-player").replaceChildren(slot);
+      const fallback = box.querySelector(".m-fallback");
+      fallback.hidden=true;
       const clips = highlights && m.goals.length ? m.goals.map(g => ({ start: Math.max(0, g.s ?? g.t - CLIP_BEFORE), end: g.t + CLIP_AFTER })) : [null];
-      // loading: a clip was asked for and hasn't started playing yet
       const w = watching = { video: m.video, box, clips, i: from || 0, loading: true };
-      await loadYouTube();
+      const first = showClip(), title = m.home + " – " + m.away;
+      const frame = replayFrame(m.video,title,first,!!clips[0]);
+      box.querySelector(".m-player").replaceChildren(frame);
+      box.scrollIntoView({block:"nearest"});
+      const out = box.querySelector(".m-out");
+      out.href = "https://www.youtube.com/watch?v=" + m.video + (first.startSeconds ? "&t=" + Math.floor(first.startSeconds) + "s" : "");
+      const showFallback = () => { if (watching === w) { fallback.textContent=youtubeText("failure"); fallback.hidden=false; } };
+      frame.addEventListener("error",showFallback,{once:true});
+      if (!clips[0]) return;
+      const ready = await loadYouTube();
       if (watching !== w) return;
-      const first = showClip();
-      w.player = new YT.Player(slot, {
-        host: "https://www.youtube-nocookie.com",
-        videoId: m.video,
-        playerVars: { autoplay: 1, rel: 0, playsinline: 1, start: first.startSeconds, end: first.endSeconds },
-        events: {
-          onReady: ev => ev.target.playVideo(),
-          // A clip ended: go on to the next goal. YouTube sends "ended" twice at the end of a clip, and the
-          // second one arrives while the next clip is loading, so "ended" counts only once a clip is playing.
-          onStateChange: ev => {
-            if (ev.data === YT.PlayerState.PLAYING) w.loading = false;
-            if (ev.data === YT.PlayerState.ENDED && !w.loading && w.clips[w.i] && w.i < w.clips.length - 1) {
-              const ended = w.clips[w.i].end;
-              w.i++;
-              w.loading = true;
-              ev.target.loadVideoById(showClip(ended));
+      if (!ready) { showFallback(); return; }
+      try {
+        w.player = new YT.Player(frame, {
+          events: {
+            onReady: ev => { if (watching === w) ev.target.playVideo(); },
+            onError: showFallback,
+            onStateChange: ev => {
+              if (watching !== w) return;
+              if (ev.data === YT.PlayerState.PLAYING) w.loading = false;
+              if (ev.data === YT.PlayerState.ENDED && !w.loading && w.i < w.clips.length - 1) {
+                const ended = w.clips[w.i].end;
+                w.i++; w.loading = true;
+                ev.target.loadVideoById(showClip(ended));
+              }
             }
           }
-        }
-      });
+        });
+      } catch (e) { showFallback(); }
     }
     resPop.addEventListener("click", async e => {
       const go = e.target.closest("[data-go]");
@@ -5079,7 +5139,7 @@
       if (goal) {
         const el = goal.closest(".match");
         // Jump within the highlights already playing, or start them at this goal
-        if (watching && watching.player && watching.clips[0] && watching.box === el.querySelector(".m-video")) {
+        if (watching && typeof watching.player?.loadVideoById === "function" && watching.clips[0] && watching.box === el.querySelector(".m-video")) {
           watching.i = +goal.dataset.goal;
           watching.loading = true;
           watching.player.loadVideoById(showClip());
@@ -5347,7 +5407,7 @@
       if (g.kind === "photo") return `<div class="gv-slide"><img src="${escH(g.url)}" alt="${escH(g.title || "")}" draggable="false"></div>`;
       const yt = ytId(g.url);
       if (!live) return `<div class="gv-slide">${yt ? `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="" draggable="false">` : ""}</div>`;
-      return `<div class="gv-slide">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${escH(g.title || "Video")}"></iframe>`
+      return `<div class="gv-slide">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${escH(g.title || "Video")}"></iframe>`
         : isFile(g.url) ? `<video src="${escH(g.url)}" controls autoplay playsinline></video>`
         : `<a class="gv-ext" href="${escH(/^https?:/i.test(g.url) ? g.url : "#")}" target="_blank" rel="noopener">${t("galOpen")}</a>`}</div>`;
     }
