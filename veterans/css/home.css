@@ -1,7 +1,7 @@
 :root { --page:white; --ink:#101115; --red:#ce0729; --line:#dcdde0; --edge:max(5vw, (100vw - 1400px)/2); }
 .wrap,main.wrap>section {width:calc(100% - 2 * var(--edge));margin-inline:auto}
 main.wrap {width:100%}
-:focus-visible {outline:3px solid #148de5;outline-offset:3px}
+:focus-visible {outline:3px solid var(--red);outline-offset:3px}
 .top {position:relative;background:white;border:0;padding-top:env(safe-area-inset-top)}
 .top .wrap {min-height:74px;gap:32px}
 .brand {gap:6px;color:var(--ink);text-transform:uppercase}
@@ -75,3 +75,4 @@ main.wrap>section {padding:32px 0;border-bottom:1px solid #ccc;position:relative
  .hero-in {animation:enter .45s ease-out}
  @keyframes enter {from {opacity:0;transform:translateY(10px)}}
 }
+[dir=rtl] .hero-link::after {transform:scaleX(-1)}

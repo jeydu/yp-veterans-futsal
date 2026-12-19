@@ -162,3 +162,7 @@ body :is(.lg .lg-pos,.lg-foot,.sc-row small,.dc-row small) {color:var(--d-muted)
 body :is(.m-logo,.champ-logo,.v-logo,.ss-champ-txt .w-logo,.sps-it) {background:#f6f7f8}
 body #res-pop :is(.ss-final,.ss-no,.b5-team,.ss-album-txt small) {color:var(--d-muted)}
 body #res-pop .ss-king small {color:#ff9db1}
+
+/* One column: past seasons live in Results and champions, not beside the current season's matches */
+.desk-layout {grid-template-columns:minmax(0,1fr)}
+.desk-layout[hidden],#desk-spot[hidden],.desk-sel[hidden],.desk-side[hidden] {display:none}
