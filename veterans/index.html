@@ -2007,6 +2007,7 @@
   <link rel="preload" href="fonts/MVWaheed.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="css/club.css">
   <link rel="stylesheet" href="css/tournament.css?v=club-edition-1">
+  <link rel="stylesheet" href="css/matchdesk.css?v=1">
 </head>
 <body>
   <!-- Loading screen, lifted by the script just below once the page has loaded -->
@@ -2073,7 +2074,7 @@
     <div class="wrap">
       <a class="logo" href="#"><img src="images/veterans-logo.jpg" alt="YP Veterans Futsal Tournament"><span class="logo-name"><span data-i18n="h1Top">YP Veterans</span><small data-i18n="logoSub">Futsal Tournament</small></span></a>
       <ul>
-        <li><a data-i18n="navMatches" href="#fixtures" data-go="matches">Matches</a></li>
+        <li><a data-i18n="navMatches" href="#matchdesk">Matches</a></li>
         <li><a data-i18n="navTable" href="#table">Table</a></li>
         <li><a data-i18n="navTeams" href="#teams">Teams</a></li>
         <li><a data-i18n="navChamps" href="#champions">Champions</a></li>
@@ -2091,7 +2092,7 @@
     <div class="livebar" id="livebar" role="status" hidden></div>
   </nav>
 
-  <header class="hero" id="top">
+  <header class="hero" id="legacy-hero">
     <span class="hero-photo" aria-hidden="true"></span>
     <div class="wrap hero-inner">
       <span data-i18n="tag" class="tag">Organised by Young Players SC</span>
@@ -2107,6 +2108,21 @@
       </div>
     </div>
   </header>
+
+  <section class="desk" id="matchdesk" aria-label="Match Centre">
+    <div class="wrap desk-shell">
+      <div class="desk-mast" id="top"><div><p data-i18n="tag">Organised by Young Players SC</p><h1><span data-i18n="h1Top">YP Veterans</span> <span data-i18n="logoSub">Futsal Tournament</span></h1></div><a href="#champions" data-i18n="btnChamps">Meet the Champions</a></div>
+      <div id="desk-spot"></div>
+      <div class="desk-layout">
+        <div class="desk-main">
+          <div class="desk-heading"><h2 data-i18n="mcTitle">Match Centre</h2><label class="desk-sel"><span id="desk-year-label">Season</span><select id="desk-year" aria-labelledby="desk-year-label"></select></label></div>
+          <div id="desk-days" class="desk-days" role="group"></div>
+          <div class="desk-board" aria-live="polite" id="desk-board"></div>
+        </div>
+        <aside id="desk-archive" class="desk-side"></aside>
+      </div>
+    </div>
+  </section>
 
   <!-- MATCH CENTRE: the match being played now first, then the next kick-off and the latest result; filled in by the script -->
   <section id="matches" class="mc" hidden>
@@ -2623,7 +2639,7 @@
   <!-- Phones: the menu as a tab bar along the bottom, like an app. More opens a sheet with every other part of the page -->
   <div class="tabbar" id="tabbar" role="navigation" aria-label="Main">
     <a href="#top" data-sec="top" class="on" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="navHome">Home</span></a>
-    <a href="#fixtures" data-sec="matches" data-go="matches"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg><span data-i18n="navMatches">Matches</span></a>
+    <a href="#matchdesk" data-sec="matches"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg><span data-i18n="navMatches">Matches</span></a>
     <a href="#table" data-sec="table"><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg><span data-i18n="navTable">Table</span></a>
     <a href="#teams" data-sec="teams"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span data-i18n="navTeams">Teams</span></a>
     <button type="button" data-sec="more" id="more-btn" aria-haspopup="dialog" aria-controls="more-sheet"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span data-i18n="navMore">More</span></button>
@@ -2676,7 +2692,7 @@
         </div>
         <p class="sf-about" data-i18n="aboutLead">A futsal tournament for veteran players, run every year by Young Players SC.</p>
         <div class="sf-links" role="navigation" aria-label="Footer">
-          <a href="#fixtures" data-go="matches" data-i18n="navMatches">Matches</a>
+          <a href="#matchdesk" data-i18n="navMatches">Matches</a>
           <a href="#table" data-sf="table" data-i18n="navTable">Table</a>
           <a href="#teams" data-sf="teams" data-i18n="navTeams">Teams</a>
           <a href="#champions" data-i18n="navChamps">Champions</a>
@@ -4586,10 +4602,69 @@
     const mcMeta = m => [m.stage ? t(STAGE_KEYS[m.stage]) : m.no ? t("resMatch", m.no) : "", m.year].filter(Boolean).join(" · ");
     const mcTeam = (name, cls = "") => `<button type="button" class="mc-t tl${cls}" data-team="${escH(name)}">${teamLogo(name)}<span class="mc-n">${escH(name)}</span></button>`;
     const mcScore = (a, b) => `<span class="mc-score" dir="ltr"><b>${a}</b><i aria-hidden="true">–</i><b>${b}</b></span>`;
+
+    let deskYear = null, deskDay = null, deskKey = "";
+    function renderDesk(force = false) {
+      const played = RESULTS.filter(r => r.matches.length && (fromDatabase || r.matches.some(m=>m.score || m.won))).slice().sort((a,b) => b.year - a.year);
+      if (!played.length) return;
+      const dv = lang === "dv", tr = (en, thaana) => dv ? thaana : en;
+      const season = played.find(r => r.year === deskYear) || played[0];
+      const status = m => isLive(m) || m.live ? t("fxLive") : m.score || m.won ? t("mcFt") : tr("Fixture","ޖަދުވަލު");
+      const schedule = m => { const k = Date.parse(m.kickoff); return Number.isFinite(k) ? mcFmt(m.kickoff,{hour:"2-digit",minute:"2-digit",hour12:false}) : "VS"; };
+      const dayList = [...new Set(season.matches.map(m => m.day))].sort((a,b) => a-b);
+      const recent = played.flatMap(r => r.matches.filter(m => m.score).map(m => ({ ...m, year:r.year })))
+        .sort((a,b) => b.year-a.year || b.day-a.day || (b.no||0)-(a.no||0));
+      const now = (fromDatabase ? played : []).flatMap(r => r.matches.map(m => ({ ...m, year:r.year })));
+      const spot = now.find(m => isLive(m) || m.live) || now.filter(m => !m.score && !m.won && Date.parse(m.kickoff)>Date.now()).sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff))[0] || recent[0];
+      const day = dayList.includes(deskDay) ? deskDay : dayList.find(d => season.matches.some(m => m.day === d && (isLive(m) || m.live))) || dayList[dayList.length-1];
+      const historic = played.filter(r => r.champion.en && r.matches.some(m=>m.score));
+      const key = JSON.stringify([lang,season,day,spot,historic.map(r=>r.year),window.YP_TEAMS]);
+      if (deskKey === key && !force) return;
+      deskKey = key;
+      const year = document.getElementById("desk-year");
+      const options = played.map(r => `<option value="${r.year}">${r.year}</option>`).join("");
+      if (year.dataset.options !== options) { year.innerHTML = options; year.dataset.options = options; }
+      year.value = season.year;
+      year.onchange = () => { deskYear=+year.value; deskDay=null; renderDesk(true); };
+      document.getElementById("desk-year-label").textContent = tr("Season","ސީޒަން");
+      const team = name => `<span class="desk-team"><span class="desk-crest">${teamLogo(name)}</span><span dir="auto">${escH(name)}</span></span>`;
+      const score = m => { const s = m.liveScore || m.score; return s ? s.join("–") : schedule(m); };
+      const link = m => /^[A-Za-z0-9_-]{11}$/.test(m.video || "") ? `<a href="https://www.youtube.com/watch?v=${m.video}" target="_blank" rel="noopener">${isLive(m)||m.live?t("fxWatchLive"):tr("Replay","ރީޕްލޭ")}</a>` : "";
+      document.getElementById("desk-spot").innerHTML = spot ? `<div class="desk-spot">
+        <div class="desk-spot-head"><span class="desk-flag">${tr("SPOTLIGHT","ޚާއްސަ މެޗް")}</span><span>${escH(spot.year)} · ${escH(spot.stage && STAGE_KEYS[spot.stage] ? t(STAGE_KEYS[spot.stage]) : t("resDay",spot.day))}</span></div>
+        <div class="desk-spot-teams" dir="ltr">${team(spot.home)}<div class="desk-big"><b>${escH(score(spot))}</b><small>${escH(status(spot))}</small></div>${team(spot.away)}</div>
+        <div class="desk-spot-foot"><span>${escH(spot.kickoff && Number.isFinite(Date.parse(spot.kickoff)) ? kickoffText(spot.kickoff) : t("resDay",spot.day))}</span>${link(spot)}</div>
+      </div>` : "";
+      const days = document.getElementById("desk-days");
+      days.setAttribute("aria-label",tr("Match days","މެޗުގެ ދުވަސްތައް"));
+      const previousScroll = days.scrollLeft;
+      days.innerHTML = dayList.map(d => {
+        const sample = season.matches.find(m=>m.day===d && Number.isFinite(Date.parse(m.kickoff)));
+        return `<button type="button" data-deskday="${Number(d)}" aria-pressed="${d===day}" aria-label="${escH(t("resDay",d))}"><small>${tr("DAY","ދުވަސް")} ${Number(d)}</small><b>${sample ? escH(mcFmt(sample.kickoff,{day:"numeric",month:"short"})) : escH(season.matches.some(m=>m.day===d && m.stage==="final") ? t("stageFinal") : tr("Matches","މެޗުތައް"))}</b></button>`;
+      }).join("");
+      days.scrollLeft=previousScroll;
+      const active = days.querySelector('[aria-pressed="true"]');
+      if (active) {
+        const a=active.getBoundingClientRect(), d=days.getBoundingClientRect();
+        if(a.left<d.left || a.right>d.right) days.scrollLeft += a.left<d.left ? a.left-d.left : a.right-d.right;
+      }
+      days.querySelectorAll("button").forEach(b=>b.onclick=()=>{deskDay=+b.dataset.deskday;renderDesk(true);days.querySelector('[aria-pressed="true"]').focus({preventScroll:true});});
+      const dayMatches = season.matches.filter(m=>m.day===day);
+      document.getElementById("desk-board").innerHTML = `<div class="desk-board-head"><span>${escH(t("resDay",day))}</span><span>${dayMatches.length} ${tr(dayMatches.length===1?"match":"matches","މެޗު")}</span></div>`+dayMatches.map(m=>`<article class="desk-row">
+        <div class="desk-state"><b class="${isLive(m)||m.live?"desk-on":""}">${escH(status(m))}</b><small>${escH(m.stage && STAGE_KEYS[m.stage] ? t(STAGE_KEYS[m.stage]) : t("resMatch",m.no))}</small></div>
+        <div class="desk-list-teams" dir="ltr">${team(m.home)}${team(m.away)}</div>
+        <div class="desk-row-tail"><b dir="ltr">${escH(score(m))}</b>${m.pens ? `<small dir="ltr">P ${m.pens.join("–")}</small>` : ""}${link(m)}</div>
+      </article>`).join("");
+      const archive = document.getElementById("desk-archive");
+      archive.innerHTML=`<h2>${tr("Season Archive","ސީޒަން ތަރީޚު")}</h2>`+historic.slice(0,3).map((r,i)=>`<button type="button" class="desk-arc" data-deskarchive="${r.year}">${i===0 && r.year===2026 ? '<img src="images/champions-2026.jpg" alt="" loading="lazy">' : ""}<span><small>${r.year} · ${tr("CHAMPIONS","ޗެމްޕިއަން")}</small><b>${escH((dv && r.champion.dv)||r.champion.en)}</b></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>`).join("");
+      archive.querySelectorAll("button").forEach(b=>b.onclick=()=>openResults(+b.dataset.deskarchive,b));
+    }
+
     let mcLast = "";
     function renderMatchCentre() {
       const sec = document.getElementById("matches");
       if (!sec) return;
+      renderDesk();
       const season = currentSeason();
       const cur = season ? season.matches.map(m => ({ ...m, year: season.year })) : [];
       const kick = m => m.kickoff ? Date.parse(m.kickoff) : 0;
@@ -5423,7 +5498,7 @@
     const setTab = k => tabs.forEach(a => { a.classList.toggle("on", a.dataset.sec === k); a.toggleAttribute("aria-current", a.dataset.sec === k && a.tagName === "A"); });
     if ("IntersectionObserver" in window) {
       const seen = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting && !moreSheet.open) setTab(e.target.dataset.tab); }), { rootMargin: "-45% 0px -50% 0px" });
-      [["top", "#top"], ["top", "#matches"], ["matches", "#fixtures"], ["table", "#table"], ["table", "#knockout"], ["table", "#scorers"], ["table", "#discipline"], ["matches", ".duo"], ["teams", "#teams"],
+      [["matches", "#matchdesk"], ["top", "#matches"], ["matches", "#fixtures"], ["table", "#table"], ["table", "#knockout"], ["table", "#scorers"], ["table", "#discipline"], ["matches", ".duo"], ["teams", "#teams"],
        ["more", "#sp-strip"], ["more", "#champions"], ["more", "#about"], ["more", "#news"], ["more", "#gallery"], ["more", "#register"], ["more", "#sponsors"], ["more", "#contact"], ["more", "footer.site-foot"]].forEach(([k, sel]) => {
         const el = document.querySelector(sel);
         if (el) { el.dataset.tab = k; seen.observe(el); }

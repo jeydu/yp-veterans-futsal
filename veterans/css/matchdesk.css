@@ -1,0 +1,86 @@
+/* Match-day landing. Scoped to the new front-of-page panels; archive and forms keep their styles. */
+body > header.hero {display:none}
+.desk {--d-base:#0e1821;--d-panel:#152430;--d-panel2:#1a2b39;--d-line:#2d404e;--d-text:#f8f7f5;--d-muted:#b7c5d0;--d-red:#ff4862; background:var(--d-base);color:var(--d-text);padding:26px 0 45px;scroll-margin-top:90px}
+.desk .wrap {max-width:1240px}
+.desk button,.desk select {font:inherit;color:inherit}
+.desk a {color:inherit}
+.desk :is(button,select,a):focus-visible {outline:3px solid #ff8a9a;outline-offset:2px}
+.desk-spot {min-height:268px;position:relative;isolation:isolate;background:linear-gradient(95deg,#18151fe6,#2a0d1bdd),url('../images/hero-trophy.jpg') 50% 44%/cover;border:1px solid #6c3a4b;border-radius:15px;padding:18px 22px;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.desk-spot::after {content:"";position:absolute;z-index:-1;inset-block:0;inset-inline-end:10%;width:40%;border-inline:1px solid #f8809333;transform:skewX(-24deg)}
+.desk-spot-head,.desk-spot-foot,.desk-heading,.desk-board-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.desk-spot-head,.desk-spot-foot {font-size:.82rem;color:#f3d9de;font-weight:700}
+.desk-flag {display:inline-flex;align-items:center;gap:8px;letter-spacing:.09em;background:#311724;border:1px solid #a25366;border-radius:5px;padding:5px 9px;color:#fff}
+.desk-flag::before {content:"";width:6px;height:6px;background:#ff5270;border-radius:50%}
+.desk-spot-teams {width:min(100%,660px);margin:auto;display:grid;grid-template-columns:1fr minmax(106px,1fr) 1fr;align-items:start;gap:10px;text-align:center}
+.desk-team {display:flex;gap:9px;align-items:center;min-width:0;font-weight:700;line-height:1.18}
+.desk-spot .desk-team {flex-direction:column;justify-content:center;font-size:1rem}
+.desk-team > span:last-child {overflow-wrap:anywhere}
+.desk-crest .fxl {width:30px;height:30px;margin:0;background:#253845;border:1px solid #587180}
+.desk-spot .desk-crest .fxl {width:69px;height:69px;background:#241c29;border-color:#bb7d89;border-radius:50%;box-shadow:0 5px 18px #0006}
+.desk-big {display:grid;line-height:.94;margin-top:4px}
+.desk-big b {font:800 clamp(3.2rem,6.5vw,5rem)/1 "Barlow Condensed","Barlow",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.desk-big small {color:#ffced7;font:700 .79rem/1.4 "Barlow","Faruma",sans-serif;margin-top:4px}
+.desk-spot a,.desk-row a {background:#931c3a;border:1px solid #de617b;border-radius:5px;padding:5px 11px;text-decoration:none;min-height:36px;display:inline-grid;place-items:center}
+.desk a:hover,.desk button:hover:not([aria-pressed="true"]) {filter:brightness(1.22)}
+.desk-layout {display:grid;grid-template-columns:minmax(0,2.6fr) minmax(235px,1fr);gap:24px;margin-top:25px}
+.desk-main,.desk-side {min-width:0}
+.desk section,.desk h2 {padding:0}
+.desk .desk-heading h2,.desk .desk-side h2 {margin:0;color:var(--d-text);font:800 clamp(1.45rem,3vw,2.15rem)/1.18 "Barlow","Faruma",sans-serif;letter-spacing:-.02em;text-align:start}
+.desk .desk-side h2 {margin-block:0 15px}
+.desk-sel {display:flex;align-items:center;gap:9px;color:var(--d-muted);font-size:.86rem;white-space:nowrap}
+.desk-sel select {background:var(--d-panel2);color:var(--d-text);border:1px solid var(--d-line);border-radius:7px;padding:7px;min-height:42px}
+.desk-days {display:flex;gap:6px;margin:10px -2px 14px;padding:3px 2px 8px;overflow:auto;scrollbar-width:thin;scrollbar-color:#40566a transparent}
+.desk-days button {flex:0 0 auto;min-width:68px;min-height:53px;display:grid;align-content:center;gap:2px;text-align:center;border:1px solid var(--d-line);border-radius:8px;background:var(--d-panel);cursor:pointer;padding:4px 9px}
+.desk-days small {color:var(--d-muted);font-size:.68rem;font-weight:700}
+.desk-days b {font-size:.87rem}
+.desk-days [aria-pressed=true] {background:#b7193d;border-color:#f05e79;color:#fff}
+.desk-days [aria-pressed=true] small {color:#ffe2e6}
+.desk-board {background:var(--d-panel);border:1px solid var(--d-line);border-radius:11px;overflow:hidden}
+.desk-board-head {padding:11px 13px;background:var(--d-panel2);color:var(--d-muted);font-size:.82rem;font-weight:700}
+.desk-board-head span:first-child {color:var(--d-text)}
+.desk-row {display:grid;grid-template-columns:minmax(64px,.7fr) minmax(0,3fr) minmax(56px,.75fr);align-items:center;gap:11px;padding:11px 13px;border-top:1px solid var(--d-line)}
+.desk-row:nth-child(odd) {background:#172733}
+.desk-state,.desk-list-teams,.desk-row-tail {display:grid;gap:5px;min-width:0}
+.desk-state {border-inline-end:1px solid var(--d-line);padding-inline-end:5px}
+.desk-state b,.desk-state small {font-size:.73rem;color:var(--d-muted);overflow-wrap:anywhere}
+.desk-state .desk-on {color:#ff7990}
+.desk-row-tail {justify-items:center;text-align:center}
+.desk-row-tail b {font:800 1.55rem/1 "Barlow Condensed","Barlow",sans-serif;white-space:nowrap}
+.desk-row-tail a {border-color:#546d7e;background:#223645;min-height:32px;padding:3px 8px;font-weight:700;font-size:.75rem}
+.desk-row-tail small {font-size:.7rem;color:var(--d-muted)}
+.desk-arc {width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;text-align:start;align-items:center;border:1px solid var(--d-line);border-radius:10px;background:var(--d-panel);cursor:pointer;margin-bottom:8px;padding:11px;overflow:hidden}
+.desk-arc img {width:100%;height:130px;object-fit:cover;object-position:center 60%;grid-column:1/-1;border-radius:5px}
+.desk-arc span {display:grid;gap:2px}
+.desk-arc small {font-size:.68rem;color:#ff9ab0;font-weight:700}
+.desk-arc b {line-height:1.25}
+.desk-arc .ic {width:16px;height:16px}
+.desk[dir=rtl] .desk-state,:root[lang=dv] .desk {font-family:"Faruma","Barlow",sans-serif}
+@media(max-width:760px) {
+ .desk {padding:14px 0 27px;scroll-margin-top:70px}
+ .desk-spot {min-height:221px;padding:12px}
+ .desk-spot-teams {grid-template-columns:1fr minmax(84px,.85fr) 1fr;gap:4px}
+ .desk-spot .desk-team {font-size:.86rem}
+ .desk-spot .desk-crest .fxl {width:52px;height:52px}
+ .desk-layout {grid-template-columns:minmax(0,1fr);gap:18px;margin-top:15px}
+ .desk .desk-side h2 {margin-block:0 9px}
+ .desk-row {gap:8px;padding:10px 9px}
+ .desk-arc img {height:100px}
+}
+.desk-mast {display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.desk-mast p {margin:0 0 3px;color:var(--d-muted);font-size:.77rem;font-weight:700}
+.desk-mast h1 {margin:0;color:var(--d-text);font:800 clamp(1.75rem,4.15vw,3.45rem)/1 "Barlow Condensed","Faruma",sans-serif;letter-spacing:-.012em}
+.desk-mast a {color:#ff9db1;font-weight:700;white-space:nowrap;text-underline-offset:3px;font-size:.86rem}
+:root[lang=dv] .desk-mast h1 {font-family:"Faruma","Barlow",sans-serif;line-height:1.45;letter-spacing:0}
+@media(max-width:560px) { .desk-mast {align-items:start}.desk-mast a {display:none} }
+.desk .desk-crest {display:inline-grid;flex:none;place-items:center;width:30px;height:30px}
+.desk .desk-crest .fxl {display:grid;place-items:center;overflow:hidden;width:100%;height:100%;max-width:100%;aspect-ratio:1;border-radius:50%}
+.desk .desk-crest .fxl img {width:100%;height:100%;max-width:100%;min-width:0;display:block;object-fit:contain}
+.desk .desk-spot .desk-crest {width:68px;height:68px}
+.desk .desk-spot .desk-crest .fxl {width:100%;height:100%}
+.desk .desk-heading h2,.desk .desk-side h2 {font-family:"Barlow","Faruma",sans-serif!important;letter-spacing:0}
+.desk .desk-arc img {height:auto;aspect-ratio:2.3;object-fit:cover;object-position:50% 70%}
+@media(max-width:760px) {
+ .desk .desk-spot .desk-crest {width:53px;height:53px}
+ .desk-days {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin-inline:0;padding-inline:0}
+ .desk-days button {min-width:0;padding-inline:3px;line-height:1.15}
+}
