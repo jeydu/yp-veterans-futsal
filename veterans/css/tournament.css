@@ -315,3 +315,14 @@ section .eyebrow, .champ-head .eyebrow { color: var(--red); font: 600 .95rem/1.3
 #res-pop .ss-champ-txt b { color: var(--season-ink); }
 #res-pop .ss-sec + .ss-sec { border-color: #ded4c7; }
 #res-pop .ss-lg-wrap { background: #fff; }
+
+/* Sponsor banners: one wide picture between sections, with a small "Sponsor" label; never fixed over the page */
+.ad-slot { padding: 20px 0; }
+.ad-slot .wrap { display: flex; flex-direction: column; gap: 6px; }
+.ad-tag { align-self: flex-end; color: #b7c5d0; font: 600 .75rem/1.2 Barlow, sans-serif; }
+:root[lang=dv] .ad-tag { font-family: Faruma, sans-serif; }
+.ad { display: block; overflow: hidden; border-radius: 10px; }
+.ad img { display: block; width: 100%; height: auto; max-height: 300px; object-fit: cover; }
+a.ad:focus-visible { outline: 3px solid var(--club-red); outline-offset: 3px; }
+.ss-ad { display: flex; flex-direction: column; gap: 6px; padding: 0 clamp(16px, 3vw, 28px) 24px; }
+.ss-ad .ad-tag { color: #5e636e; }

@@ -1294,6 +1294,14 @@
     .fx-ban small { flex-basis: 100%; color: var(--muted); font-weight: 400; }
     .dc-card { padding: 18px 20px; margin-bottom: 16px; }
     .aw-card { padding: 18px 20px; margin-bottom: 16px; }
+    .ad-head { margin-top: 32px; }
+    .ad-head h2 { margin: 0; }
+    .ad-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    .ad-prev { display: grid; place-items: center; aspect-ratio: 4 / 1; overflow: hidden; border-radius: 8px; border: 1px dashed var(--border); background: var(--bg); color: var(--muted); }
+    .ad-prev img { width: 100%; height: 100%; object-fit: cover; }
+    .ad-prev span { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; }
+    .ad-card .logo-btns { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 600px) { .ad-grid { grid-template-columns: 1fr; } }
     .aw-card .d-h { margin-bottom: 18px; }
     .aw-row { display: flex; align-items: flex-start; gap: 16px; padding: 14px 0; }
     .aw-row + .aw-row { border-top: 1px solid var(--border); }
@@ -3944,10 +3952,14 @@
       `<a class="btn" href="./#sponsors" target="_blank" rel="noopener">${icon("external")} View page</a>`);
     async function loadSponsors() {
       app.innerHTML = spHead() + `<p class="notice">Loading sponsors…</p>`;
-      const { data, error } = await db.from("sponsors").select("*").order("sort").order("name");
+      const [{ data, error }, adRes] = await Promise.all([
+        db.from("sponsors").select("*").order("sort").order("name"),
+        db.from("ads").select("*").order("created_at", { ascending: false })
+      ]);
       if (page !== "sponsors") return;
       if (error) return setupNeeded(spHead(), error);
       sps = data;
+      ads = adRes.error ? null : adRes.data;
       const card = (s, isNew) => `
         <form class="card sp-card ${isNew ? "new" : ""}" data-sp="${isNew ? "" : s.id}">
           <div class="sp-top"><span class="sp-prev">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : icon("camera")}</span>
@@ -3961,8 +3973,10 @@
           <div class="sp-act">${isNew ? "" : `<button type="button" class="btn danger" data-sprm>${icon("trash")} Remove</button>`}<span class="sp"></span>
             <button class="btn primary" type="submit">${icon(isNew ? "plus" : "check")} ${isNew ? "Add sponsor" : "Save"}</button></div>
         </form>`;
-      app.innerHTML = spHead() + `<div class="sp-grid">${card({ level: "Partner", sort: 0, visible: true }, true)}${sps.map(s => card(s, false)).join("")}</div>`;
-      app.querySelectorAll(".sp-card").forEach(f => {
+      app.innerHTML = spHead() + `<div class="sp-grid">${card({ level: "Partner", sort: 0, visible: true }, true)}${sps.map(s => card(s, false)).join("")}</div>`
+        + (ads ? adsSection() : "");
+      if (ads) wireAds();
+      app.querySelectorAll(".sp-card:not(.ad-card)").forEach(f => {
         const s = sps.find(x => x.id === f.dataset.sp) || null;
         let file = null;
         f.querySelector("input[type=file]").onchange = e => { file = e.target.files[0]; if (file) f.querySelector(".sp-prev").innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`; };
@@ -3991,6 +4005,72 @@
       });
     }
 
+    // ---------- Ad banners ----------
+    // Wide sponsor banners on the tournament site, in four spots. Each shows between its dates (either may be empty);
+    // several in one spot take turns, one per visit. Nothing is fixed over the page.
+    let ads = null;
+    const AD_SPOTS = [["top", "Under the matches (top of the page)"], ["middle", "After Results and champions"], ["bottom", "Above the footer"], ["season", "Inside each season page"]];
+    const adToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Indian/Maldives" }).format(new Date());
+    const adState = a => !a.visible ? ["Hidden", "pending"] : a.ends_on && a.ends_on < adToday() ? ["Ended", "rejected"] : a.starts_on && a.starts_on > adToday() ? ["Starts " + a.starts_on, "pending"] : ["Showing", "confirmed"];
+    function adsSection() {
+      const card = (a, isNew) => `
+        <form class="card sp-card ad-card ${isNew ? "new" : ""}" data-ad="${isNew ? "" : a.id}">
+          <div class="ad-prev">${a.image ? `<img src="${esc(a.image)}" alt="">` : `<span>${icon("image")} Banner picture</span>`}</div>
+          <div class="logo-btns"><label class="btn file-btn">${icon("plus")} ${a.image ? "Change picture" : "Choose picture"}<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+            ${isNew ? "" : `<span class="pill ${adState(a)[1]}">${esc(adState(a)[0])}</span>`}</div>
+          <label>Sponsor name <small>(read out to blind visitors)</small><input name="name" maxlength="100" value="${esc(a.name || "")}"></label>
+          <label>Link <small>(optional: where a tap goes)</small><input name="link" maxlength="300" placeholder="www.example.mv" value="${esc(a.link || "")}"></label>
+          <label>Where it shows<select name="spot">${AD_SPOTS.map(([k, l]) => `<option value="${k}" ${a.spot === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+          <div class="g2"><label>From <small>(optional)</small><input name="starts_on" type="date" value="${esc(a.starts_on || "")}"></label>
+            <label>Until <small>(optional)</small><input name="ends_on" type="date" value="${esc(a.ends_on || "")}"></label></div>
+          ${isNew ? "" : `<label class="fx-check"><input type="checkbox" name="visible" ${a.visible ? "checked" : ""}> Show on the website</label>`}
+          <p class="form-error" role="alert"></p>
+          <div class="sp-act">${isNew ? "" : `<button type="button" class="btn danger" data-adrm>${icon("trash")} Remove</button>`}<span class="sp"></span>
+            <button class="btn primary" type="submit">${icon(isNew ? "plus" : "check")} ${isNew ? "Add banner" : "Save"}</button></div>
+        </form>`;
+      return `<div class="ph ad-head"><div><h2>Ad banners</h2><p>Wide sponsor banners on the tournament website. Best size: 1200 × 300 pixels.
+          A spot with no banner stays empty. Several banners in one spot take turns, one per visit.</p></div></div>
+        <div class="sp-grid ad-grid">${card({ spot: "top", visible: true }, true)}${ads.map(a => card(a, false)).join("")}</div>`;
+    }
+    function wireAds() {
+      app.querySelectorAll(".ad-card").forEach(f => {
+        const a = ads.find(x => x.id === f.dataset.ad) || null;
+        const err = f.querySelector(".form-error");
+        let file = null;
+        f.querySelector("input[type=file]").onchange = e => {
+          file = e.target.files[0];
+          if (file) f.querySelector(".ad-prev").innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`;
+        };
+        const rm = f.querySelector("[data-adrm]");
+        if (rm) rm.onclick = async () => {
+          if (!confirm(`Remove the ${a.name ? a.name + " " : ""}banner? It disappears from the website.`)) return;
+          const { error } = await db.from("ads").delete().eq("id", a.id);
+          if (error) return alert("Couldn't remove: " + error.message);
+          removeMedia(a.image); loadSponsors();
+        };
+        f.onsubmit = async e => {
+          e.preventDefault();
+          err.textContent = "";
+          if (!a && !file) { err.textContent = "Choose the banner picture first."; return; }
+          let link = f.link.value.trim();
+          if (link && !/^https?:\/\//i.test(link)) link = "https://" + link;
+          if (link && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(link)) { err.textContent = "That link doesn't look like a web address. Try www.example.mv"; return; }
+          if (f.starts_on.value && f.ends_on.value && f.ends_on.value < f.starts_on.value) { err.textContent = "“Until” is before “From”. Check the dates."; return; }
+          const btn = f.querySelector("[type=submit]"); btn.disabled = true;
+          let image = a ? a.image : null;
+          try { if (file) image = await uploadMedia(file, "ads", { max: 1600 }); }
+          catch (x) { btn.disabled = false; err.textContent = "Couldn't upload the picture: " + x.message; return; }
+          const row = { name: f.name.value.trim() || null, link: link || null, spot: f.spot.value, image,
+                        starts_on: f.starts_on.value || null, ends_on: f.ends_on.value || null, visible: a ? f.visible.checked : true };
+          const { error } = a ? await db.from("ads").update(row).eq("id", a.id) : await db.from("ads").insert(row);
+          btn.disabled = false;
+          if (error) { err.textContent = "Couldn't save: " + error.message; return; }
+          if (a && file && a.image) removeMedia(a.image);
+          toast(a ? "✓ Banner saved" : "✓ Banner added"); loadSponsors();
+        };
+      });
+    }
+
     // ---------- Users & roles ----------
     const PERMS = [
       ["dashboard", "Dashboard: website visitors and the overview"],
@@ -3999,7 +4079,7 @@
       ["teams", "Teams: add teams, upload logos, edit squads"],
       ["news", "News: write stories and choose the slider"],
       ["gallery", "Gallery: albums, photos and videos"],
-      ["sponsors", "Sponsors: sponsor logos"],
+      ["sponsors", "Sponsors: sponsor logos and ad banners"],
       ["users", "Users & roles: add organisers and choose what they can do"],
       ["settings", "Site settings: the website's logos"]
     ];

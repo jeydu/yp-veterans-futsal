@@ -2006,7 +2006,7 @@
   <link rel="preload" href="fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/MVWaheed.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="css/club.css">
-  <link rel="stylesheet" href="css/tournament.css?v=club-edition-1">
+  <link rel="stylesheet" href="css/tournament.css?v=ads-1">
   <link rel="stylesheet" href="css/matchdesk.css?v=3">
 </head>
 <body>
@@ -2124,6 +2124,8 @@
     </div>
   </section>
 
+  <aside class="ad-slot" data-spot="top" hidden></aside>
+
   <!-- MATCH CENTRE: the match being played now first, then the next kick-off and the latest result; filled in by the script -->
   <section id="matches" class="mc" hidden>
     <div class="wrap">
@@ -2208,6 +2210,8 @@
     </div>
     </div>
   </section>
+
+  <aside class="ad-slot" data-spot="middle" hidden></aside>
 
   <!-- TEAMS: a card per club from the fixtures and results; each opens that team's page (a popup with its own link, #team=Name) -->
   <section id="teams" hidden>
@@ -2688,6 +2692,8 @@
     </div>
   </dialog>
 
+  <aside class="ad-slot" data-spot="bottom" hidden></aside>
+
   <footer class="site-foot">
     <div class="wrap">
       <div class="sf-top">
@@ -2911,6 +2917,7 @@
       ssPhotos: "ފޮޓޯ",
       ssFinal: "ފައިނަލް",
       ssShare: "މި ސީޒަން ހިއްސާކުރައްވާ",
+      adTag: "ސްޕޮންސަރ",
       ssNo: n => "ނަންބަރު " + n,
       close: "ބަންދުކުރޭ",
       galBack: "ފަހަތަށް",
@@ -3059,6 +3066,7 @@
       ssPhotos: "Photos",
       ssFinal: "Final",
       ssShare: "Share this season",
+      adTag: "Sponsor",
       ssNo: n => "No. " + n,
       pastTitle: "Past Winners",
       close: "Close",
@@ -4338,7 +4346,7 @@
         </div>
         ${resSummary(r)}
         ${secs.length > 1 ? `<nav class="ss-nav" aria-label="${t("ssTitle", yr)}">${secs.map(([id, label]) => `<button type="button" data-go="${id}">${label}</button>`).join("")}</nav>` : ""}
-        ${secs.map(([id, label, html]) => `<section class="ss-sec" id="${id}" tabindex="-1"><h3 class="ss-h">${label}</h3>${html}</section>`).join("")}`;
+        ${secs.map(([id, label, html], i) => `<section class="ss-sec" id="${id}" tabindex="-1"><h3 class="ss-h">${label}</h3>${html}</section>${i === 0 && shownAds.season ? `<aside class="ad-slot ss-ad" aria-label="${t("adTag")}">${adHtml(shownAds.season)}</aside>` : ""}`).join("")}`;
     }
 
     // Whatever address the site is served at (ypveterans.com now, ypsportsclub.mv later)
@@ -5529,7 +5537,33 @@
       track.style.setProperty("--dur", half.length * 2.5 + "s");
     }
 
-    function renderMedia() { renderNews(); renderGallery(); renderSponsors(); renderSponsorStrip(); }
+    function renderMedia() { renderNews(); renderGallery(); renderSponsors(); renderSponsorStrip(); renderAds(); }
+
+    // ---------- Sponsor banners ----------
+    // Uploaded in the portal (Sponsors → Ad banners). One banner per spot per visit: when a spot has several,
+    // a different one may show next time. Shown only between their start and end dates (Maldives time).
+    const shownAds = {};  // spot → the banner picked for this visit
+    function pickAds(list) {
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Indian/Maldives" }).format(new Date());
+      const live = list.filter(x => x && x.image && (!x.starts_on || x.starts_on <= today) && (!x.ends_on || x.ends_on >= today));
+      ["top", "middle", "bottom", "season"].forEach(spot => {
+        const here = live.filter(x => x.spot === spot);
+        shownAds[spot] = here.length ? here[Math.floor(Math.random() * here.length)] : null;
+      });
+    }
+    const adHtml = x => {
+      const img = `<img src="${escH(x.image)}" alt="${escH(x.name || t("adTag"))}" loading="lazy" decoding="async">`;
+      const link = /^https?:\/\//i.test(x.link || "") ? x.link : "";
+      return `<span class="ad-tag">${t("adTag")}</span>${link ? `<a class="ad" href="${escH(link)}" target="_blank" rel="sponsored noopener">${img}</a>` : `<span class="ad">${img}</span>`}`;
+    };
+    function renderAds() {
+      document.querySelectorAll(".ad-slot[data-spot]").forEach(slot => {
+        const x = shownAds[slot.dataset.spot];
+        slot.hidden = !x;
+        slot.innerHTML = x ? `<div class="wrap">${adHtml(x)}</div>` : "";
+        slot.setAttribute("aria-label", t("adTag"));
+      });
+    }
 
     // Logos chosen in the organiser portal (Site Settings)
     function applyLogos(l) {
@@ -5551,13 +5585,15 @@
     }).catch(() => {});
     async function loadMedia() {
       if (!USE_SERVER) return;
-      const [p, g, s, a] = await Promise.all([
+      const [p, g, s, a, ad] = await Promise.all([
         api("posts?select=id,title,body,cover,posted_on,in_slider&published=is.true&order=posted_on.desc,created_at.desc&limit=30").catch(() => []),
         api("gallery?select=*&order=created_at.asc&limit=1000").catch(() => []),
         api("sponsors?select=*&visible=is.true&order=sort.asc,name.asc").catch(() => []),
-        api("albums?select=*&order=taken_on.desc.nullslast,created_at.desc").catch(() => [])
+        api("albums?select=*&order=taken_on.desc.nullslast,created_at.desc").catch(() => []),
+        api("ads?select=id,name,image,link,spot,starts_on,ends_on&visible=is.true").catch(() => [])
       ]);
       posts = p; gallery = g; sponsors = s; albums = a; galLoaded = true;
+      pickAds(Array.isArray(ad) ? ad : []);
       renderMedia();
       if (resOpen && !watching) fillResults();
       galRoute();
