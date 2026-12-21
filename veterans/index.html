@@ -4718,10 +4718,16 @@
 
       // Match days
       days.setAttribute("aria-label", tr("Match days", "މެޗުގެ ދުވަސްތައް"));
+      const dayName = d => {
+        const stages = new Set(matches.filter(m => m.day === d).map(m => m.stage || ""));
+        const only = stages.size === 1 ? [...stages][0] : "";
+        return only && STAGE_DAY_KEYS[only] ? t(STAGE_DAY_KEYS[only]) : t("resDay", d);
+      };
       days.innerHTML = dayList.map(d => {
         const ms = matches.filter(m => m.day === d), dated = ms.find(kick);
-        // "Match Day 1", "Match Day 2" … and "Final" for the final; the date above it once kick-off times are set
-        const name = ms.length && ms.every(m => m.stage === "final") ? t("stageFinal") : t("resDay", d);
+        // "Match Day 1", "Match Day 2" … and the stage for a knockout day ("Semi-finals", "Playoff", "Final");
+        // the date above it once kick-off times are set
+        const name = dayName(d);
         return `<button type="button" data-deskday="${Number(d)}" aria-pressed="${d === day}" aria-label="${escH(t("resDay", d))}">${dated ? `<small>${escH(mcFmt(dated.kickoff, { day: "numeric", month: "short" }))}</small>` : ""}<b>${escH(name)}</b></button>`;
       }).join("");
       const active = days.querySelector('[aria-pressed="true"]');
@@ -4739,7 +4745,7 @@
       const picked = deskSel && deskSel.year === season.year && deskSel.day === day && dayMatches[deskSel.i] ? deskSel.i
         : [dayMatches.indexOf(hot), ...dayMatches.map((m, n) => n)].find(n => n >= 0 && clipsOf(dayMatches[n]).length) ?? Math.max(0, dayMatches.indexOf(hot));
       deskSel = { year: season.year, day, i: picked };
-      board.innerHTML = `<p class="ev-day">${escH(t("resDay", day))}</p>
+      board.innerHTML = `<p class="ev-day">${escH(dayName(day))}</p>
         <div class="ev-row">${dayMatches.map((m, n) => {
           const [a, b] = m.score ? (m.score[0] === m.score[1] && m.pens ? m.pens : m.score) : [0, 0];
           const goals = clipsOf(m).length;
