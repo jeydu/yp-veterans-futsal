@@ -33,6 +33,7 @@
   <script src="config.js"></script>
   <script src="teams.js"></script>
   <script src="league.js"></script>
+  <script src="player.js?v=5"></script>
   <style>
     :root {
       --bg: #f5f5f4;
@@ -2009,6 +2010,7 @@
   <link rel="stylesheet" href="css/tournament.css?v=ads-1">
   <link rel="stylesheet" href="css/matchdesk.css?v=4">
   <link rel="stylesheet" href="css/stream.css?v=5">
+  <link rel="stylesheet" href="css/player.css?v=5">
 </head>
 <body>
   <!-- Loading screen, lifted by the script just below once the page has loaded -->
@@ -4630,7 +4632,7 @@
     // The current season is picked by itself once it has matches (and isn't switched off in the portal);
     // a finished season shows only after its button is tapped. The score strip, the score card in the hero
     // and its play button follow the current season only.
-    let deskYear = null, deskDay = null, deskKey = "", heroSpot = null, kpClips = [], deskSel = null, deskDayMatches = [];
+    let deskYear = null, deskDay = null, deskKey = "", heroSpot = null, kpClips = [], deskSel = null, deskDayMatches = [], kpPlayer = null, kpLast = "", heroPlayer = null;
     function renderDesk(force = false) {
       const layout = document.getElementById("desk-layout"), spotBox = document.getElementById("desk-spot");
       const ready = fromDatabase || !USE_SERVER;
@@ -4777,13 +4779,21 @@
       const thumb = (id, size) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
       const head = `<div class="desk-heading"><h2>${escH(tr("Key plays", "މުހިންމު ވަގުތުތައް"))}</h2></div>
         ${sel ? `<p class="kp-for"><bdi>${escH(sel.home)}</bdi> v <bdi>${escH(sel.away)}</bdi> · ${escH(where(sel))}</p>` : ""}`;
+      // Same match and goals as before (scores refresh every minute): keep the player that may be playing
+      const kpSig = JSON.stringify([lang, sel && sel.video, kpClips.map(c => [c.g.t, c.g.s, c.g.team, c.g.score])]);
+      if (kpSig === kpLast && kpPlayer && document.contains(kpPlayer.el)) return;
+      kpLast = kpSig;
+      if (kpPlayer) { kpPlayer.destroy(); kpPlayer = null; }
       kp.innerHTML = kp.hidden ? "" : !kpClips.length ? head + `<p class="kp-none">${escH(tr("No goal clips for this match yet. Pick another match above.", "މި މެޗުގެ ގޯލުތަކުގެ ވީޑިއޯއެއް ނެތް. މަތީގައިވާ އެހެން މެޗެއް ހޮވައިލައްވާ."))}</p>`
         : head + `<div class="kp-grid">
-          <div class="kp-main" id="kp-main"><button type="button" class="kp-poster" data-kp="0" aria-label="${escH(tr("Play", "ކުޅުވާ"))}: ${escH((kpClips[0].g.team || "") + " " + (kpClips[0].g.score || ""))}">
-            <img src="${thumb(sel.video, "hqdefault")}" alt="" width="480" height="270" loading="lazy"><span class="kp-btn"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-            <span class="kp-cap">${clipText(kpClips[0])}</span></button></div>
+          <div class="kp-main" id="kp-main"></div>
           <ol class="kp-list">${kpClips.map((c, n) => `<li><button type="button" data-kp="${n}" class="${n === 0 ? "now" : ""}"><img src="${thumb(sel.video, "mqdefault")}" alt="" width="112" height="63" loading="lazy"><span>${clipText(c)}</span></button></li>`).join("")}</ol>
         </div>`;
+      if (kpClips.length) kpPlayer = YPPlayer.create(document.getElementById("kp-main"), {
+        id: sel.video, title: sel.home + " – " + sel.away, text: ypText(),
+        clips: kpClips.map(c => goalClip(c.g)),
+        onClip: i => document.querySelectorAll(".kp-list button").forEach(x => x.classList.toggle("now", +x.dataset.kp === i))
+      });
     }
     // Picking a match card: its goals fill Key plays (the Goals button also scrolls there)
     document.getElementById("desk-board").addEventListener("click", e => {
@@ -4797,15 +4807,10 @@
         if (!kp.hidden) kp.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       }
     });
-    // Key plays: a tap plays that goal in the big player
+    // Key plays: a tap plays that goal in the player
     document.getElementById("key-plays").addEventListener("click", e => {
-      const b = e.target.closest("[data-kp]");
-      if (!b) return;
-      const c = kpClips[+b.dataset.kp];
-      if (!c) return;
-      const start = Math.max(0, c.g.s ?? c.g.t - CLIP_BEFORE);
-      document.getElementById("kp-main").replaceChildren(replayFrame(c.m.video, (c.g.team || "") + " " + (c.g.score || ""), { startSeconds: start, endSeconds: c.g.t + CLIP_AFTER }));
-      document.querySelectorAll(".kp-list button").forEach(x => x.classList.toggle("now", x.dataset.kp === b.dataset.kp));
+      const b = e.target.closest(".kp-list [data-kp]");
+      if (b && kpPlayer) kpPlayer.playClip(+b.dataset.kp);
     });
     // Hero play button: the live stream (or the latest match) plays right in the hero card
     document.getElementById("hc-play").addEventListener("click", () => {
@@ -4815,10 +4820,14 @@
       const live = isLive(m) || !!m.live;
       box.innerHTML = `<div class="hc-frame"></div><div class="hc-cap">${live ? `<span class="hc-badge"><i class="hc-dot"></i>${escH(t("fxLive"))}</span>` : ""}<b><bdi>${escH(m.home)}</bdi> v <bdi>${escH(m.away)}</bdi></b>
         <button type="button" class="hc-close" aria-label="${escH(t("close"))}"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>`;
-      box.querySelector(".hc-frame").append(replayFrame(m.video, m.home + " – " + m.away));
       box.hidden = false;
       card.classList.add("playing");
-      box.querySelector(".hc-close").onclick = () => { box.hidden = true; box.innerHTML = ""; card.classList.remove("playing"); document.getElementById("hc-play").focus({ preventScroll: true }); };
+      if (heroPlayer) heroPlayer.destroy();
+      heroPlayer = YPPlayer.create(box.querySelector(".hc-frame"), { id: m.video, title: m.home + " – " + m.away, live, autoplay: true, text: ypText(), markers: live ? [] : goalMarks(m) });
+      box.querySelector(".hc-close").onclick = () => {
+        if (heroPlayer) { heroPlayer.destroy(); heroPlayer = null; }
+        box.hidden = true; box.innerHTML = ""; card.classList.remove("playing"); document.getElementById("hc-play").focus({ preventScroll: true });
+      };
       box.querySelector(".hc-close").focus({ preventScroll: true });
     });
 
@@ -5153,23 +5162,21 @@
     function youtubeText(key) {
       return (lang === "dv" ? {open:"YouTube ގައި ބައްލަވާ",replay:"މެޗުގެ ރީޕްލޭ",failure:"ވީޑިއޯއަށް YouTube ގައި ބައްލަވާ",close:"ބަންދުކުރައްވާ"} : {open:"Open on YouTube",replay:"Match replay",failure:"If the video won’t play here, open it on YouTube.",close:"Close replay"})[key];
     }
-    function replayFrame(id, title, first = {}, api = false) {
-      const frame = document.createElement("iframe");
-      frame.title = title;
-      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      const args = new URLSearchParams({ autoplay:"1", rel:"0", playsinline:"1" });
-      if (api) { args.set("enablejsapi","1"); args.set("origin",location.origin); }
-      if (first.startSeconds) args.set("start",String(Math.floor(first.startSeconds)));
-      if (first.endSeconds) args.set("end",String(Math.ceil(first.endSeconds)));
-      frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?" + args;
-      return frame;
-    }
+    // Words for the player's buttons, in the page's language
+    const ypText = () => lang === "dv" ? { play: "ކުޅުވާ", pause: "ހުއްޓާ", mute: "އަޑު ނިއްވާ", unmute: "އަޑު އަޅާ", volume: "އަޑު",
+      full: "ފުލް ސްކްރީން", exit: "ފުލް ސްކްރީނުން ނުކުމޭ", live: t("fxLive"), prev: "ކުރީގެ ގޯލު", next: "ދެން އޮތް ގޯލު", speed: "ސްޕީޑް",
+      seek: "ވީޑިއޯގެ ތަން", open: "YouTube", openLong: "YouTube ގައި ބައްލަވާ", error: "މި ވީޑިއޯ މިތަނުގައި ނުކުޅެވޭ.", loading: "ލޯޑުވަނީ…", goal: "ގޯލް" }
+      : { live: t("fxLive"), prev: "Previous goal", next: "Next goal" };
+    // A goal as a clip (from its clip start, or 35 s before the on-screen score changed, to 5 s after) and as a timeline marker
+    const goalWord = () => lang === "dv" ? "ގޯލް" : "Goal";
+    const goalClip = g => ({ start: Math.max(0, g.s ?? g.t - CLIP_BEFORE), end: g.t + CLIP_AFTER, label: goalWord() + " · " + (g.team || "") + " " + (g.score || "") });
+    const goalMarks = m => (m.goals || []).filter(g => Number.isFinite(g.t)).map(g => ({ at: g.t, start: Math.max(0, g.s ?? g.t - CLIP_BEFORE), label: goalWord() + " · " + (g.team || "") + " " + (g.score || "") }));
     const replayDlg = document.getElementById("replay-pop");
     let replayTrigger = null;
     document.getElementById("replay-close").onclick = () => replayDlg.close();
+    let replayPlayer = null;
     replayDlg.addEventListener("close", () => {
+      if (replayPlayer) { replayPlayer.destroy(); replayPlayer = null; }
       document.getElementById("replay-screen").replaceChildren();
       if (replayTrigger?.isConnected) replayTrigger.focus({preventScroll:true});
       replayTrigger = null;
@@ -5185,43 +5192,26 @@
       document.getElementById("replay-close").setAttribute("aria-label",youtubeText("close"));
       const external = document.getElementById("replay-external");
       external.href = link.href; external.textContent = youtubeText("open");
-      document.getElementById("replay-screen").replaceChildren(replayFrame(link.dataset.replay,title));
+      if (replayPlayer) replayPlayer.destroy();
+      const live = link.dataset.replayLive === "true";
+      const match = RESULTS.flatMap(r => r.matches).find(m => m.video === link.dataset.replay);
+      replayPlayer = YPPlayer.create(document.getElementById("replay-screen"), { id: link.dataset.replay, title, live, autoplay: true, text: ypText(), markers: live || !match ? [] : goalMarks(match) });
       replayDlg.showModal();
     });
-    let ytApi = null;
-    function loadYouTube() {
-      if (window.YT?.Player) return Promise.resolve(true);
-      ytApi = ytApi || new Promise(resolve => {
-        const script = document.createElement("script");
-        const finish = ready => { clearTimeout(timer); if (!ready) { script.remove(); ytApi=null; } resolve(ready); };
-        const timer = setTimeout(() => finish(false), 4500);
-        window.onYouTubeIframeAPIReady = () => finish(!!window.YT?.Player);
-        script.src = "https://www.youtube.com/iframe_api";
-        script.onerror = () => finish(false);
-        document.head.appendChild(script);
-      });
-      return ytApi;
-    }
-    let watching = null;
+    // Season page: a match's video (with its goals marked) or its highlights (the goals back to back), in our player
+    let watching = null;   // { player, box, video, clips }
     function stopVideo() {
       if (!watching) return;
       const w = watching;
       watching = null;
-      try { w.player?.destroy(); } catch (e) {}
-      w.box.querySelector(".m-player").replaceChildren();
+      try { w.player.destroy(); } catch (e) {}
       w.box.hidden = true;
+      w.box.querySelectorAll("[data-goal]").forEach(b => b.classList.remove("now"));
       w.box.closest(".match").querySelectorAll(".m-play").forEach(b => {
         b.classList.remove("on"); b.setAttribute("aria-expanded","false");
       });
     }
-    // [after]: where the clip before it stopped. Two goals close together have overlapping clips; playing on,
-    // the next clip carries on from there instead of jumping back and showing those seconds twice.
-    function showClip(after = 0) {
-      const w = watching, c = w.clips[w.i];
-      w.box.querySelectorAll("[data-goal]").forEach((b, n) => b.classList.toggle("now", !!c && n === w.i));
-      return c ? { videoId: w.video, startSeconds: Math.max(c.start, Math.min(after, c.end - 5)), endSeconds: c.end } : { videoId: w.video };
-    }
-    async function playMatch(el, highlights, from) {
+    function playMatch(el, highlights, from) {
       stopVideo();
       const m = RESULTS.find(x => x.year === resOpen)?.matches[+el.dataset.m];
       if (!validReplayId(m?.video)) return;
@@ -5229,39 +5219,16 @@
       const button = el.querySelector(highlights ? ".m-hl" : ".m-watch");
       button?.classList.add("on"); button?.setAttribute("aria-expanded","true");
       box.hidden = false;
-      const fallback = box.querySelector(".m-fallback");
-      fallback.hidden=true;
-      const clips = highlights && m.goals.length ? m.goals.map(g => ({ start: Math.max(0, g.s ?? g.t - CLIP_BEFORE), end: g.t + CLIP_AFTER })) : [null];
-      const w = watching = { video: m.video, box, clips, i: from || 0, loading: true };
-      const first = showClip(), title = m.home + " – " + m.away;
-      const frame = replayFrame(m.video,title,first,!!clips[0]);
-      box.querySelector(".m-player").replaceChildren(frame);
-      box.scrollIntoView({block:"nearest"});
-      const out = box.querySelector(".m-out");
-      out.href = "https://www.youtube.com/watch?v=" + m.video + (first.startSeconds ? "&t=" + Math.floor(first.startSeconds) + "s" : "");
-      const showFallback = () => { if (watching === w) { fallback.textContent=youtubeText("failure"); fallback.hidden=false; } };
-      frame.addEventListener("error",showFallback,{once:true});
-      if (!clips[0]) return;
-      const ready = await loadYouTube();
-      if (watching !== w) return;
-      if (!ready) { showFallback(); return; }
-      try {
-        w.player = new YT.Player(frame, {
-          events: {
-            onReady: ev => { if (watching === w) ev.target.playVideo(); },
-            onError: showFallback,
-            onStateChange: ev => {
-              if (watching !== w) return;
-              if (ev.data === YT.PlayerState.PLAYING) w.loading = false;
-              if (ev.data === YT.PlayerState.ENDED && !w.loading && w.i < w.clips.length - 1) {
-                const ended = w.clips[w.i].end;
-                w.i++; w.loading = true;
-                ev.target.loadVideoById(showClip(ended));
-              }
-            }
-          }
-        });
-      } catch (e) { showFallback(); }
+      box.querySelector(".m-fallback").hidden = true;
+      const goals = (m.goals || []).filter(g => Number.isFinite(g.t));
+      const clips = highlights ? goals.map(goalClip) : [];
+      watching = { box, video: m.video, clips };
+      watching.player = YPPlayer.create(box.querySelector(".m-player"), {
+        id: m.video, title: m.home + " – " + m.away, autoplay: true, text: ypText(), clips, clip: from || 0,
+        markers: highlights ? [] : goalMarks(m),
+        onClip: i => box.querySelectorAll("[data-goal]").forEach((b, n) => b.classList.toggle("now", n === i))
+      });
+      box.scrollIntoView({ block: "nearest" });
     }
     resPop.addEventListener("click", async e => {
       const go = e.target.closest("[data-go]");
@@ -5301,12 +5268,12 @@
       const btn = e.target.closest(".m-play");
       if (goal) {
         const el = goal.closest(".match");
-        // Jump within the highlights already playing, or start them at this goal
-        if (watching && typeof watching.player?.loadVideoById === "function" && watching.clips[0] && watching.box === el.querySelector(".m-video")) {
-          watching.i = +goal.dataset.goal;
-          watching.loading = true;
-          watching.player.loadVideoById(showClip());
-        } else playMatch(el, true, +goal.dataset.goal);
+        // Jump within the highlights already playing (or to that goal in the full match), else start the highlights there
+        const i = +goal.dataset.goal;
+        if (watching && watching.box === el.querySelector(".m-video")) {
+          if (watching.clips.length) watching.player.playClip(i);
+          else { const g = (RESULTS.find(x => x.year === resOpen)?.matches[+el.dataset.m]?.goals || []).filter(x => Number.isFinite(x.t))[i]; if (g) watching.player.seekTo(Math.max(0, g.s ?? g.t - CLIP_BEFORE)); }
+        } else playMatch(el, true, i);
       } else if (btn) {
         if (btn.classList.contains("on")) stopVideo();
         else playMatch(btn.closest(".match"), btn.classList.contains("m-hl"));

@@ -1,0 +1,86 @@
+/* YP Veterans video player (player.js): the picture on top, the site's controls underneath it. */
+.ypp { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: #000; color: #f4f5f6;
+  aspect-ratio: auto !important; min-height: 0 !important; }
+.ypp-stage { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.ypp-frame, .ypp-frame > div, .ypp-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ypp .ypp-poster { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: #000; color: #fff; cursor: pointer; font: inherit; }
+.ypp .ypp-poster img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .85; }
+.ypp-big { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: #d4122f; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+.ypp-big svg { margin-inline-start: 4px; }
+.ypp .ypp-poster:hover .ypp-big { background: #e8213f; }
+.ypp-ptitle { position: absolute; inset: auto 0 0 0; padding: 40px 16px 14px; text-align: start; font-weight: 700; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); }
+.ypp-msg { position: absolute; inset: auto 12px 12px; z-index: 2; margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(10, 11, 13, .88); font-size: .9rem; }
+.ypp-msg[hidden] { display: none; }
+.ypp-msg a { color: #ff7a8e; }
+
+.ypp-bar { padding: 4px 10px 6px; background: #14161a; }
+/* The timeline runs left to right in Dhivehi too, like the scores */
+.ypp-track { position: relative; height: 24px; direction: ltr; }
+.ypp-rail { position: absolute; inset: 10px 0 auto; height: 4px; overflow: hidden; border-radius: 2px; background: #2f343c; }
+.ypp-buf, .ypp-fill { position: absolute; inset: 0 auto 0 0; width: 0; }
+.ypp-buf { background: #4a505a; }
+.ypp-fill { background: #d4122f; }
+.ypp-seek { position: absolute; inset: 0; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.ypp-seek::-webkit-slider-runnable-track { height: 24px; background: transparent; }
+.ypp-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: 5px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(212, 18, 47, .55); }
+.ypp-seek::-moz-range-track { height: 24px; background: transparent; }
+.ypp-seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(212, 18, 47, .55); }
+.ypp-seek:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
+.ypp-marks { position: absolute; inset: 0; pointer-events: none; }
+/* Goal markers: a small dot with a bigger invisible area to tap */
+.ypp .ypp-mark { position: absolute; top: 6px; width: 12px; height: 12px; margin-left: -6px; padding: 0; border: 2px solid #d4122f; border-radius: 50%; background: #fff; cursor: pointer; pointer-events: auto; }
+.ypp .ypp-mark::before { content: ""; position: absolute; inset: -10px; }
+.ypp .ypp-mark:hover, .ypp .ypp-mark:focus-visible { transform: scale(1.25); }
+
+.ypp-row { display: flex; align-items: center; gap: 2px; min-height: 44px; }
+.ypp .ypp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-width: 40px; height: 40px; padding: 0 8px; border: 0; border-radius: 999px;
+  background: transparent; color: inherit; font: 700 .82rem/1 Barlow, Faruma, sans-serif; text-decoration: none; cursor: pointer; }
+.ypp .ypp-btn:hover { background: #24282f; }
+.ypp .ypp-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.ypp .ypp-btn:disabled { opacity: .35; cursor: default; background: transparent; }
+.ypp .ypp-btn[hidden] { display: none; }
+.ypp .ypp-pp { width: 40px; padding: 0; background: #d4122f; color: #fff; }
+.ypp .ypp-pp:hover { background: #e8213f; }
+.ypp-time { flex: none; margin-inline-start: 8px; color: #c9cdd3; font: 600 .82rem/1 Barlow, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ypp-live { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 8px; padding: 5px 10px; border-radius: 6px; background: #d4122f; color: #fff; font: 700 .75rem/1 Barlow, Faruma, sans-serif; }
+.ypp-live i { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.ypp-clip { min-width: 0; overflow: hidden; margin-inline-start: 8px; font-size: .82rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.ypp-sp { flex: 1; }
+.ypp-vol { flex: none; width: 76px; accent-color: #d4122f; cursor: pointer; }
+.ypp .ypp-rate { min-width: 44px; font-variant-numeric: tabular-nums; }
+
+/* Full screen: the picture fills the screen above the controls */
+.ypp.ypp-full { border-radius: 0; justify-content: center; }
+.ypp.ypp-full .ypp-stage { flex: 1; aspect-ratio: auto; }
+
+@media (hover: none) { .ypp-vol { display: none; } }
+@media (max-width: 520px) {
+  .ypp-yt span { display: none; }
+  .ypp-bar { padding-inline: 6px; }
+}
+@media (max-width: 420px) {
+  .ypp .ypp-rate, .ypp-clip { display: none; }
+  .ypp .ypp-btn { min-width: 36px; padding: 0 6px; }
+}
+/* The old "Open on YouTube" line under season-page videos: the player has its own button */
+.m-video .ypp ~ .m-out, .m-video .m-player.ypp + .m-fallback + .m-out { display: none; }
+/* While a goal clip is being found: a dark cover with a turning ring over the picture */
+.ypp-cover { display: none; position: absolute; inset: 0; z-index: 1; place-items: center; background: #000; }
+.ypp-cueing .ypp-cover { display: grid; }
+.ypp-cover i { width: 34px; height: 34px; border: 3px solid #2f343c; border-top-color: #d4122f; border-radius: 50%; animation: ypp-spin .8s linear infinite; }
+@keyframes ypp-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .ypp-cover i { animation-duration: 2.4s; } }
+
+/* The replay window: its own "Open on YouTube" line is not needed, the player has a YouTube button */
+.desk-replay footer { display: none; }
+.desk-replay .ypp { border-radius: 0; }
+.ypp .ypp-mark { min-width: 0; min-height: 0; }
+body #res-pop .m-video .ypp ~ .m-out { display: none; }
+/* Narrow players (season pages on small phones): keep play, time, YouTube and full screen in one line */
+.ypp { container-type: inline-size; }
+@container (max-width: 380px) {
+  .ypp .ypp-mute, .ypp-vol, .ypp .ypp-rate, .ypp-clip { display: none; }
+  .ypp .ypp-btn { min-width: 34px; padding: 0 4px; }
+  .ypp-time { margin-inline-start: 4px; }
+}
+@container (max-width: 290px) { .ypp .ypp-prev, .ypp .ypp-next { display: none; } }
