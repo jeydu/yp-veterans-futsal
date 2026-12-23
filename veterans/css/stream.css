@@ -191,29 +191,3 @@ body :is(.res-year, .mc-card):hover { border-color: #555c68; }
 .kp-for { margin: 6px 0 0; color: var(--s-muted); font-weight: 600; }
 .kp-none { margin: 14px 0 0; padding: 18px; border: 1px dashed var(--s-line); border-radius: var(--s-radius); color: var(--s-muted); }
 .ev-card { align-content: start; }
-
-/* Light 3D (depth.js): cards lean toward the mouse with a soft light, badges lift off match cards,
-   cards press in under a finger, the hero photo trails behind the page, team badges spin on hover.
-   All of it stays still for people who ask for less motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .ev-card, .res-year, .tm-card, .mc-card, .stat, .kp-list button, .hero-card {
-    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease, border-color .15s ease, background-color .15s ease;
-  }
-  .is-tilt { transition: transform .1s linear, box-shadow .2s ease; box-shadow: 0 22px 44px rgba(0, 0, 0, .5);
-    background-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .10), transparent 55%); }
-  .hero-card.is-tilt { background-image: none; box-shadow: 0 30px 60px rgba(0, 0, 0, .55); }
-  .ev-card, .ev-card .ev-mid, .ev-card .ev-team { transform-style: preserve-3d; }
-  .ev-card .desk-crest { transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
-  .ev-card.is-tilt .desk-crest { transform: translateZ(34px); }
-  .ev-card.is-tilt .ev-score b { display: inline-block; transform: translateZ(22px); }
-  /* A finger on a card presses it in */
-  .ev-card:active, .res-year:active, .tm-card:active, .mc-card:active { transform: perspective(1000px) translateZ(-18px); transition-duration: .1s; }
-  /* The hero photo moves slower than the page */
-  .hero-card { background-position: 70% calc(42% + var(--py, 0px)); }
-  /* Team badges spin like a coin under the mouse */
-  #teams .tm-card, #teams .tm-card:hover { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-  #teams .tm-card:active { transform: perspective(1000px) translateZ(-18px); }
-  #teams .tm-card .fxl { transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
-  #teams .tm-card:hover .fxl { transform: rotateY(360deg); }
-}
